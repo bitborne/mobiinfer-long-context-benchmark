@@ -3,31 +3,40 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MobiInfer 长上下文解码实验（Qwen4-35B-A3B / SM8975）</title>
+<title>MobiInfer 长上下文解码性能实验（Qwen4-35B-A3B / SM8975）</title>
 <style>
-body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans CJK SC','Noto Serif CJK SC',sans-serif;max-width:960px;margin:36px auto;padding:0 24px;line-height:1.75;color:#1f2937;background:#fff}
-h1{font-size:27px;line-height:1.4;color:#0f172a;margin-bottom:6px}
-.sub{color:#64748b;font-size:14px;margin-bottom:24px}
-.lead{background:#eff6ff;border-left:4px solid #2563eb;padding:14px 18px;border-radius:6px;margin:20px 0}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;margin:24px 0}
-.card{border:1px solid #e2e8f0;border-radius:10px;padding:16px 18px;background:#f8fafc}
-.card h3{margin:0 0 6px;font-size:17px;color:#1e3a8a}
-.card p{margin:0 0 10px;font-size:13.5px;color:#475569}
-.card a{display:inline-block;margin-right:8px;font-size:13.5px;color:#2563eb;text-decoration:none}
-.card a:hover{text-decoration:underline}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans CJK SC','Noto Serif CJK SC',sans-serif;max-width:1000px;margin:36px auto;padding:0 24px;line-height:1.75;color:#1f2937;background:#fff}
+h1{font-size:29px;line-height:1.35;color:#0f172a;margin:0 0 6px}
+.sub{color:#64748b;font-size:14px;margin-bottom:22px}
+.lead{background:#eff6ff;border-left:4px solid #2563eb;padding:14px 18px;border-radius:6px;margin:18px 0 28px;font-size:15.5px}
+h2{font-size:21px;margin:34px 0 14px;color:#1e3a8a;border-left:4px solid #2563eb;padding-left:10px}
+.report-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px;margin:16px 0 20px}
+.card{border:2px solid #dbeafe;border-radius:12px;padding:20px 20px 16px;background:#fff;box-shadow:0 2px 10px rgba(37,99,235,.06);display:flex;flex-direction:column}
+.card.featured{border-color:#2563eb;background:#f8fbff;box-shadow:0 4px 16px rgba(37,99,235,.14)}
+.badge{display:inline-block;background:#2563eb;color:#fff;font-size:12px;padding:2px 8px;border-radius:999px;margin-bottom:8px;align-self:flex-start}
+.card h3{margin:0 0 8px;font-size:20px;color:#0f172a}
+.card p{margin:0 0 16px;font-size:14px;color:#475569;flex:1}
+.btn{display:block;text-align:center;font-size:16px;font-weight:600;padding:11px 16px;border-radius:8px;text-decoration:none;margin-bottom:10px}
+.btn-primary{background:#2563eb;color:#fff}
+.btn-primary:hover{background:#1d4ed8}
+.btn-outline{background:#fff;color:#1e3a8a;border:2px solid #2563eb}
+.btn-outline:hover{background:#eff6ff}
+.alt-links{text-align:center;font-size:13px;color:#64748b}
+.alt-links a{color:#2563eb;text-decoration:none}
+.alt-links a:hover{text-decoration:underline}
 table{border-collapse:collapse;width:100%;margin:14px 0 22px;font-size:14px}
 th,td{border:1px solid #d1d5db;padding:7px 9px;text-align:left}
 th{background:#f3f4f6}
 tr:nth-child(even){background:#f9fafb}
 img{max-width:100%;height:auto;border:1px solid #e5e7eb;border-radius:8px;margin:8px 0 18px}
-h2{font-size:20px;margin-top:32px;color:#1e3a8a;border-left:4px solid #2563eb;padding-left:10px}
 code{background:#f1f5f9;padding:1px 5px;border-radius:4px;font-size:13px}
 .foot{margin-top:34px;padding-top:14px;border-top:1px solid #e5e7eb;font-size:13px;color:#64748b}
+@media(max-width:700px){h1{font-size:23px}.report-grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
-<h1>手机长上下文推理为什么变慢</h1>
-<div class="sub">MobiInfer Android v0.5.7 · Qwen4-35B-A3B Q2_K · Qualcomm SM8975（16 GB，Hexagon v85）</div>
+<h1>MobiInfer 长上下文解码性能实验</h1>
+<div class="sub">Qwen4-35B-A3B Q2_K · 1K–32K 输入 · Qualcomm SM8975（16 GB，Hexagon v85）· MobiInfer Android v0.5.7</div>
 
 <div class="lead">
 输入从约 1K 增长到 32K 后，预填充吞吐从 783 降到 521 tok/s；解码每步耗时从 74.7 涨到约 109.5 ms（稳态约 89 ms）。
@@ -36,21 +45,25 @@ code{background:#f1f5f9;padding:1px 5px;border-radius:4px;font-size:13px}
 </div>
 
 <h2>报告入口</h2>
-<div class="cards">
-  <div class="card">
+<div class="report-grid">
+  <div class="card featured">
+    <span class="badge">推荐阅读</span>
     <h3>通俗版报告</h3>
     <p>面向非工程读者，按实验步骤讲清过程与原理，不含代码和变量名。</p>
-    <a href="plain-report.html">网页版</a><a href="plain-report.md">Markdown</a><a href="pdf/plain-report.pdf">PDF</a>
+    <a class="btn btn-primary" href="plain-report.html">查看通俗版报告 →</a>
+    <div class="alt-links"><a href="pdf/plain-report.pdf">PDF 下载</a> · <a href="plain-report.md">Markdown</a></div>
   </div>
   <div class="card">
     <h3>完整实验报告</h3>
     <p>基线数据、每步拆解、KV/QSA 机制分析、改进收益测算与局限性。</p>
-    <a href="report.html">网页版</a><a href="report.md">Markdown</a><a href="pdf/report.pdf">PDF</a>
+    <a class="btn btn-outline" href="report.html">查看完整报告 →</a>
+    <div class="alt-links"><a href="pdf/report.pdf">PDF 下载</a> · <a href="report.md">Markdown</a></div>
   </div>
   <div class="card">
     <h3>实验方法与原理</h3>
     <p>按 E1–E10 记录实验过程、计时埋点原理、每份数据来源与复现细节。</p>
-    <a href="experiment-method.html">网页版</a><a href="experiment-method.md">Markdown</a><a href="pdf/experiment-method.pdf">PDF</a>
+    <a class="btn btn-outline" href="experiment-method.html">查看方法与原理 →</a>
+    <div class="alt-links"><a href="pdf/experiment-method.pdf">PDF 下载</a> · <a href="experiment-method.md">Markdown</a></div>
   </div>
 </div>
 
