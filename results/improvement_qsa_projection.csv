@@ -1,0 +1,5 @@
+context,n_kv_dim,dense_kv_MiB_per_step,sparse_selected_KV_MiB_per_step,FA_ms_per_step,optimized_FA_plus_gather_ms,saved_ms_per_step,steady_step_ms,optimized_step_ms,decode_speedup_pct
+16K,15872,164.7,21.2,5.047,3.3,1.7,79,77.3,2.2
+32K,33792,350.6,21.2,15.45,3.3,12.1,89,76.9,15.7
+64K*,67584,701.2,21.2,35.1,3.3,31.8,109.1,77.3,41.1
+128K*,135168,1402.5,21.2,74.3,3.3,71.0,148.3,77.3,91.8

@@ -1,0 +1,6 @@
+tag,context_tokens,n_kv_dim,kv_type,kv_cache_MiB_at_request,FA_ms_per_step,FA_dense_equiv_KV_MiB_per_step,FA_dense_equiv_GBps,QSA_topk_mask_ms,QSA_topk_cont_ms
+1k,976,1024,F16,22.5,1.506,20.0,13.9,0.552,0.0
+2k,2024,2048,F16,45.0,2.309,40.0,18.2,0.665,0.0
+4k,4124,4352,F16,95.6,2.814,85.0,31.7,2.186,1.317
+16k,15834,15872,Q8_0,185.3,5.047,164.7,34.2,3.07,1.953
+32k,33727,33792,Q8_0,394.5,15.45,350.6,23.8,4.419,3.011

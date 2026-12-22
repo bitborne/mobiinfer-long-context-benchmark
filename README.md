@@ -1,0 +1,133 @@
+# MobiInfer 长上下文解码实验（Qwen4-35B-A3B / SM8975）
+
+在 QDC 真机（Qualcomm SM8975，16 GB RAM，Hexagon v85）上，以 **MobiInfer Android v0.5.7**（versionCode 25，commit `9e44f47`）为基线，固定模型量化、推理后端和运行配置，测量 Qwen4-35B-A3B Q2_K 在约 1K–32K 输入长度下的首字延迟、Prefill 与 Decode 性能，定位长上下文 Decode 掉速原因，并评估改进方向。
+
+> **一句话结论**：输入变长后，Decode 每步的新增开销几乎全部来自**全注意力扫描历史 KV** 和 **QSA 稀疏注意力挑选位置**；MoE 专家计算、线性注意力和常规投影几乎不随上下文变化。根因是 QSA 虽然每步只选 2048 个位置，但注意力内核仍扫描全部 33792 个 KV（32K 时约 350.6 MiB/步），撞上带宽上限。
+
+---
+
+## 关键结果
+
+| 输入长度 | 实测 tokens | 首字延迟 TTFT | Prefill | Decode（128 token 请求平均） | 每 verify 步平均 |
+|---|---:|---:|---:|---:|---:|
+| ~1K | 945 | 2.10 s | 783 tok/s | 30.6 tok/s | 74.7 ms |
+| ~2K | 1991 | 3.34 s | 831 tok/s | 32.0 tok/s | 77.0 ms |
+| ~4K | 4090 | 5.97 s | 846 tok/s | 27.5 tok/s | 80.3 ms |
+| ~8K | 7937 | — | 804 tok/s | 29.6 tok/s | 79.0 ms |
+| ~16K | 15983 | — | 714 tok/s | 24.6 tok/s | 88.2 ms |
+| ~32K | 33727 | — | 521 tok/s | 24.4 tok/s | 109.5 ms（稳态约 89） |
+
+**每 decode 步的 HTP 算子耗时分解（ms/步）**
+
+| 环节 | 约 1K | 约 32K | 变化 |
+|---|---:|---:|---:|
+| MoE 专家计算 | 13.60 | 13.73 | +0.13 |
+| Dense / HC / Norm 等固定计算 | 29.17 | 28.71 | −0.46 |
+| GDN 线性注意力 | 4.66 | 4.49 | −0.17 |
+| Full-Attention（KV 扫描） | 1.51 | 15.45 | **+13.94** |
+| QSA indexer / top-k / mask | 0.55 | 4.42 | **+3.87** |
+| Q8 KV Hadamard | 0 | 0.27 | +0.27 |
+| **DSP 合计** | **49.49** | **67.07** | **+17.58** |
+
+![基线速度](results/figures/fig1_baseline.png)
+
+![每步耗时拆解](results/figures/fig2_step_breakdown.png)
+
+**改进测算**：让稀疏注意力真正跳过未选中的 KV 后，32K 每步 KV 读取量可从 350.6 MiB 降到 21.2 MiB（−94%），预计每步节省约 12.1 ms，稳态步长 89 → 76.9 ms，**Decode 提升约 15.7%**；按实测斜率外推，64K/128K 可提升约 41% / 92%。该收益为实测下界 + 模型测算，尚未实现并复测。
+
+---
+
+## 报告与文档
+
+| 文档 | 说明 |
+|---|---|
+| [通俗版报告](reports/plain-report.md) · [HTML](reports/plain-report.html) · [PDF](reports/pdf/plain-report.pdf) | 面向非工程读者，只讲实验过程与原理 |
+| [完整实验报告](reports/report.md) · [HTML](reports/report.html) · [PDF](reports/pdf/report.pdf) | 全部数据表、分解结果、改进评估与局限性 |
+| [实验方法与原理](reports/experiment-method.md) · [HTML](reports/experiment-method.html) · [PDF](reports/pdf/experiment-method.pdf) | 按 E1–E10 步骤记录实验过程、计时埋点原理、数据来源与复现细节 |
+
+> GitHub Pages 部署后会提供在线预览入口：`https://<your-username>.github.io/mobiinfer-long-context-benchmark/`。HTML 报告本身已内嵌图片，下载到本地也能直接打开。
+>
+> **启用 Pages**：把仓库推到 GitHub 后，进入 `Settings → Pages → Build and deployment`，`Source` 选择 **GitHub Actions**。仓库已包含 `.github/workflows/pages.yml`，之后每次 push 到 `main` 会自动部署 `reports/` 目录（首页为 `reports/index.html`）。
+
+---
+
+## 仓库结构
+
+```text
+.
+├── reports/                     # 三份报告（Markdown / HTML / PDF）
+├── experiments/                 # 可复现的构建补丁、启动脚本、测量与分析脚本
+│   ├── run_qwen4_server.sh
+│   ├── bench_v2.py
+│   ├── measure_ttft_v2.py
+│   ├── make_prompts_v2.py
+│   ├── analyze_v2.py
+│   ├── project_qsa.py
+│   └── v057_build_cmake.patch
+└── results/
+    ├── summary_baseline_v2.csv        # 六档基线汇总（中位数）
+    ├── baseline_v2.jsonl              # 每次请求原始 timings
+    ├── ttft_v2.jsonl                  # 1K/2K/4K 流式 TTFT 原始记录
+    ├── profile_breakdown.csv          # 每步 HTP 算子分阶段耗时
+    ├── attention_scaling.csv          # KV 维度/读取量/等效带宽
+    ├── improvement_qsa_projection.csv # 稀疏 FA 收益测算
+    ├── figures/                       # 四张结果图
+    ├── prompts/                       # v2 六档提示与三种请求 JSON
+    ├── logs/                          # 选定的服务端日志（MoE I/O、步长窗口）
+    ├── traces/                        # prof_1k.txt.gz … prof_32k.txt.gz，五档逐算子原始 trace（共约 4.4 MB）
+    └── integrity/                     # 44 个模型文件 SHA256 校验记录
+```
+
+---
+
+## 实验方法概要
+
+1. **构建**：使用骁龙交叉编译工具链 v0.8（Hexagon SDK 6.7）在 x86_64 上编译 v0.5.7，关闭 OpenCL、只编译 v79/v81/v85 三个 DSP skel（补丁见 `experiments/v057_build_cmake.patch`）。
+2. **模型与配置**：Qwen4-35B-A3B Q2_K + 外置 40 层 HTP 专家包 + DFlash2 Q4_0 草稿；模型 44 个文件与官方 `SHA256SUMS` 全部一致。单一 HTP、`-ngl 99`、`-fa on`、greedy、投机 `n_max=5`，其余 MoE 槽位/窗口/预取参数按 App Qwen4 16 GB 默认配置固化。
+3. **提示词**：固定开头指令和结尾问题，只改变中间资料段落数量，实际 token 数为 945 / 1991 / 4090 / 7937 / 15983 / 33727；避免不同长度的内容差异影响投机接受率。
+4. **基线**：每档生成 128 token，1 次预热 + 多次重复取中位数；Decode 同时记录“每 verify 步毫秒数”，避免投机接受率（19%–35%）掩盖真实成本。
+5. **拆解**：开启引擎自带的 Hexagon profiling，NPU 在每个算子前后读硬件计时器得到微秒级耗时与张量形状；按算子名归类为 MoE / Dense / GDN / Full-Attn / QSA / Hadamard。MoE 的闪存读取与槽位管理则来自运行时日志。
+6. **根因**：32K 时 `FLASH_ATTN_EXT` 的 K/V 维度仍是 33792（只靠 `-inf` mask 屏蔽未选中位置），每步读取约 350.6 MiB KV，已达 24–34 GB/s 带宽级瓶颈；KV 缓存总量仅 394.5 MiB，容量不是瓶颈。
+7. **改进**：比较 QSA 块稀疏 KV、KV 卸载、提高投机接受率三个方向，选定 QSA 块稀疏访问并给出量化收益。
+
+---
+
+## 复现
+
+详细命令见 [experiments/README.md](experiments/README.md)。
+
+```bash
+# 1) 构建（镜像需已缓存或可 pull）
+git clone https://github.com/IPADS-SAI/Mobiinfer-Android.git
+cd Mobiinfer-Android && git checkout v0.5.7
+cp docs/backend/snapdragon/CMakeUserPresets.json .
+git apply /path/to/v057_build_cmake.patch
+
+# 2) 测量（手机端已有 llama-server 在 127.0.0.1:8080，并已把 req2_*.json 推到手机工作目录）
+QADB="adb -H 127.0.0.1 -P 5037" python3 experiments/bench_v2.py 1k 2k 4k 8k 16k 32k
+QADB="adb -H 127.0.0.1 -P 5037" python3 experiments/measure_ttft_v2.py 1k 2k 4k
+
+# 3) 分析（读取 results/，重新生成 CSV 与图）
+python3 experiments/analyze_v2.py
+python3 experiments/project_qsa.py
+```
+
+依赖：Python 3、`matplotlib`（见 `experiments/requirements.txt`）；`adb` 可用；模型权重不包含在本仓库中，需按 `results/integrity/SHA256SUMS` 从 ModelScope 获取。
+
+---
+
+## 说明与局限
+
+- 所有数据来自同一台 SM8975 QDC 设备、单次会话；绝对速度受温度/系统负载影响，结论基于多次中位数与相对耗时分解。
+- Profiling 会拖慢整体墙钟（如 1K Decode 约 14 tok/s vs 基线 30 tok/s），因此绝对速度使用未 profile 的基线，拆解只使用 DSP 微秒值。
+- 1K–8K 使用 F16 KV，16K/32K 按 App 默认策略使用 Q8_0 KV；跨长度比较已计入该差异。
+- 1K–16K 的 profile 请求使用 v1 提示长度（976/2024/4124/15834 tokens），32K 使用 v2（33727）；逐算子耗时主要由 KV 长度和 verify 行数决定，verify 行数变化给 MoE/Dense 带来约 ±10–15% 波动。
+- 改进收益为测算而非实现结果；64K/128K 为 16K→32K 实测斜率线性外推，未计入更高压力下带宽进一步下降。
+
+---
+
+## 致谢与许可
+
+- 基线项目：[IPADS-SAI/Mobiinfer-Android](https://github.com/IPADS-SAI/Mobiinfer-Android) `v0.5.7`（Apache-2.0）。
+- 模型：[ModelScope `fengerhu1/Qwen4-35B-A3B-gguf-hexagon-q2k`](https://modelscope.cn/models/fengerhu1/Qwen4-35B-A3B-gguf-hexagon-q2k)。
+- 本仓库中的实验报告、脚本与数据采用 Apache-2.0，详见 `LICENSE` 与 `NOTICE.md`。
