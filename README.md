@@ -41,7 +41,7 @@
 
 | 文档 | 说明 |
 |---|---|
-| [通俗版报告](reports/plain-report.md) · [HTML](reports/plain-report.html) · [PDF](reports/pdf/plain-report.pdf) | 面向非工程读者，只讲实验过程与原理 |
+| [简版报告](reports/plain-report.md) · [HTML](reports/plain-report.html) · [PDF](reports/pdf/plain-report.pdf) | 面向非工程读者，只讲实验过程与原理 |
 | [完整实验报告](reports/report.md) · [HTML](reports/report.html) · [PDF](reports/pdf/report.pdf) | 全部数据表、分解结果、改进评估与局限性 |
 | [实验方法与原理](reports/experiment-method.md) · [HTML](reports/experiment-method.html) · [PDF](reports/pdf/experiment-method.pdf) | 按 E1–E10 步骤记录实验过程、计时埋点原理、数据来源与复现细节 |
 
