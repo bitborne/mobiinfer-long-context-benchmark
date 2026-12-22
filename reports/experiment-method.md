@@ -419,15 +419,15 @@ grep -E 'prefill #[0-9]+ tok=' /data/local/tmp/mobiinfer/server_v2_32k.log
 | `../results/baseline_v2.jsonl` | E5，`bench_v2.py` 发 18 次 `/completion` | 每条请求原始 `timings`、steps、接受率 | 1 |
 | `../results/ttft_v2.jsonl` | E6，`measure_ttft_v2.py` 流式 1K/2K/4K 各 2 次 | 首字延迟原始记录 | 1 |
 | `../results/summary_baseline_v2.csv` | `analyze_v2.py` 汇总（中位数 + TTFT 平均） | 报告基线表/图 1 | 1 |
-| 第一轮预实验（未随仓库分发） | v1 提示 + 初版脚本 | 接受率受内容干扰；**最终报告不用** | — |
-| 第一轮 TTFT（未随仓库分发） | v1 提示 + 初版脚本 | 首块为换行，**最终报告不用** | — |
+| `../results/preliminary/baseline_v1.jsonl`、`baseline_spec.jsonl` | v1 提示 + 初版脚本 | 第一轮预实验，接受率受内容干扰；**最终报告不用** | — |
+| `../results/preliminary/ttft.jsonl` | v1 提示 + 初版脚本 | 第一轮 TTFT，首块为换行，**最终报告不用** | — |
 | `../results/traces/prof_1k/2k/4k/16k/32k.txt.gz` | E7，`GGML_HEXAGON_PROFILE=1` + `LLAMA_Q4_DSP_PROFILE_PATH`，`req2_*_32.json` | 逐 HTP 算子原始 trace（压缩后约 4.4 MB） | 2 |
 | `../results/profile_breakdown.csv` | `analyze_v2.py` 切 decode 段、按算子名聚合 | 每步六类耗时、FA 维度样本 | 2 |
 | `../results/attention_scaling.csv` | `analyze_v2.py` + 模型几何常量 | n_kv/KV 缓存量/读取量/等效带宽/QSA 时间 | 2,3 |
 | `../results/improvement_qsa_projection.csv` | E10，`project_qsa.py` | 稀疏 FA 收益测算 | 3 |
 | `../results/logs/server_v2_*.log` | E5 各长度运行日志 | MoE `pread_wall/pmgmt/bytes/interval_ms/span`、首步开销、草稿统计 | 2,3 |
 | `../results/logs/server_prof*.log` | E7 profile 服务日志 | 对应 profile 请求的 MoE 统计与核对 | 2 |
-| 早期日志（未随仓库分发） | v1/中间版本服务 | 历史对照，未进入最终表格 | — |
+| `../results/logs/server_spec.log`、`server_8k.log`、`server_16k.log`、`server_v2_32k.log` | v1/中间版本与 32K 冷态服务 | 历史对照，未进入最终汇总表 | — |
 | `../results/fig1..4_*.png` | `analyze_v2.py` matplotlib | 基线/每步拆解/注意力扩展/接受率图 | 1,2,3 |
 | `../results/integrity/sha256_phone.txt`、`SHA256SUMS` | E2 手机 `sha256sum` + 官方清单 | 证明模型文件完整 | 前提 |
 | `REPORT.md`、`report.html` | 结论汇总 | 最终报告 | 全部 |

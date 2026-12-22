@@ -75,6 +75,7 @@
     ├── prompts/                       # v2 六档提示与三种请求 JSON
     ├── logs/                          # 选定的服务端日志（MoE I/O、步长窗口）
     ├── traces/                        # prof_1k.txt.gz … prof_32k.txt.gz，五档逐算子原始 trace（共约 4.4 MB）
+    ├── preliminary/                   # 第一轮 v1 预实验记录（未用于最终结论）
     └── integrity/                     # 44 个模型文件 SHA256 校验记录
 ```
 
