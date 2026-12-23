@@ -10,4 +10,5 @@ build*/
 *.so
 *.log
 !results/logs/*.log
+!results/**/*.log
 .env

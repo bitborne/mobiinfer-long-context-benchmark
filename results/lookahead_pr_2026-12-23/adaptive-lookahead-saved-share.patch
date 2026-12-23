@@ -1,0 +1,280 @@
+From 0e180e25b147e7126bb196ee2d3085a498abe66e Mon Sep 17 00:00:00 2001
+From: bitborne <177341921+bitborne@users.noreply.github.com>
+Date: Wed, 23 Dec 2026 20:53:24 +0800
+Subject: [PATCH] moe: do not disable lookahead prefetch on a small
+ unique-share
+
+The adaptive lookahead controller stepped depth 4 -> 0 when
+pf_used/unique_experts < 1.5%.  A depth-K prefetcher can only cover
+K/unique_per_layer of the unique experts (Qwen4 Q2_K W=236/K=4,
+~29 unique/layer -> ceiling ~13.8%, observed ~1%), so that gate fires
+regardless of whether prefetch is useful.  Device logs show it stepping
+down while pf_hit_pct was 35-56% and the prefetcher was still removing
+part of the demand misses; after stepping down it mostly never re-arms.
+
+Add pf_saved_pct = pf_used / (pf_used + demand_misses), a scale-free
+measure of how much of the would-be misses the prefetcher removed, and
+require it to be < zero_pf_saved_cap_pct (3%) before the prefetcher is
+called dispensable.  A transition that fires at ~9.5% saved (4K) or
+~17.7% (32K) is keeping the prefetcher alive.  Also print pf_saved in
+the transition log.
+
+Interleaved on-device A/B (Snapdragon 8 Elite Extreme, stock vs patched
+libllama.so, n_max=5, 3 pairs each, identical output md5):
+  32K: 81.94 -> 79.32 ms/step (+3.3% tok/s), 3/3 pairs
+  4K : 72.24 -> 70.05 ms/step (+3.6% tok/s), 3/3 pairs
+  per-step MoE 32K: misses 27.3 -> 17.4, pmgmt 11.1 -> 7.3 ms
+Update the fixtures that encoded the old rule (idle prefetcher: 0 hits)
+and add a regression test for the measured 4K/32K regime.
+---
+ src/llama-moe-adaptive-prefetch.h    | 42 ++++++++++++++++++-
+ src/llama-moe-slot.cpp               |  4 +-
+ tests/test-moe-adaptive-prefetch.cpp | 63 ++++++++++++++++++++++------
+ 3 files changed, 92 insertions(+), 17 deletions(-)
+
+diff --git a/src/llama-moe-adaptive-prefetch.h b/src/llama-moe-adaptive-prefetch.h
+index 6e0e66d..d5b114b 100644
+--- a/src/llama-moe-adaptive-prefetch.h
++++ b/src/llama-moe-adaptive-prefetch.h
+@@ -46,9 +46,27 @@ struct adaptive_lookahead_config {
+     // Step-down thresholds (mid -> 0): gated on true self-sufficient hit rate
+     // (excluding prefetch hits) AND low prefetch utility/contribution so we
+     // never disable an active high-utility prefetcher or oscillate 4 <-> 0.
++    //
++    // zero_pf_share_cap_pct is measured against `unique_experts`, but a depth-K
++    // prefetcher can only ever cover K/unique_per_layer of the unique experts
++    // (Qwen4 Q2_K W=236/K=4, ~29 unique/layer -> ceiling ~= 13.8%, observed
++    // ~1%).  A share that small therefore does NOT mean "prefetch is idle": the
++    // 4K/16K/32K device logs show depth 4 -> 0 stepping on ~1% share while
++    // pf_hit_pct was 35-56% and the prefetcher was still removing part of the
++    // demand misses.  Keeping depth 4 measured 81.9 -> 79.3 ms/step at 32K and
++    // 72.2 -> 70.1 ms/step at 4K with this patch (identical output md5).
++    //
++    // The saved-share metric below fixes the denominator: it asks "of the
++    // accesses that would have missed, how many did the prefetcher save?".
++    // zero_pf_saved_cap_pct is the threshold for that metric.  It is set low
++    // (3%) because a warm window is self-sufficient: at hit>95% the absolute
++    // number of saved misses is small, yet those misses are the slow synchronous
++    // reads that dominate the step tail.  Device 4K windows at the step-down
++    // point measured 9.3-9.7% saved; 32K measured 17.7%.
+     double   zero_self_hit_pct       = 93.5;
+     double   zero_pf_hit_cap_pct     = 35.0;
+     double   zero_pf_share_cap_pct   = 1.5;
++    double   zero_pf_saved_cap_pct   = 3.0;  // pf_used / (pf_used + misses), %
+     double   zero_any_res_self_pct   = 97.5;
+ 
+     // Step-up recovery thresholds (with clean hysteresis deadbands)
+@@ -81,6 +99,7 @@ struct adaptive_lookahead_decision {
+     double       win_hit_pct     = 0.0;
+     double       win_self_hit_pct = 0.0;
+     double       win_pf_hit_pct  = 0.0;
++    double       win_pf_saved_pct = 0.0;
+     double       residency_pct   = 0.0;
+     const char * reason          = "steady";
+ };
+@@ -331,9 +350,16 @@ public:
+         const double self_hit_pct = 100.0 * (double) (sum_unique > non_self ? (sum_unique - non_self) : 0) / (double) sum_unique;
+         const double pf_hit_pct = sum_pf_pub > 0 ? (100.0 * (double) std::min(sum_pf_use, sum_pf_pub) / (double) sum_pf_pub) : 0.0;
+         const double pf_share_pct = 100.0 * (double) sum_pf_use / (double) sum_unique;
++        // Share of would-be misses (demand misses + prefetch-served) that the
++        // prefetcher actually removed.  Scale-free: independent of how many
++        // slots K the prefetcher can hold relative to `unique_experts`.
++        const double pf_saved_pct = (sum_pf_use + sum_misses) > 0
++            ? 100.0 * (double) sum_pf_use / (double) (sum_pf_use + sum_misses)
++            : 0.0;
+         dec.win_hit_pct      = hit_pct;
+         dec.win_self_hit_pct = self_hit_pct;
+         dec.win_pf_hit_pct   = pf_hit_pct;
++        dec.win_pf_saved_pct = pf_saved_pct;
+ 
+         const int32_t next_depth = tiers_[(size_t) (tier_idx_ + 1)];
+         bool step_down = false;
+@@ -371,11 +397,23 @@ public:
+             // Mid/Low -> 0: stop prefetch & omit lookahead graph ONLY when the
+             // cache is genuinely self-sufficient WITHOUT prefetch hits AND
+             // prefetch is either low-utility or contributing negligible hits.
++            //
++            // The negligible-share branch is subordinate to the saved-share
++            // gate: pf_used/unique is structurally bounded by K/unique_per_layer,
++            // so a small share with a healthy pf_hit_pct means "the prefetcher
++            // is working but its footprint is small", not "prefetch is idle".
+             const bool residency_ok = residency_pct >= (double) cfg_.min_residency_pct ||
+                                       self_hit_pct >= cfg_.zero_any_res_self_pct;
++            // A prefetcher is dispensable when it published nothing, or when it
++            // removes < zero_pf_saved_cap_pct of the would-be misses AND is
++            // either low-utility (< zero_pf_hit_cap_pct) or negligible.  The old
++            // rule OR-ed "pf_hit < cap" with "pf_share < cap"; since the share
++            // is bounded by K/unique_per_layer, the second term fired regardless
++            // of utility and disabled a working prefetcher.
+             const bool pf_dispensable = (sum_pf_pub == 0) ||
+-                                        (pf_hit_pct < cfg_.zero_pf_hit_cap_pct) ||
+-                                        (pf_share_pct < cfg_.zero_pf_share_cap_pct);
++                                        (pf_saved_pct < cfg_.zero_pf_saved_cap_pct &&
++                                         (pf_hit_pct < cfg_.zero_pf_hit_cap_pct ||
++                                          pf_share_pct < cfg_.zero_pf_share_cap_pct));
+             if (residency_ok && self_hit_pct >= cfg_.zero_self_hit_pct && pf_dispensable) {
+                 step_down = true;
+                 reason = (pf_share_pct < cfg_.zero_pf_share_cap_pct)
+diff --git a/src/llama-moe-slot.cpp b/src/llama-moe-slot.cpp
+index 3f0a6fe..89fffe3 100644
+--- a/src/llama-moe-slot.cpp
++++ b/src/llama-moe-slot.cpp
+@@ -3475,9 +3475,9 @@ void llama_moe_slot_runtime::impl::commit_step_transitions(const llama_moe::step
+             }
+             adaptive_changed   = ((dec.prev_depth == 0) != (dec.new_depth == 0));
+             adaptive_new_depth = dec.new_depth;
+-            moe_log("adaptive-lookahead: depth %d -> %d (reason=%s hit=%.1f%% self=%.1f%% pf_hit=%.1f%% res=%.1f%% graph_flip=%d)",
++            moe_log("adaptive-lookahead: depth %d -> %d (reason=%s hit=%.1f%% self=%.1f%% pf_hit=%.1f%% pf_saved=%.1f%% res=%.1f%% graph_flip=%d)",
+                     (int) dec.prev_depth, (int) dec.new_depth, dec.reason,
+-                    dec.win_hit_pct, dec.win_self_hit_pct, dec.win_pf_hit_pct, dec.residency_pct,
++                    dec.win_hit_pct, dec.win_self_hit_pct, dec.win_pf_hit_pct, dec.win_pf_saved_pct, dec.residency_pct,
+                     (int) adaptive_changed);
+ 
+             // Stage-2 synergy: once lookahead converges to depth=0, no partial layer
+diff --git a/tests/test-moe-adaptive-prefetch.cpp b/tests/test-moe-adaptive-prefetch.cpp
+index ba0d6e3..22503ad 100644
+--- a/tests/test-moe-adaptive-prefetch.cpp
++++ b/tests/test-moe-adaptive-prefetch.cpp
+@@ -47,6 +47,30 @@ static llama_moe::adaptive_lookahead_sample make_sample(
+     return s;
+ }
+ 
++// On-device regression (Qwen4-35B-A3B Q2_K, W=236/K=4, 40 layers):
++// measured decode-verify step ~ unique=1200, misses=42, pf_published=40,
++// pf_used=14 (pf_hit=35%).  A depth-4 prefetcher can only cover K/unique_per_layer
++// ~= 4/29 of unique experts, so pf_used/unique (~1.2%) is structurally tiny even
++// when the prefetch removes ~25% of the demand misses.  The controller used to
++// step 4 -> 0 here (and then never re-arm, because the post-step-down miss rate
++// stays below up_from_zero_miss_pct).  Interleaved device A/B of this patch
++// (stock vs patched libllama, LLAMA_MOE_LOG_EVERY_STEP=1, n_max=5) measured
++// 81.9 -> 79.3 ms/step at 32K (3/3 pairs, +3.3% tok/s) and 72.2 -> 70.1 ms/step
++// at 4K (3/3 pairs, +3.6% tok/s), with identical output md5.  Per-step MoE log
++// deltas: misses 27.3 -> 17.4 and pmgmt 11.1 -> 7.3 ms at 32K.
++static void test_useful_prefetch_not_disabled_by_small_unique_share() {
++    llama_moe::adaptive_lookahead_controller ctrl;
++    llama_moe::adaptive_lookahead_config cfg;
++    ctrl.configure(4, cfg);
++    llama_moe::adaptive_lookahead_decision dec{};
++    for (int step = 0; step < 12; ++step) {
++        dec = ctrl.observe_decode_step(make_sample(1200, 42, 40, 14));
++        EXPECT_TRUE(!dec.changed);
++        EXPECT_EQ(ctrl.effective_depth(), 4);
++    }
++    EXPECT_EQ(ctrl.snapshot().transitions_down, 0);
++}
++
+ static void test_cold_stays_deep() {
+     llama_moe::adaptive_lookahead_controller ctrl;
+     llama_moe::adaptive_lookahead_config cfg;
+@@ -83,13 +107,16 @@ static void test_warm_high_residency_steps_16_to_4_to_0() {
+     EXPECT_EQ(dec.new_depth, 4);
+     EXPECT_EQ(ctrl.effective_depth(), 4);
+ 
+-    // Next 4 warm steps at depth=4 with 96.5% hit rate -> step 4 -> 0
++    // 4 warm steps at depth=4 with an IDLE prefetcher (pf_hit 0, saved 0%)
++    // -> step 4 -> 0.  A prefetcher that still saves >= 10% of the would-be
++    // misses keeps depth 4 even when pf_used/unique is tiny; see
++    // test_useful_prefetch_not_disabled_by_small_unique_share.
+     for (int step = 0; step < 3; ++step) {
+-        dec = ctrl.observe_decode_step(make_sample(1200, 42, 40, 14));
++        dec = ctrl.observe_decode_step(make_sample(1200, 42, 40, 0));
+         EXPECT_TRUE(!dec.changed);
+         EXPECT_EQ(ctrl.effective_depth(), 4);
+     }
+-    dec = ctrl.observe_decode_step(make_sample(1200, 42, 40, 14));
++    dec = ctrl.observe_decode_step(make_sample(1200, 42, 40, 0));
+     EXPECT_TRUE(dec.changed);
+     EXPECT_EQ(dec.prev_depth, 4);
+     EXPECT_EQ(dec.new_depth, 0);
+@@ -112,10 +139,10 @@ static void test_cold_shift_recovers_0_to_4_to_16() {
+     llama_moe::adaptive_lookahead_config cfg;
+     ctrl.configure(16, cfg);
+ 
+-    // Reach depth=0 first
++    // Reach depth=0 first (depth 4 with an idle prefetcher: 0 published hits)
+     for (int i = 0; i < 4; ++i) ctrl.observe_decode_step(make_sample(1200, 36, 400, 80));
+     EXPECT_EQ(ctrl.effective_depth(), 4);
+-    for (int i = 0; i < 4; ++i) ctrl.observe_decode_step(make_sample(1200, 36, 30, 6));
++    for (int i = 0; i < 4; ++i) ctrl.observe_decode_step(make_sample(1200, 36, 30, 0));
+     EXPECT_EQ(ctrl.effective_depth(), 0);
+ 
+     // Deadband check: 93% hit (7% miss < 8% up threshold) stays at 0 (no oscillation!)
+@@ -157,7 +184,7 @@ static void test_prefill_reset_short_vs_long() {
+ 
+     // Warm up to depth=0
+     for (int i = 0; i < 4; ++i) ctrl.observe_decode_step(make_sample(1200, 30, 300, 60));
+-    for (int i = 0; i < 4; ++i) ctrl.observe_decode_step(make_sample(1200, 30, 20, 4));
++    for (int i = 0; i < 4; ++i) ctrl.observe_decode_step(make_sample(1200, 30, 20, 0));
+     EXPECT_EQ(ctrl.effective_depth(), 0);
+ 
+     // Short warm prompt (e.g. follow-up turn, 32 tokens, 0 cleared layers) preserves depth=0!
+@@ -206,10 +233,11 @@ static void test_low_residency_device_protected_from_zero() {
+         EXPECT_EQ(ctrl.effective_depth(), 4);
+     }
+ 
+-    // Only when cache is genuinely self-sufficient (>=97.5% self_hit) does
+-    // a lower-residency window allow 0
++    // Only when cache is genuinely self-sufficient (>=97.5% self_hit) AND the
++    // prefetcher saves < zero_pf_saved_cap_pct of would-be misses does a
++    // lower-residency window allow 0
+     for (int i = 0; i < 4; ++i) {
+-        ctrl.observe_decode_step(make_sample(1200, 12, 10, 2, /*res_slots=*/96, 256));
++        ctrl.observe_decode_step(make_sample(1200, 12, 10, 0, /*res_slots=*/96, 256));
+     }
+     EXPECT_EQ(ctrl.effective_depth(), 0);
+ }
+@@ -244,7 +272,7 @@ static void test_configured_depths_and_disabled() {
+     ctrl.configure(4, cfg);
+     EXPECT_EQ(ctrl.tier_count(), 2);
+     EXPECT_EQ(ctrl.effective_depth(), 4);
+-    for (int i = 0; i < 4; ++i) ctrl.observe_decode_step(make_sample(1200, 24, 20, 4));
++    for (int i = 0; i < 4; ++i) ctrl.observe_decode_step(make_sample(1200, 24, 20, 0));
+     EXPECT_EQ(ctrl.effective_depth(), 0);
+ 
+     // Configured depth=0 -> inert
+@@ -337,7 +365,7 @@ static void test_step_telemetry_keep_cleared() {
+ 
+     // Converge to depth=0 first.
+     for (int i = 0; i < 4; ++i) ctrl.observe_decode_step(make_sample(1200, 30, 300, 60));
+-    for (int i = 0; i < 4; ++i) ctrl.observe_decode_step(make_sample(1200, 30, 20, 4));
++    for (int i = 0; i < 4; ++i) ctrl.observe_decode_step(make_sample(1200, 30, 20, 0));
+     EXPECT_EQ(ctrl.effective_depth(), 0);
+ 
+     // Simulate prefetch_first_layer() clearing overlapping decode layers before
+@@ -495,8 +523,11 @@ static void test_high_byte_pack_waste_aware_uncached_cap() {
+     EXPECT_EQ(q2_w64.effective_uncached_cap(false), 2);
+     EXPECT_EQ(q2_w64.effective_uncached_cap(true), 1);
+ 
+-    // Q2_K W=192 warm self-sufficient (98% self_hit, pf_share < 1.5%) MUST still step
+-    // 16 -> 4 -> 0 even when precision-gated pf_hit is high (70% > 42%)!
++    // Q2_K W=192 warm self-sufficient (98% self_hit) with an ACTIVE prefetcher:
++    // pf_hit is 70% at depth 16 and still 67% at depth 4, so the prefetcher is
++    // still removing demand misses (the pf_share alone is tiny because K=6 per
++    // layer is small).  It must trim 16 -> 4 but stop there instead of switching
++    // the prefetcher off.
+     llama_moe::adaptive_lookahead_controller q2_warm;
+     q2_warm.configure(16, cfg);
+     q2_warm.set_pack_profile(1064960u, 75.0);
+@@ -507,6 +538,11 @@ static void test_high_byte_pack_waste_aware_uncached_cap() {
+     for (int i = 0; i < 4; ++i) {
+         q2_warm.observe_decode_step(make_sample(1200, 18, 6, 4, /*res_slots=*/192, 256));
+     }
++    EXPECT_EQ(q2_warm.effective_depth(), 4);
++    // Once the prefetcher goes idle (pf_hit 0% < 35%) at depth 4, it does step to 0.
++    for (int i = 0; i < 4; ++i) {
++        q2_warm.observe_decode_step(make_sample(1200, 30, 0, 0, /*res_slots=*/192, 256));
++    }
+     EXPECT_EQ(q2_warm.effective_depth(), 0);
+ }
+ 
+@@ -598,6 +634,7 @@ static void test_phase_b_demand_gate_concurrency_and_unwind() {
+ 
+ int main() {
+     test_cold_stays_deep();
++    test_useful_prefetch_not_disabled_by_small_unique_share();
+     test_warm_high_residency_steps_16_to_4_to_0();
+     test_cold_shift_recovers_0_to_4_to_16();
+     test_prefill_reset_short_vs_long();
+-- 
+2.43.0
+

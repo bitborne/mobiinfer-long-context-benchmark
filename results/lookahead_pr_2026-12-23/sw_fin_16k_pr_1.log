@@ -1,0 +1,584 @@
+0.00.017.425 I srv    load_model: loading model '/data/local/tmp/mobiinfer/qwen4-q2k/models/qwen4-les-hexagon.gguf'
+[moe-ssd] MOE-LAYER il=0 enabled=1 width=0 first=0
+[moe-ssd] MOE-LAYER il=1 enabled=1 width=0 first=0
+[moe-ssd] MOE-LAYER il=2 enabled=1 width=0 first=0
+[moe-ssd] MOE-LAYER il=3 enabled=1 width=0 first=0
+[moe-ssd] MOE-LAYER il=4 enabled=1 width=0 first=0
+[moe-ssd] MOE-LAYER il=5 enabled=1 width=0 first=0
+[moe-ssd] MOE-LAYER il=6 enabled=1 width=0 first=0
+[moe-ssd] MOE-LAYER il=7 enabled=1 width=0 first=0
+[moe-ssd] MOE-LAYER il=8 enabled=1 width=0 first=0
+[moe-ssd] MOE-LAYER il=9 enabled=1 width=0 first=0
+[moe-ssd] MOE-LAYER il=10 enabled=1 width=0 first=0
+[moe-ssd] MOE-LAYER il=11 enabled=1 width=0 first=0
+[moe-ssd] MOE-LAYER il=12 enabled=1 width=0 first=0
+[moe-ssd] MOE-LAYER il=13 enabled=1 width=0 first=0
+[moe-ssd] MOE-LAYER il=14 enabled=1 width=0 first=0
+[moe-ssd] MOE-LAYER il=15 enabled=1 width=0 first=0
+[moe-ssd] MOE-LAYER il=16 enabled=1 width=0 first=0
+[moe-ssd] MOE-LAYER il=17 enabled=1 width=0 first=0
+[moe-ssd] MOE-LAYER il=18 enabled=1 width=0 first=0
+[moe-ssd] MOE-LAYER il=19 enabled=1 width=0 first=0
+[moe-ssd] MOE-LAYER il=20 enabled=1 width=0 first=0
+[moe-ssd] MOE-LAYER il=21 enabled=1 width=0 first=0
+[moe-ssd] MOE-LAYER il=22 enabled=1 width=0 first=0
+[moe-ssd] MOE-LAYER il=23 enabled=1 width=0 first=0
+[moe-ssd] MOE-LAYER il=24 enabled=1 width=0 first=0
+[moe-ssd] MOE-LAYER il=25 enabled=1 width=0 first=0
+[moe-ssd] MOE-LAYER il=26 enabled=1 width=0 first=0
+[moe-ssd] MOE-LAYER il=27 enabled=1 width=0 first=0
+[moe-ssd] MOE-LAYER il=28 enabled=1 width=0 first=0
+[moe-ssd] MOE-LAYER il=29 enabled=1 width=0 first=0
+[moe-ssd] MOE-LAYER il=30 enabled=1 width=0 first=0
+[moe-ssd] MOE-LAYER il=31 enabled=1 width=0 first=0
+[moe-ssd] MOE-LAYER il=32 enabled=1 width=0 first=0
+[moe-ssd] MOE-LAYER il=33 enabled=1 width=0 first=0
+[moe-ssd] MOE-LAYER il=34 enabled=1 width=0 first=0
+[moe-ssd] MOE-LAYER il=35 enabled=1 width=0 first=0
+[moe-ssd] MOE-LAYER il=36 enabled=1 width=0 first=0
+[moe-ssd] MOE-LAYER il=37 enabled=1 width=0 first=0
+[moe-ssd] MOE-LAYER il=38 enabled=1 width=0 first=0
+[moe-ssd] MOE-LAYER il=39 enabled=1 width=0 first=0
+[moe-ssd] init pack=on pack_layers=40/40 bank=256 shared=on experts=256 io_threads=8 stride0=1032192 preadv=on park_window=on
+[moe-ssd] O_DIRECT: on（对齐探测通过；读进 4 KiB 对齐 scratch 再 memcpy 到 slot）
+[moe-ssd] lookahead-prefetch: on depth=4 reserved=[248,256) workers=8 queue_cap=4
+[moe-ssd] adaptive-lookahead: enabled=1 configured=4 effective=4 window=4 min_residency=60% stage2_warm_promote=0 pack_kib=1008 uncached_cap=4/4
+[moe-ssd] decode-cache: 预读与缓存共用一个 LRU 窗口（窗口 240 slot，K=4）
+[moe-ssd] decode-cache: 按层宽度 off（均匀）（前几层 0:240 1:240 2:240 3:240 4:240 5:240 ）
+[moe-ssd] decode-cache: effective max window 240 slot（c=236 K=4）
+[moe-ssd] decode-cache: 窗口覆盖批宽 1..6（投机验证也走窗口）
+[moe-ssd] decode-cache: 预读保留，改为写进目标层窗口（depth=4）
+[moe-ssd] decode-cache: on cache=236 + prefetch=4 slots/layer × 40 层 = 9440 slots (9292 MiB，独立 decode arena（prefill bank 常驻）)
+[moe-ssd] adaptive-lookahead: profile pack_kib=1008 init_res=93.8% uncached_cap=4/4
+[moe-ssd] chunk-paging: init check window_mode=1 enabled=1 chunk_paging=1
+[moe-ssd] K8-DEBUG part#0 tensors=3 buf=0xb4000071e3205c80 pbytes=61931520 get_size=61931520
+[moe-ssd] K8-DEBUG create done il=0..1 parts=4 k8=3 entries=3 bytes=61931520
+[moe-ssd] K8-DEBUG part#0 tensors=3 buf=0xb4000071e32059b0 pbytes=61931520 get_size=61931520
+[moe-ssd] K8-DEBUG create done il=1..2 parts=4 k8=3 entries=3 bytes=61931520
+[moe-ssd] K8-DEBUG part#0 tensors=3 buf=0xb4000071e32051d0 pbytes=61931520 get_size=61931520
+[moe-ssd] K8-DEBUG create done il=2..3 parts=4 k8=3 entries=3 bytes=61931520
+[moe-ssd] K8-DEBUG part#0 tensors=3 buf=0xb4000071e320a000 pbytes=61931520 get_size=61931520
+[moe-ssd] K8-DEBUG create done il=3..4 parts=4 k8=3 entries=3 bytes=61931520
+[moe-ssd] K8-DEBUG part#0 tensors=3 buf=0xb4000071e3209af0 pbytes=61931520 get_size=61931520
+[moe-ssd] K8-DEBUG create done il=4..5 parts=4 k8=3 entries=3 bytes=61931520
+[moe-ssd] K8-DEBUG part#0 tensors=3 buf=0xb4000071e3209670 pbytes=61931520 get_size=61931520
+[moe-ssd] K8-DEBUG create done il=5..6 parts=4 k8=3 entries=3 bytes=61931520
+[moe-ssd] K8-DEBUG part#0 tensors=3 buf=0xb4000071e3209a60 pbytes=61931520 get_size=61931520
+[moe-ssd] K8-DEBUG create done il=6..7 parts=4 k8=3 entries=3 bytes=61931520
+[moe-ssd] K8-DEBUG part#0 tensors=3 buf=0xb4000071e3209280 pbytes=61931520 get_size=61931520
+[moe-ssd] K8-DEBUG create done il=7..8 parts=4 k8=3 entries=3 bytes=61931520
+[moe-ssd] K8-DEBUG part#0 tensors=3 buf=0xb4000071e3208e00 pbytes=61931520 get_size=61931520
+[moe-ssd] K8-DEBUG create done il=8..9 parts=4 k8=3 entries=3 bytes=61931520
+[moe-ssd] K8-DEBUG part#0 tensors=3 buf=0xb4000071e3209040 pbytes=61931520 get_size=61931520
+[moe-ssd] K8-DEBUG create done il=9..10 parts=4 k8=3 entries=3 bytes=61931520
+[moe-ssd] K8-DEBUG part#0 tensors=3 buf=0xb4000071e3208fb0 pbytes=61931520 get_size=61931520
+[moe-ssd] K8-DEBUG create done il=10..11 parts=4 k8=3 entries=3 bytes=61931520
+[moe-ssd] K8-DEBUG part#0 tensors=3 buf=0xb4000071e3209430 pbytes=61931520 get_size=61931520
+[moe-ssd] K8-DEBUG create done il=11..12 parts=4 k8=3 entries=3 bytes=61931520
+[moe-ssd] K8-DEBUG part#0 tensors=3 buf=0xb4000071e3203520 pbytes=61931520 get_size=61931520
+[moe-ssd] K8-DEBUG create done il=12..13 parts=4 k8=3 entries=3 bytes=61931520
+[moe-ssd] K8-DEBUG part#0 tensors=3 buf=0xb4000071e3209160 pbytes=61931520 get_size=61931520
+[moe-ssd] K8-DEBUG create done il=13..14 parts=4 k8=3 entries=3 bytes=61931520
+[moe-ssd] K8-DEBUG part#0 tensors=3 buf=0xb4000071e3209550 pbytes=61931520 get_size=61931520
+[moe-ssd] K8-DEBUG create done il=14..15 parts=4 k8=3 entries=3 bytes=61931520
+[moe-ssd] K8-DEBUG part#0 tensors=3 buf=0xb4000071e3209f70 pbytes=61931520 get_size=61931520
+[moe-ssd] K8-DEBUG create done il=15..16 parts=4 k8=3 entries=3 bytes=61931520
+[moe-ssd] K8-DEBUG part#0 tensors=3 buf=0xb4000071e320ba70 pbytes=61931520 get_size=61931520
+[moe-ssd] K8-DEBUG create done il=16..17 parts=4 k8=3 entries=3 bytes=61931520
+[moe-ssd] K8-DEBUG part#0 tensors=3 buf=0xb4000071e320a510 pbytes=61931520 get_size=61931520
+[moe-ssd] K8-DEBUG create done il=17..18 parts=4 k8=3 entries=3 bytes=61931520
+[moe-ssd] K8-DEBUG part#0 tensors=3 buf=0xb4000071e320b0e0 pbytes=61931520 get_size=61931520
+[moe-ssd] K8-DEBUG create done il=18..19 parts=4 k8=3 entries=3 bytes=61931520
+[moe-ssd] K8-DEBUG part#0 tensors=3 buf=0xb4000071e320a750 pbytes=61931520 get_size=61931520
+[moe-ssd] K8-DEBUG create done il=19..20 parts=4 k8=3 entries=3 bytes=61931520
+[moe-ssd] K8-DEBUG part#0 tensors=3 buf=0xb4000071e320a5a0 pbytes=61931520 get_size=61931520
+[moe-ssd] K8-DEBUG create done il=20..21 parts=4 k8=3 entries=3 bytes=61931520
+[moe-ssd] K8-DEBUG part#0 tensors=3 buf=0xb4000071e320aea0 pbytes=61931520 get_size=61931520
+[moe-ssd] K8-DEBUG create done il=21..22 parts=4 k8=3 entries=3 bytes=61931520
+[moe-ssd] K8-DEBUG part#0 tensors=3 buf=0xb4000071e320b050 pbytes=61931520 get_size=61931520
+[moe-ssd] K8-DEBUG create done il=22..23 parts=4 k8=3 entries=3 bytes=61931520
+[moe-ssd] K8-DEBUG part#0 tensors=3 buf=0xb4000071e320c130 pbytes=61931520 get_size=61931520
+[moe-ssd] K8-DEBUG create done il=23..24 parts=4 k8=3 entries=3 bytes=61931520
+[moe-ssd] K8-DEBUG part#0 tensors=3 buf=0xb4000071e320ab40 pbytes=61931520 get_size=61931520
+[moe-ssd] K8-DEBUG create done il=24..25 parts=4 k8=3 entries=3 bytes=61931520
+[moe-ssd] K8-DEBUG part#0 tensors=3 buf=0xb4000071e320a7e0 pbytes=61931520 get_size=61931520
+[moe-ssd] K8-DEBUG create done il=25..26 parts=4 k8=3 entries=3 bytes=61931520
+[moe-ssd] K8-DEBUG part#0 tensors=3 buf=0xb4000071e320b3b0 pbytes=61931520 get_size=61931520
+[moe-ssd] K8-DEBUG create done il=26..27 parts=4 k8=3 entries=3 bytes=61931520
+[moe-ssd] K8-DEBUG part#0 tensors=3 buf=0xb4000071e320b560 pbytes=61931520 get_size=61931520
+[moe-ssd] K8-DEBUG create done il=27..28 parts=4 k8=3 entries=3 bytes=61931520
+[moe-ssd] K8-DEBUG part#0 tensors=3 buf=0xb4000071e320bb90 pbytes=61931520 get_size=61931520
+[moe-ssd] K8-DEBUG create done il=28..29 parts=4 k8=3 entries=3 bytes=61931520
+[moe-ssd] K8-DEBUG part#0 tensors=3 buf=0xb4000071e320c7f0 pbytes=61931520 get_size=61931520
+[moe-ssd] K8-DEBUG create done il=29..30 parts=4 k8=3 entries=3 bytes=61931520
+[moe-ssd] K8-DEBUG part#0 tensors=3 buf=0xb4000071e320cb50 pbytes=61931520 get_size=61931520
+[moe-ssd] K8-DEBUG create done il=30..31 parts=4 k8=3 entries=3 bytes=61931520
+[moe-ssd] K8-DEBUG part#0 tensors=3 buf=0xb4000071e320df00 pbytes=61931520 get_size=61931520
+[moe-ssd] K8-DEBUG create done il=31..32 parts=4 k8=3 entries=3 bytes=61931520
+[moe-ssd] K8-DEBUG part#0 tensors=3 buf=0xb4000071e320c370 pbytes=61931520 get_size=61931520
+[moe-ssd] K8-DEBUG create done il=32..33 parts=4 k8=3 entries=3 bytes=61931520
+[moe-ssd] K8-DEBUG part#0 tensors=3 buf=0xb4000071e320dcc0 pbytes=61931520 get_size=61931520
+[moe-ssd] K8-DEBUG create done il=33..34 parts=4 k8=3 entries=3 bytes=61931520
+[moe-ssd] K8-DEBUG part#0 tensors=3 buf=0xb4000071e320d570 pbytes=61931520 get_size=61931520
+[moe-ssd] K8-DEBUG create done il=34..35 parts=4 k8=3 entries=3 bytes=61931520
+[moe-ssd] K8-DEBUG part#0 tensors=3 buf=0xb4000071e320db10 pbytes=61931520 get_size=61931520
+[moe-ssd] K8-DEBUG create done il=35..36 parts=4 k8=3 entries=3 bytes=61931520
+[moe-ssd] K8-DEBUG part#0 tensors=3 buf=0xb4000071e320da80 pbytes=61931520 get_size=61931520
+[moe-ssd] K8-DEBUG create done il=36..37 parts=4 k8=3 entries=3 bytes=61931520
+[moe-ssd] K8-DEBUG part#0 tensors=3 buf=0xb4000071e320cbe0 pbytes=61931520 get_size=61931520
+[moe-ssd] K8-DEBUG create done il=37..38 parts=4 k8=3 entries=3 bytes=61931520
+[moe-ssd] K8-DEBUG part#0 tensors=3 buf=0xb4000071e320dc30 pbytes=61931520 get_size=61931520
+[moe-ssd] K8-DEBUG create done il=38..39 parts=4 k8=3 entries=3 bytes=61931520
+[moe-ssd] K8-DEBUG part#0 tensors=3 buf=0xb4000071e320cd00 pbytes=61931520 get_size=61931520
+[moe-ssd] K8-DEBUG create done il=39..40 parts=4 k8=3 entries=3 bytes=61931520
+[moe-ssd] decode-cache: dynamic arenas 2362.50 MiB (width=236 K=4, ownership_group=1, groups=40)
+[moe-ssd] K8-BINDFAMS il=0 fams=[1,2,3,] nbind=3
+[moe-ssd] K8-BIND il=0 fams=[1,2,3] names=[blk.0.ffn_gate_exps.weight.dec,blk.0.ffn_up_exps.weight.dec,blk.0.ffn_down_exps.weight.dec] order=[0,1,2]
+[moe-ssd] K8-BINDFAMS il=1 fams=[1,2,3,] nbind=3
+[moe-ssd] K8-BIND il=1 fams=[1,2,3] names=[blk.1.ffn_gate_exps.weight.dec,blk.1.ffn_up_exps.weight.dec,blk.1.ffn_down_exps.weight.dec] order=[0,1,2]
+[moe-ssd] K8-BINDFAMS il=2 fams=[1,2,3,] nbind=3
+[moe-ssd] K8-BIND il=2 fams=[1,2,3] names=[blk.2.ffn_gate_exps.weight.dec,blk.2.ffn_up_exps.weight.dec,blk.2.ffn_down_exps.weight.dec] order=[0,1,2]
+[moe-ssd] K8-BINDFAMS il=3 fams=[1,2,3,] nbind=3
+[moe-ssd] K8-BIND il=3 fams=[1,2,3] names=[blk.3.ffn_gate_exps.weight.dec,blk.3.ffn_up_exps.weight.dec,blk.3.ffn_down_exps.weight.dec] order=[0,1,2]
+[moe-ssd] K8-BINDFAMS il=4 fams=[1,2,3,] nbind=3
+[moe-ssd] K8-BIND il=4 fams=[1,2,3] names=[blk.4.ffn_gate_exps.weight.dec,blk.4.ffn_up_exps.weight.dec,blk.4.ffn_down_exps.weight.dec] order=[0,1,2]
+[moe-ssd] K8-BINDFAMS il=5 fams=[1,2,3,] nbind=3
+[moe-ssd] K8-BIND il=5 fams=[1,2,3] names=[blk.5.ffn_gate_exps.weight.dec,blk.5.ffn_up_exps.weight.dec,blk.5.ffn_down_exps.weight.dec] order=[0,1,2]
+[moe-ssd] K8-BINDFAMS il=6 fams=[1,2,3,] nbind=3
+[moe-ssd] K8-BIND il=6 fams=[1,2,3] names=[blk.6.ffn_gate_exps.weight.dec,blk.6.ffn_up_exps.weight.dec,blk.6.ffn_down_exps.weight.dec] order=[0,1,2]
+[moe-ssd] K8-BINDFAMS il=7 fams=[1,2,3,] nbind=3
+[moe-ssd] K8-BIND il=7 fams=[1,2,3] names=[blk.7.ffn_gate_exps.weight.dec,blk.7.ffn_up_exps.weight.dec,blk.7.ffn_down_exps.weight.dec] order=[0,1,2]
+[moe-ssd] K8-BINDFAMS il=8 fams=[1,2,3,] nbind=3
+[moe-ssd] K8-BIND il=8 fams=[1,2,3] names=[blk.8.ffn_gate_exps.weight.dec,blk.8.ffn_up_exps.weight.dec,blk.8.ffn_down_exps.weight.dec] order=[0,1,2]
+[moe-ssd] K8-BINDFAMS il=9 fams=[1,2,3,] nbind=3
+[moe-ssd] K8-BIND il=9 fams=[1,2,3] names=[blk.9.ffn_gate_exps.weight.dec,blk.9.ffn_up_exps.weight.dec,blk.9.ffn_down_exps.weight.dec] order=[0,1,2]
+[moe-ssd] K8-BINDFAMS il=10 fams=[1,2,3,] nbind=3
+[moe-ssd] K8-BIND il=10 fams=[1,2,3] names=[blk.10.ffn_gate_exps.weight.dec,blk.10.ffn_up_exps.weight.dec,blk.10.ffn_down_exps.weight.dec] order=[0,1,2]
+[moe-ssd] K8-BINDFAMS il=11 fams=[1,2,3,] nbind=3
+[moe-ssd] K8-BIND il=11 fams=[1,2,3] names=[blk.11.ffn_gate_exps.weight.dec,blk.11.ffn_up_exps.weight.dec,blk.11.ffn_down_exps.weight.dec] order=[0,1,2]
+[moe-ssd] K8-BINDFAMS il=12 fams=[1,2,3,] nbind=3
+[moe-ssd] K8-BIND il=12 fams=[1,2,3] names=[blk.12.ffn_gate_exps.weight.dec,blk.12.ffn_up_exps.weight.dec,blk.12.ffn_down_exps.weight.dec] order=[0,1,2]
+[moe-ssd] K8-BINDFAMS il=13 fams=[1,2,3,] nbind=3
+[moe-ssd] K8-BIND il=13 fams=[1,2,3] names=[blk.13.ffn_gate_exps.weight.dec,blk.13.ffn_up_exps.weight.dec,blk.13.ffn_down_exps.weight.dec] order=[0,1,2]
+[moe-ssd] K8-BINDFAMS il=14 fams=[1,2,3,] nbind=3
+[moe-ssd] K8-BIND il=14 fams=[1,2,3] names=[blk.14.ffn_gate_exps.weight.dec,blk.14.ffn_up_exps.weight.dec,blk.14.ffn_down_exps.weight.dec] order=[0,1,2]
+[moe-ssd] K8-BINDFAMS il=15 fams=[1,2,3,] nbind=3
+[moe-ssd] K8-BIND il=15 fams=[1,2,3] names=[blk.15.ffn_gate_exps.weight.dec,blk.15.ffn_up_exps.weight.dec,blk.15.ffn_down_exps.weight.dec] order=[0,1,2]
+[moe-ssd] K8-BINDFAMS il=16 fams=[1,2,3,] nbind=3
+[moe-ssd] K8-BIND il=16 fams=[1,2,3] names=[blk.16.ffn_gate_exps.weight.dec,blk.16.ffn_up_exps.weight.dec,blk.16.ffn_down_exps.weight.dec] order=[0,1,2]
+[moe-ssd] K8-BINDFAMS il=17 fams=[1,2,3,] nbind=3
+[moe-ssd] K8-BIND il=17 fams=[1,2,3] names=[blk.17.ffn_gate_exps.weight.dec,blk.17.ffn_up_exps.weight.dec,blk.17.ffn_down_exps.weight.dec] order=[0,1,2]
+[moe-ssd] K8-BINDFAMS il=18 fams=[1,2,3,] nbind=3
+[moe-ssd] K8-BIND il=18 fams=[1,2,3] names=[blk.18.ffn_gate_exps.weight.dec,blk.18.ffn_up_exps.weight.dec,blk.18.ffn_down_exps.weight.dec] order=[0,1,2]
+[moe-ssd] K8-BINDFAMS il=19 fams=[1,2,3,] nbind=3
+[moe-ssd] K8-BIND il=19 fams=[1,2,3] names=[blk.19.ffn_gate_exps.weight.dec,blk.19.ffn_up_exps.weight.dec,blk.19.ffn_down_exps.weight.dec] order=[0,1,2]
+[moe-ssd] K8-BINDFAMS il=20 fams=[1,2,3,] nbind=3
+[moe-ssd] K8-BIND il=20 fams=[1,2,3] names=[blk.20.ffn_gate_exps.weight.dec,blk.20.ffn_up_exps.weight.dec,blk.20.ffn_down_exps.weight.dec] order=[0,1,2]
+[moe-ssd] K8-BINDFAMS il=21 fams=[1,2,3,] nbind=3
+[moe-ssd] K8-BIND il=21 fams=[1,2,3] names=[blk.21.ffn_gate_exps.weight.dec,blk.21.ffn_up_exps.weight.dec,blk.21.ffn_down_exps.weight.dec] order=[0,1,2]
+[moe-ssd] K8-BINDFAMS il=22 fams=[1,2,3,] nbind=3
+[moe-ssd] K8-BIND il=22 fams=[1,2,3] names=[blk.22.ffn_gate_exps.weight.dec,blk.22.ffn_up_exps.weight.dec,blk.22.ffn_down_exps.weight.dec] order=[0,1,2]
+[moe-ssd] K8-BINDFAMS il=23 fams=[1,2,3,] nbind=3
+[moe-ssd] K8-BIND il=23 fams=[1,2,3] names=[blk.23.ffn_gate_exps.weight.dec,blk.23.ffn_up_exps.weight.dec,blk.23.ffn_down_exps.weight.dec] order=[0,1,2]
+[moe-ssd] K8-BINDFAMS il=24 fams=[1,2,3,] nbind=3
+[moe-ssd] K8-BIND il=24 fams=[1,2,3] names=[blk.24.ffn_gate_exps.weight.dec,blk.24.ffn_up_exps.weight.dec,blk.24.ffn_down_exps.weight.dec] order=[0,1,2]
+[moe-ssd] K8-BINDFAMS il=25 fams=[1,2,3,] nbind=3
+[moe-ssd] K8-BIND il=25 fams=[1,2,3] names=[blk.25.ffn_gate_exps.weight.dec,blk.25.ffn_up_exps.weight.dec,blk.25.ffn_down_exps.weight.dec] order=[0,1,2]
+[moe-ssd] K8-BINDFAMS il=26 fams=[1,2,3,] nbind=3
+[moe-ssd] K8-BIND il=26 fams=[1,2,3] names=[blk.26.ffn_gate_exps.weight.dec,blk.26.ffn_up_exps.weight.dec,blk.26.ffn_down_exps.weight.dec] order=[0,1,2]
+[moe-ssd] K8-BINDFAMS il=27 fams=[1,2,3,] nbind=3
+[moe-ssd] K8-BIND il=27 fams=[1,2,3] names=[blk.27.ffn_gate_exps.weight.dec,blk.27.ffn_up_exps.weight.dec,blk.27.ffn_down_exps.weight.dec] order=[0,1,2]
+[moe-ssd] K8-BINDFAMS il=28 fams=[1,2,3,] nbind=3
+[moe-ssd] K8-BIND il=28 fams=[1,2,3] names=[blk.28.ffn_gate_exps.weight.dec,blk.28.ffn_up_exps.weight.dec,blk.28.ffn_down_exps.weight.dec] order=[0,1,2]
+[moe-ssd] K8-BINDFAMS il=29 fams=[1,2,3,] nbind=3
+[moe-ssd] K8-BIND il=29 fams=[1,2,3] names=[blk.29.ffn_gate_exps.weight.dec,blk.29.ffn_up_exps.weight.dec,blk.29.ffn_down_exps.weight.dec] order=[0,1,2]
+[moe-ssd] K8-BINDFAMS il=30 fams=[1,2,3,] nbind=3
+[moe-ssd] K8-BIND il=30 fams=[1,2,3] names=[blk.30.ffn_gate_exps.weight.dec,blk.30.ffn_up_exps.weight.dec,blk.30.ffn_down_exps.weight.dec] order=[0,1,2]
+[moe-ssd] K8-BINDFAMS il=31 fams=[1,2,3,] nbind=3
+[moe-ssd] K8-BIND il=31 fams=[1,2,3] names=[blk.31.ffn_gate_exps.weight.dec,blk.31.ffn_up_exps.weight.dec,blk.31.ffn_down_exps.weight.dec] order=[0,1,2]
+[moe-ssd] K8-BINDFAMS il=32 fams=[1,2,3,] nbind=3
+[moe-ssd] K8-BIND il=32 fams=[1,2,3] names=[blk.32.ffn_gate_exps.weight.dec,blk.32.ffn_up_exps.weight.dec,blk.32.ffn_down_exps.weight.dec] order=[0,1,2]
+[moe-ssd] K8-BINDFAMS il=33 fams=[1,2,3,] nbind=3
+[moe-ssd] K8-BIND il=33 fams=[1,2,3] names=[blk.33.ffn_gate_exps.weight.dec,blk.33.ffn_up_exps.weight.dec,blk.33.ffn_down_exps.weight.dec] order=[0,1,2]
+[moe-ssd] K8-BINDFAMS il=34 fams=[1,2,3,] nbind=3
+[moe-ssd] K8-BIND il=34 fams=[1,2,3] names=[blk.34.ffn_gate_exps.weight.dec,blk.34.ffn_up_exps.weight.dec,blk.34.ffn_down_exps.weight.dec] order=[0,1,2]
+[moe-ssd] K8-BINDFAMS il=35 fams=[1,2,3,] nbind=3
+[moe-ssd] K8-BIND il=35 fams=[1,2,3] names=[blk.35.ffn_gate_exps.weight.dec,blk.35.ffn_up_exps.weight.dec,blk.35.ffn_down_exps.weight.dec] order=[0,1,2]
+[moe-ssd] K8-BINDFAMS il=36 fams=[1,2,3,] nbind=3
+[moe-ssd] K8-BIND il=36 fams=[1,2,3] names=[blk.36.ffn_gate_exps.weight.dec,blk.36.ffn_up_exps.weight.dec,blk.36.ffn_down_exps.weight.dec] order=[0,1,2]
+[moe-ssd] K8-BINDFAMS il=37 fams=[1,2,3,] nbind=3
+[moe-ssd] K8-BIND il=37 fams=[1,2,3] names=[blk.37.ffn_gate_exps.weight.dec,blk.37.ffn_up_exps.weight.dec,blk.37.ffn_down_exps.weight.dec] order=[0,1,2]
+[moe-ssd] K8-BINDFAMS il=38 fams=[1,2,3,] nbind=3
+[moe-ssd] K8-BIND il=38 fams=[1,2,3] names=[blk.38.ffn_gate_exps.weight.dec,blk.38.ffn_up_exps.weight.dec,blk.38.ffn_down_exps.weight.dec] order=[0,1,2]
+[moe-ssd] K8-BINDFAMS il=39 fams=[1,2,3,] nbind=3
+[moe-ssd] K8-BIND il=39 fams=[1,2,3] names=[blk.39.ffn_gate_exps.weight.dec,blk.39.ffn_up_exps.weight.dec,blk.39.ffn_down_exps.weight.dec] order=[0,1,2]
+[moe-ssd] decode-cache: 40 层绑定 decode 张量（每层 240 = cache 236 + prefetch 4 slot，pack ok）
+[moe-ssd] chunk-paging: entropy-aware eviction priority enabled (first_evict=L30, last_evict=L0)
+[moe-ssd] CHUNK-PAGING premap maps=40 bytes=2477260800 (base chunks only)
+[moe-ssd] chunk-paging: prealloc 88 growth chunk(s) (5197.50 MiB) in 51.1 ms -> resident=128/128 (mapped=7560.00 MiB, ram_stopped=0, progressive_deferred=0, boot_w=240)
+[moe-ssd] chunk-paging: on layers=40 width=240 slots/chunk=60 chunks/layer=4 base_chunks/layer=1 (total 2362.50 MiB = 59.06 MiB/layer) full=7560.00 MiB budget_chunks=128 max_maps=200 hot_age=0 grow_burst=2 no_tick_grow=0 grow_floor_kb=0 headroom=0 online_rebalance=1 rebalance_groups=1 rows=6 trace=off
+[moe-ssd] live-union: on (chunk_paging) 窗口批宽 1..6（原 1..6；base容量 min=60，pins=0，最坏并集 48；运行期按本批实际并集复核）
+[moe-ssd] evict-policy: 全局 lru
+[moe-ssd] prefetch-refresh: enabled=1 reserve=2 read=4 deadline=epoch-layer
+[moe-ssd] shared-pf-pool: active routes=120 (240.0 KiB) delta_pool=1 groups=1 chunk_slots=60 banks=2 bank_slots=1
+[moe-ssd] decode-split: mode=auto active_layers=0/40 W=236 min_rows=1 expert_bytes=0.98MiB
+[moe-ssd] lookahead-momentum: enabled=1 horizons=2 max_rows=6 mem_kib=1771.9 | l0-lut: enabled=1 bytes=49152
+0.00.853.881 W llama_context: n_ctx_seq (16896) < n_ctx_train (1048576) -- the full capacity of the model will not be utilized
+0.01.840.601 I srv    load_model: loading draft model '/data/local/tmp/mobiinfer/qwen4-q2k/models/Qwen4-35B-A3B-Dflash2-Q4_0.gguf'
+[moe-ssd] shared-pf-pool: async delta prealloc chunks=4 (236.2 MiB) in 8.4 ms (mem_stopped=0 cancelled=0)
+0.02.242.757 W llama_context: LLAMA_MOE_CHUNK_PAGING=1 ignored: model has no MoE slot runtime (dense model (n_expert == 0))
+0.02.242.795 W llama_context: n_ctx_seq (16896) < n_ctx_train (1048576) -- the full capacity of the model will not be utilized
+0.02.361.342 I srv    load_model: initializing slots, n_slots = 1
+0.02.361.366 I common_context_can_seq_rm: the context supports bounded partial sequence removal
+0.02.361.429 I common_speculative_impl_draft_dflash: adding speculative implementation 'draft-dflash'
+0.02.361.432 I common_speculative_impl_draft_dflash: - n_max=5, n_min=0, p_min=0.00
+0.02.361.434 I common_speculative_impl_draft_dflash: - block_size=8, causal_attn=0, mask_token_id=248077, n_extract=5
+0.02.393.401 I common_speculative_impl_draft_dflash: - io-adaptive spec enabled: min=1, win_cap=1 (W=236, max_rows=6), hyst=0.04, high_hit=0.94, miss_exp=0.85
+0.02.393.433 I srv    load_model: speculative decoding context initialized
+0.02.456.563 I slot   load_model: id  0 | task -1 | new slot, n_ctx = 16896
+0.02.456.625 I srv    load_model: prompt cache is disabled - use `--cache-ram N` to enable it
+0.02.456.632 I srv    load_model: for more info see https://github.com/ggml-org/llama.cpp/pull/16391
+0.02.456.632 I srv    load_model: context checkpoints enabled, max = 1, min spacing = 256
+0.02.456.642 W srv          init: --cache-idle-slots requires --kv-unified, disabling
+0.02.459.983 W render_message_to_json: Neither string content nor typed content is supported by the template. This is unexpected and may lead to issues.
+0.02.469.635 I init: chat template, example_format: '<|im_start|>system
+Reasoning effort is set to off.<|im_end|>
+<|im_start|>system
+You are a helpful assistant<|im_end|>
+<|im_start|>user
+Hello<|im_end|>
+<|im_start|>assistant
+<think></think>Hi there<|im_end|>
+<|im_start|>user
+How are you?<|im_end|>
+<|im_start|>assistant
+<think></think>'
+0.02.469.639 W render_message_to_json: Neither string content nor typed content is supported by the template. This is unexpected and may lead to issues.
+0.02.478.697 I srv          init: init: chat template, thinking = 0
+0.02.478.729 I srv          init: using 4 threads for HTTP server
+0.02.478.734 I srv          init: The UI is disabled
+0.02.478.734 I srv          init: Use --ui/--no-ui (or deprecated --webui/--no-webui) to enable/disable
+0.02.478.739 I srv         start: binding port with default address family
+Listening at http://127.0.0.1:8080
+0.02.479.943 I srv  update_slots: all slots are idle
+0.03.582.661 I slot get_availabl: id  0 | task -1 | selected slot by LRU, t_last = -1
+0.03.582.854 I slot launch_slot_: id  0 | task 0 | processing task, is_child = 0
+[moe-ssd] shared-pf-pool: released delta_chunks=4 (236.2 MiB) borrowed_returned=0 quarantined=0 zero_copy_hits=0 (0.0 MiB) cold_fills=0 delta_streamed=0
+[moe-ssd] shared-pf-pool: async delta prealloc chunks=8 (472.5 MiB) in 13.1 ms (mem_stopped=0 cancelled=0)
+[moe-ssd] O_DIRECT direct-to-target: off (errno=14 Bad address, e.g. VM_PFNMAP/ION); using aligned scratch bounce
+[moe-ssd] chunk-paging: WARNING batch width 1024 > window_max_rows 6; chunk paging does NOT cover this batch (it falls back to the bank path, so paging gives no capacity/benefit for it). If this is speculative decoding, set LLAMA_MOE_WINDOW_MAX_ROWS=1024 to enable paging for it.
+[moe-ssd] prefill-accel-chunk: tok=1024 dec_ram_hits=0 (0.0 MiB) pf_submitted=9984 pf_hits=8105 wait_pf=1418.1ms htp_ema=22.58ms npe_ema=0.238ms io_runs=1748 io_exp=9728 io_min=2263.5ms io_max=2348.4ms steals=19
+[moe-ssd] prefill-accel-chunk: tok=1024 dec_ram_hits=6835 (6728.2 MiB) pf_submitted=19924 pf_hits=15384 wait_pf=122.8ms htp_ema=21.86ms npe_ema=0.269ms io_runs=938 io_exp=3363 io_min=763.9ms io_max=849.4ms steals=5
+0.07.150.544 I slot print_timing: id  0 | task 0 | prompt processing, n_tokens =   2048, progress = 0.13, t =   3.57 s / 574.05 tokens per second
+[moe-ssd] prefill-accel-chunk: tok=1024 dec_ram_hits=13664 (13450.5 MiB) pf_submitted=29858 pf_hits=22595 wait_pf=134.3ms htp_ema=23.74ms npe_ema=0.270ms io_runs=891 io_exp=3106 io_min=726.7ms io_max=818.8ms steals=4
+0.08.308.721 I slot print_timing: id  0 | task 0 | prompt processing, n_tokens =   3072, progress = 0.19, t =   4.73 s / 650.05 tokens per second
+[moe-ssd] prefill-accel-chunk: tok=1024 dec_ram_hits=20495 (20174.8 MiB) pf_submitted=39790 pf_hits=29599 wait_pf=128.7ms htp_ema=24.10ms npe_ema=0.273ms io_runs=867 io_exp=3030 io_min=711.4ms io_max=798.2ms steals=5
+0.09.503.126 I slot print_timing: id  0 | task 0 | prompt processing, n_tokens =   4096, progress = 0.26, t =   5.92 s / 691.87 tokens per second
+[moe-ssd] prefill-accel-chunk: tok=1024 dec_ram_hits=27324 (26897.1 MiB) pf_submitted=49725 pf_hits=36507 wait_pf=119.6ms htp_ema=25.14ms npe_ema=0.280ms io_runs=915 io_exp=3182 io_min=759.6ms io_max=851.0ms steals=4
+0.10.732.541 I slot print_timing: id  0 | task 0 | prompt processing, n_tokens =   5120, progress = 0.32, t =   7.15 s / 716.12 tokens per second
+[moe-ssd] prefill-accel-chunk: tok=1024 dec_ram_hits=34152 (33618.4 MiB) pf_submitted=59657 pf_hits=43314 wait_pf=119.5ms htp_ema=25.79ms npe_ema=0.267ms io_runs=867 io_exp=3030 io_min=720.3ms io_max=810.6ms steals=5
+0.11.995.583 I slot print_timing: id  0 | task 0 | prompt processing, n_tokens =   6144, progress = 0.38, t =   8.41 s / 730.33 tokens per second
+[moe-ssd] prefill-accel-chunk: tok=1024 dec_ram_hits=40979 (40338.7 MiB) pf_submitted=69589 pf_hits=50317 wait_pf=116.3ms htp_ema=26.39ms npe_ema=0.265ms io_runs=915 io_exp=3182 io_min=740.7ms io_max=841.9ms steals=4
+0.13.282.988 I slot print_timing: id  0 | task 0 | prompt processing, n_tokens =   7168, progress = 0.45, t =   9.70 s / 738.96 tokens per second
+[moe-ssd] prefill-accel-chunk: tok=1024 dec_ram_hits=47804 (47057.1 MiB) pf_submitted=79520 pf_hits=56768 wait_pf=119.6ms htp_ema=26.47ms npe_ema=0.272ms io_runs=867 io_exp=3030 io_min=731.8ms io_max=808.6ms steals=4
+0.14.651.408 I srv  update_slots: [thermal-guard] active probe=AThermal status=2 min_tokens=8192
+0.14.651.434 I slot print_timing: id  0 | task 0 | prompt processing, n_tokens =   8192, progress = 0.51, t =  11.07 s / 740.12 tokens per second
+[moe-ssd] prefill-accel-chunk: tok=1024 dec_ram_hits=54628 (53774.4 MiB) pf_submitted=89449 pf_hits=63529 wait_pf=119.1ms htp_ema=26.46ms npe_ema=0.276ms io_runs=891 io_exp=3106 io_min=747.1ms io_max=837.4ms steals=5
+0.16.005.735 I slot print_timing: id  0 | task 0 | prompt processing, n_tokens =   9216, progress = 0.58, t =  12.42 s / 741.86 tokens per second
+[moe-ssd] prefill-accel-chunk: tok=1024 dec_ram_hits=61452 (60491.8 MiB) pf_submitted=99379 pf_hits=70256 wait_pf=114.0ms htp_ema=27.57ms npe_ema=0.280ms io_runs=891 io_exp=3106 io_min=786.7ms io_max=902.7ms steals=5
+0.17.397.763 I slot print_timing: id  0 | task 0 | prompt processing, n_tokens =  10240, progress = 0.64, t =  13.81 s / 741.23 tokens per second
+[moe-ssd] prefill-accel-chunk: tok=1024 dec_ram_hits=68276 (67209.2 MiB) pf_submitted=109307 pf_hits=76821 wait_pf=106.4ms htp_ema=28.11ms npe_ema=0.272ms io_runs=891 io_exp=3106 io_min=749.4ms io_max=834.6ms steals=4
+0.18.807.560 I slot print_timing: id  0 | task 0 | prompt processing, n_tokens =  11264, progress = 0.70, t =  15.22 s / 739.85 tokens per second
+[moe-ssd] prefill-accel-chunk: tok=1024 dec_ram_hits=75101 (73927.5 MiB) pf_submitted=119237 pf_hits=83559 wait_pf=118.6ms htp_ema=28.00ms npe_ema=0.274ms io_runs=891 io_exp=3106 io_min=765.6ms io_max=853.7ms steals=5
+0.20.252.330 I slot print_timing: id  0 | task 0 | prompt processing, n_tokens =  12288, progress = 0.77, t =  16.67 s / 737.16 tokens per second
+[moe-ssd] prefill-accel-chunk: tok=1024 dec_ram_hits=81927 (80646.9 MiB) pf_submitted=129167 pf_hits=89886 wait_pf=110.3ms htp_ema=28.74ms npe_ema=0.285ms io_runs=915 io_exp=3182 io_min=777.8ms io_max=863.0ms steals=4
+0.21.732.678 I slot print_timing: id  0 | task 0 | prompt processing, n_tokens =  13312, progress = 0.83, t =  18.15 s / 733.45 tokens per second
+[moe-ssd] prefill-accel-chunk: tok=1024 dec_ram_hits=88753 (87366.2 MiB) pf_submitted=139099 pf_hits=96679 wait_pf=107.1ms htp_ema=28.88ms npe_ema=0.282ms io_runs=891 io_exp=3106 io_min=748.9ms io_max=842.2ms steals=4
+0.23.238.848 I slot print_timing: id  0 | task 0 | prompt processing, n_tokens =  14336, progress = 0.90, t =  19.66 s / 729.35 tokens per second
+[moe-ssd] prefill-accel-chunk: tok=1024 dec_ram_hits=95579 (94085.6 MiB) pf_submitted=149030 pf_hits=102691 wait_pf=108.0ms htp_ema=29.20ms npe_ema=0.282ms io_runs=867 io_exp=3030 io_min=734.5ms io_max=821.6ms steals=4
+0.24.758.260 I slot print_timing: id  0 | task 0 | prompt processing, n_tokens =  15360, progress = 0.96, t =  21.18 s / 725.37 tokens per second
+0.24.775.017 I slot create_check: id  0 | task 0 | created context checkpoint 1 of 1 (pos_min = 15359, pos_max = 15359, n_tokens = 15360, size = 74.389 MiB)
+[moe-ssd] prefill-accel-chunk: tok=623 dec_ram_hits=102406 (100805.9 MiB) pf_submitted=158961 pf_hits=109550 wait_pf=257.5ms htp_ema=17.44ms npe_ema=0.284ms io_runs=891 io_exp=3106 io_min=749.8ms io_max=821.5ms steals=15
+[moe-ssd] live-union: layer=39 rows=1 union=8 avail=240 -> window
+[moe-ssd] chunk-paging: install seen=1 layer=39 count=8 evicted=0 slots=[0,7] no_evict=1
+[moe-ssd] layer l=39 tok=1 used=8 unique=8 miss=8 hit=0 pack=1 nth=8 pread_wall=3.0ms pread_sum=20.0ms pread_max=3.7ms bytes=7.9MiB par=6.56
+[moe-ssd] decode #0 tok=0 used=0 layers=1 unique/l=8 miss=8 hit=0 pack=1/1 nth=8 pread_wall=3ms pread_sum=20ms bytes=8MiB par=6.56 io=2587MiB/s readall=55699MiB calls=15168 realio=2214MiB/s interval_ms=25152.5 span=1 pmgmt=3341.1ms pfskip=0 pfwait=0/0.0ms pfread=0 pfpub=0 pfhit=0 pfpredict=0 pevsave=0 pevforced=0 pfcached=0 usedpf=0 runs=6 merge_syscalls=6 avg_run=1.3 max_run=2 zerocopy=50% scatter=50% prefetch_runs=0 prefetch_syscalls=0 prefetch_mode=0 install=3322.9ms readids=1.4ms writeids=0.9ms pmgmt_other=15.9ms
+[moe-ssd] shared-pf-pool: released delta_chunks=8 (472.5 MiB) borrowed_returned=0 quarantined=0 zero_copy_hits=102406 (100805.9 MiB) cold_fills=6872 delta_streamed=49703
+[moe-ssd] live-union: layer=0 rows=6 union=40 avail=42 -> window
+[moe-ssd] chunk-paging: install seen=2 layer=0 count=48 evicted=0 slots=[11,237] no_evict=2
+[moe-ssd] layer l=0 tok=6 used=8 unique=40 miss=2 hit=38 pack=1 nth=8 pread_wall=0.8ms pread_sum=3.8ms pread_max=2.4ms bytes=2.0MiB par=4.97
+[moe-ssd] live-union: layer=1 rows=6 union=28 avail=29 -> window
+[moe-ssd] chunk-paging: install seen=3 layer=1 count=48 evicted=0 slots=[0,238] no_evict=3
+[moe-ssd] layer l=1 tok=6 used=8 unique=28 miss=3 hit=25 pack=1 nth=8 pread_wall=1.0ms pread_sum=5.7ms pread_max=2.3ms bytes=3.0MiB par=5.81
+[moe-ssd] live-union: layer=2 rows=6 union=26 avail=28 -> window
+[moe-ssd] chunk-paging: install seen=4 layer=2 count=48 evicted=0 slots=[2,237] no_evict=4
+[moe-ssd] live-union: layer=3 rows=6 union=23 avail=22 -> evict=1
+[moe-ssd] chunk-paging: install seen=5 layer=3 count=48 evicted=1 slots=[0,239] no_evict=4
+[moe-ssd] live-union: layer=4 rows=6 union=35 avail=36 -> window
+[moe-ssd] chunk-paging: install seen=6 layer=4 count=48 evicted=0 slots=[4,238] no_evict=5
+[moe-ssd] live-union: layer=5 rows=6 union=28 avail=77 -> window
+[moe-ssd] chunk-paging: install seen=7 layer=5 count=48 evicted=0 slots=[0,190] no_evict=6
+[moe-ssd] live-union: layer=6 rows=6 union=19 avail=77 -> window
+[moe-ssd] chunk-paging: install seen=8 layer=6 count=48 evicted=0 slots=[14,181] no_evict=7
+[moe-ssd] live-union: layer=16 rows=6 union=23 avail=18 -> evict=5
+[moe-ssd] chunk-paging: shortage note layer=16 pl=16 count=1
+[moe-ssd] live-union: layer=17 rows=6 union=22 avail=13 -> evict=9
+[moe-ssd] chunk-paging: shortage note layer=17 pl=17 count=2
+[moe-ssd] live-union: layer=18 rows=6 union=36 avail=31 -> evict=5
+[moe-ssd] chunk-paging: shortage note layer=18 pl=18 count=3
+[moe-ssd] live-union: layer=19 rows=6 union=23 avail=19 -> evict=4
+[moe-ssd] chunk-paging: shortage note layer=19 pl=19 count=4
+[moe-ssd] layer l=19 tok=6 used=8 unique=23 miss=4 hit=19 pack=1 nth=8 pread_wall=1.4ms pread_sum=8.5ms pread_max=2.5ms bytes=3.9MiB par=6.22
+[moe-ssd] live-union: layer=20 rows=6 union=24 avail=21 -> evict=3
+[moe-ssd] chunk-paging: shortage note layer=20 pl=20 count=5
+[moe-ssd] live-union: layer=21 rows=6 union=28 avail=24 -> evict=4
+[moe-ssd] chunk-paging: shortage note layer=21 pl=21 count=6
+[moe-ssd] live-union: layer=22 rows=6 union=32 avail=22 -> evict=10
+[moe-ssd] chunk-paging: shortage note layer=22 pl=22 count=7
+[moe-ssd] live-union: layer=23 rows=6 union=27 avail=20 -> evict=7
+[moe-ssd] chunk-paging: shortage note layer=23 pl=23 count=8
+[moe-ssd] live-union: layer=24 rows=6 union=26 avail=8 -> evict=18
+[moe-ssd] live-union: layer=25 rows=6 union=33 avail=9 -> evict=24
+[moe-ssd] live-union: layer=26 rows=6 union=38 avail=31 -> evict=7
+[moe-ssd] live-union: layer=27 rows=6 union=26 avail=19 -> evict=7
+[moe-ssd] live-union: layer=28 rows=6 union=29 avail=8 -> evict=21
+[moe-ssd] live-union: layer=29 rows=6 union=35 avail=29 -> evict=6
+[moe-ssd] live-union: layer=30 rows=6 union=34 avail=11 -> evict=23
+[moe-ssd] live-union: layer=31 rows=6 union=29 avail=21 -> evict=8
+[moe-ssd] live-union: layer=32 rows=6 union=28 avail=24 -> evict=4
+[moe-ssd] live-union: layer=33 rows=6 union=27 avail=13 -> evict=14
+[moe-ssd] live-union: layer=34 rows=6 union=30 avail=21 -> evict=9
+[moe-ssd] live-union: layer=35 rows=6 union=35 avail=27 -> evict=8
+[moe-ssd] live-union: layer=36 rows=6 union=29 avail=22 -> evict=7
+[moe-ssd] live-union: layer=37 rows=6 union=30 avail=22 -> evict=8
+[moe-ssd] live-union: layer=38 rows=6 union=36 avail=22 -> evict=14
+[moe-ssd] layer l=39 tok=6 used=8 unique=35 miss=30 hit=5 pack=1 nth=8 pread_wall=9.3ms pread_sum=64.9ms pread_max=2.9ms bytes=29.5MiB par=6.95
+[moe-ssd] prefill #1 tok=6 used=8 layers=40 unique/l=29 miss=306 hit=855 pack=40/40 nth=8 pread_wall=93ms pread_sum=611ms bytes=301MiB par=6.55 io=3228MiB/s readall=412MiB calls=419 realio=1896MiB/s interval_ms=217.6 span=1 pmgmt=89.4ms pfskip=0 pfwait=0/0.0ms pfread=113 pfpub=113 pfhit=0 pfpredict=0 pevsave=0 pevforced=0 pfcached=584 usedpf=21 runs=279 merge_syscalls=279 avg_run=1.1 max_run=3 zerocopy=84% scatter=16% prefetch_runs=0 prefetch_syscalls=0 prefetch_mode=0 install=92.0ms readids=0.0ms writeids=0.0ms pmgmt_other=-2.7ms
+[moe-ssd] layer l=0 tok=6 used=8 unique=36 miss=1 hit=35 pack=1 nth=4 pread_wall=0.6ms pread_sum=1.8ms pread_max=1.8ms bytes=1.0MiB par=2.75
+[moe-ssd] live-union: layer=1 rows=6 union=34 avail=32 -> evict=2
+[moe-ssd] layer l=1 tok=6 used=8 unique=34 miss=3 hit=31 pack=1 nth=8 pread_wall=1.2ms pread_sum=6.2ms pread_max=2.5ms bytes=3.0MiB par=5.13
+[moe-ssd] live-union: layer=3 rows=6 union=26 avail=25 -> evict=1
+[moe-ssd] live-union: layer=16 rows=6 union=29 avail=26 -> evict=3
+[moe-ssd] live-union: layer=17 rows=6 union=24 avail=20 -> evict=4
+[moe-ssd] live-union: layer=18 rows=6 union=34 avail=32 -> evict=2
+[moe-ssd] live-union: layer=19 rows=6 union=24 avail=20 -> evict=4
+[moe-ssd] layer l=19 tok=6 used=8 unique=24 miss=4 hit=20 pack=1 nth=8 pread_wall=1.4ms pread_sum=8.3ms pread_max=2.3ms bytes=3.9MiB par=6.05
+[moe-ssd] live-union: layer=20 rows=6 union=24 avail=23 -> evict=1
+[moe-ssd] live-union: layer=21 rows=6 union=29 avail=24 -> evict=5
+[moe-ssd] live-union: layer=22 rows=6 union=32 avail=27 -> evict=5（后续同类日志已节流）
+[moe-ssd] layer l=39 tok=6 used=8 unique=33 miss=16 hit=17 pack=1 nth=8 pread_wall=5.5ms pread_sum=37.1ms pread_max=3.1ms bytes=15.8MiB par=6.74
+[moe-ssd] prefill #2 tok=6 used=8 layers=40 unique/l=30 miss=158 hit=1045 pack=40/40 nth=8 pread_wall=55ms pread_sum=324ms bytes=156MiB par=5.93 io=2842MiB/s readall=233MiB calls=237 realio=1459MiB/s interval_ms=159.9 span=1 pmgmt=60.4ms pfskip=0 pfwait=0/0.0ms pfread=79 pfpub=79 pfhit=0 pfpredict=0 pevsave=0 pevforced=0 pfcached=1332 usedpf=43 runs=151 merge_syscalls=151 avg_run=1.0 max_run=3 zerocopy=93% scatter=7% prefetch_runs=0 prefetch_syscalls=0 prefetch_mode=0 install=53.1ms readids=0.0ms writeids=0.0ms pmgmt_other=7.2ms
+[moe-ssd] prefill #3 tok=6 used=8 layers=40 unique/l=30 miss=164 hit=1039 pack=40/40 nth=8 pread_wall=58ms pread_sum=335ms bytes=161MiB par=5.74 io=2765MiB/s readall=220MiB calls=224 realio=1659MiB/s interval_ms=132.9 span=1 pmgmt=60.3ms pfskip=0 pfwait=0/0.0ms pfread=60 pfpub=60 pfhit=0 pfpredict=0 pevsave=0 pevforced=0 pfcached=2099 usedpf=53 runs=156 merge_syscalls=156 avg_run=1.1 max_run=2 zerocopy=91% scatter=9% prefetch_runs=0 prefetch_syscalls=0 prefetch_mode=0 install=56.9ms readids=0.0ms writeids=0.0ms pmgmt_other=3.3ms
+[moe-ssd] prefill #4 tok=6 used=8 layers=40 unique/l=30 miss=106 hit=1076 pack=40/40 nth=8 pread_wall=39ms pread_sum=213ms bytes=104MiB par=5.49 io=2691MiB/s readall=147MiB calls=149 realio=1339MiB/s interval_ms=109.5 span=1 pmgmt=43.9ms pfskip=0 pfwait=0/0.0ms pfread=43 pfpub=43 pfhit=0 pfpredict=0 pevsave=0 pevforced=0 pfcached=2846 usedpf=74 runs=103 merge_syscalls=103 avg_run=1.0 max_run=2 zerocopy=98% scatter=2% prefetch_runs=0 prefetch_syscalls=0 prefetch_mode=0 install=37.3ms readids=0.0ms writeids=0.0ms pmgmt_other=6.5ms
+[moe-ssd] prefill #5 tok=5 used=8 layers=40 unique/l=27 miss=107 hit=962 pack=40/40 nth=8 pread_wall=44ms pread_sum=236ms bytes=105MiB par=5.35 io=2389MiB/s readall=140MiB calls=142 realio=823MiB/s interval_ms=169.9 span=1 pmgmt=43.9ms pfskip=0 pfwait=0/0.0ms pfread=35 pfpub=35 pfhit=0 pfpredict=0 pevsave=0 pevforced=0 pfcached=3554 usedpf=86 runs=102 merge_syscalls=102 avg_run=1.0 max_run=2 zerocopy=93% scatter=7% prefetch_runs=0 prefetch_syscalls=0 prefetch_mode=0 install=42.7ms readids=0.0ms writeids=0.0ms pmgmt_other=1.1ms
+[moe-ssd] prefill #6 tok=5 used=8 layers=40 unique/l=27 miss=112 hit=985 pack=40/40 nth=8 pread_wall=46ms pread_sum=238ms bytes=110MiB par=5.13 io=2380MiB/s readall=172MiB calls=175 realio=1477MiB/s interval_ms=116.7 span=1 pmgmt=50.5ms pfskip=0 pfwait=0/0.0ms pfread=63 pfpub=63 pfhit=0 pfpredict=0 pevsave=0 pevforced=0 pfcached=4269 usedpf=95 runs=111 merge_syscalls=111 avg_run=1.0 max_run=2 zerocopy=100% scatter=0% prefetch_runs=0 prefetch_syscalls=0 prefetch_mode=0 install=45.0ms readids=0.0ms writeids=0.0ms pmgmt_other=5.5ms
+[moe-ssd] prefill #7 tok=4 used=8 layers=40 unique/l=21 miss=58 hit=769 pack=40/40 nth=8 pread_wall=27ms pread_sum=130ms bytes=57MiB par=4.80 io=2107MiB/s readall=84MiB calls=85 realio=599MiB/s interval_ms=139.6 span=1 pmgmt=29.5ms pfskip=0 pfwait=0/0.0ms pfread=27 pfpub=27 pfhit=0 pfpredict=0 pevsave=0 pevforced=0 pfcached=4845 usedpf=102 runs=55 merge_syscalls=55 avg_run=1.1 max_run=2 zerocopy=93% scatter=7% prefetch_runs=0 prefetch_syscalls=0 prefetch_mode=0 install=25.7ms readids=0.0ms writeids=0.0ms pmgmt_other=3.7ms
+[moe-ssd] prefill #8 tok=6 used=8 layers=40 unique/l=25 miss=72 hit=929 pack=40/40 nth=8 pread_wall=34ms pread_sum=156ms bytes=71MiB par=4.60 io=2091MiB/s readall=105MiB calls=107 realio=1010MiB/s interval_ms=104.3 span=1 pmgmt=38.1ms pfskip=0 pfwait=0/0.0ms pfread=35 pfpub=35 pfhit=0 pfpredict=0 pevsave=0 pevforced=0 pfcached=5579 usedpf=110 runs=71 merge_syscalls=71 avg_run=1.0 max_run=2 zerocopy=97% scatter=3% prefetch_runs=0 prefetch_syscalls=0 prefetch_mode=0 install=32.4ms readids=0.0ms writeids=0.0ms pmgmt_other=5.7ms
+[moe-ssd] total[prefill]: miss=1546 bytes=1521.8 MiB pread=2672ms
+[moe-ssd] prefill #9 tok=6 used=8 layers=40 unique/l=28 miss=82 hit=1043 pack=40/40 nth=8 pread_wall=39ms pread_sum=178ms bytes=81MiB par=4.56 io=2066MiB/s readall=116MiB calls=118 realio=1048MiB/s interval_ms=110.9 span=1 pmgmt=39.6ms pfskip=0 pfwait=0/0.0ms pfread=36 pfpub=36 pfhit=0 pfpredict=0 pevsave=0 pevforced=0 pfcached=6330 usedpf=118 runs=81 merge_syscalls=81 avg_run=1.0 max_run=2 zerocopy=98% scatter=2% prefetch_runs=0 prefetch_syscalls=0 prefetch_mode=0 install=37.4ms readids=0.0ms writeids=0.0ms pmgmt_other=2.1ms
+[moe-ssd] prefill #10 tok=6 used=8 layers=40 unique/l=29 miss=59 hit=1094 pack=40/40 nth=8 pread_wall=28ms pread_sum=126ms bytes=58MiB par=4.51 io=2080MiB/s readall=78MiB calls=79 realio=787MiB/s interval_ms=98.8 span=1 pmgmt=31.4ms pfskip=0 pfwait=0/0.0ms pfread=20 pfpub=20 pfhit=0 pfpredict=0 pevsave=0 pevforced=0 pfcached=7148 usedpf=125 runs=59 merge_syscalls=59 avg_run=1.0 max_run=1 zerocopy=100% scatter=0% prefetch_runs=0 prefetch_syscalls=0 prefetch_mode=0 install=26.4ms readids=0.0ms writeids=0.0ms pmgmt_other=5.0ms
+[moe-ssd] prefill #11 tok=6 used=8 layers=40 unique/l=31 miss=65 hit=1183 pack=40/40 nth=8 pread_wall=28ms pread_sum=133ms bytes=64MiB par=4.68 io=2253MiB/s readall=89MiB calls=90 realio=867MiB/s interval_ms=102.2 span=1 pmgmt=30.7ms pfskip=0 pfwait=0/0.0ms pfread=25 pfpub=25 pfhit=0 pfpredict=0 pevsave=0 pevforced=0 pfcached=8010 usedpf=136 runs=64 merge_syscalls=64 avg_run=1.0 max_run=2 zerocopy=97% scatter=3% prefetch_runs=0 prefetch_syscalls=0 prefetch_mode=0 install=26.9ms readids=0.0ms writeids=0.0ms pmgmt_other=3.8ms
+[moe-ssd] prefill #12 tok=6 used=8 layers=40 unique/l=30 miss=87 hit=1124 pack=40/40 nth=8 pread_wall=38ms pread_sum=186ms bytes=86MiB par=4.85 io=2230MiB/s readall=121MiB calls=123 realio=1064MiB/s interval_ms=113.8 span=1 pmgmt=39.9ms pfskip=0 pfwait=0/0.0ms pfread=36 pfpub=36 pfhit=0 pfpredict=0 pevsave=0 pevforced=0 pfcached=8850 usedpf=148 runs=86 merge_syscalls=86 avg_run=1.0 max_run=2 zerocopy=98% scatter=2% prefetch_runs=0 prefetch_syscalls=0 prefetch_mode=0 install=36.9ms readids=0.0ms writeids=0.0ms pmgmt_other=3.0ms
+[moe-ssd] prefill #13 tok=6 used=8 layers=40 unique/l=31 miss=52 hit=1207 pack=40/40 nth=8 pread_wall=26ms pread_sum=110ms bytes=51MiB par=4.14 io=1934MiB/s readall=75MiB calls=76 realio=759MiB/s interval_ms=98.6 span=1 pmgmt=28.7ms pfskip=0 pfwait=0/0.0ms pfread=24 pfpub=24 pfhit=0 pfpredict=0 pevsave=0 pevforced=0 pfcached=9727 usedpf=159 runs=52 merge_syscalls=52 avg_run=1.0 max_run=1 zerocopy=100% scatter=0% prefetch_runs=0 prefetch_syscalls=0 prefetch_mode=0 install=25.0ms readids=0.0ms writeids=0.0ms pmgmt_other=3.7ms
+[moe-ssd] prefill #14 tok=6 used=8 layers=40 unique/l=30 miss=45 hit=1141 pack=40/40 nth=8 pread_wall=23ms pread_sum=103ms bytes=44MiB par=4.46 io=1921MiB/s readall=60MiB calls=61 realio=647MiB/s interval_ms=92.8 span=1 pmgmt=23.5ms pfskip=0 pfwait=0/0.0ms pfread=16 pfpub=16 pfhit=0 pfpredict=0 pevsave=0 pevforced=0 pfcached=10590 usedpf=166 runs=45 merge_syscalls=45 avg_run=1.0 max_run=1 zerocopy=100% scatter=0% prefetch_runs=0 prefetch_syscalls=0 prefetch_mode=0 install=21.7ms readids=0.0ms writeids=0.0ms pmgmt_other=1.8ms
+[moe-ssd] prefill #15 tok=6 used=8 layers=40 unique/l=27 miss=66 hit=1025 pack=40/40 nth=8 pread_wall=30ms pread_sum=142ms bytes=65MiB par=4.76 io=2178MiB/s readall=90MiB calls=91 realio=888MiB/s interval_ms=100.9 span=1 pmgmt=33.7ms pfskip=0 pfwait=0/0.0ms pfread=25 pfpub=25 pfhit=0 pfpredict=0 pevsave=0 pevforced=0 pfcached=11415 usedpf=178 runs=63 merge_syscalls=63 avg_run=1.0 max_run=2 zerocopy=91% scatter=9% prefetch_runs=0 prefetch_syscalls=0 prefetch_mode=0 install=28.4ms readids=0.0ms writeids=0.0ms pmgmt_other=5.2ms
+[moe-ssd] prefill #16 tok=6 used=8 layers=40 unique/l=29 miss=66 hit=1081 pack=40/40 nth=8 pread_wall=32ms pread_sum=143ms bytes=65MiB par=4.44 io=2013MiB/s readall=98MiB calls=100 realio=934MiB/s interval_ms=105.4 span=1 pmgmt=34.5ms pfskip=0 pfwait=0/0.0ms pfread=34 pfpub=34 pfhit=0 pfpredict=0 pevsave=0 pevforced=0 pfcached=12210 usedpf=187 runs=66 merge_syscalls=66 avg_run=1.0 max_run=1 zerocopy=100% scatter=0% prefetch_runs=0 prefetch_syscalls=0 prefetch_mode=0 install=30.7ms readids=0.0ms writeids=0.0ms pmgmt_other=3.7ms
+[moe-ssd] total[prefill]: miss=2284 bytes=2248.3 MiB pread=3998ms
+[moe-ssd] chunk-paging: rebalance move#1 recv=L30 chunk=1 res=2/4 miss_ema=15.09 hit_rate=52.4% resident=128/128
+[moe-ssd] prefill #17 tok=6 used=8 layers=40 unique/l=32 miss=57 hit=1241 pack=40/40 nth=8 pread_wall=28ms pread_sum=120ms bytes=56MiB par=4.30 io=2002MiB/s readall=89MiB calls=90 realio=640MiB/s interval_ms=138.4 span=1 pmgmt=31.1ms pfskip=0 pfwait=0/0.0ms pfread=33 pfpub=33 pfhit=0 pfpredict=0 pevsave=0 pevforced=0 pfcached=13158 usedpf=195 runs=57 merge_syscalls=57 avg_run=1.0 max_run=1 zerocopy=100% scatter=0% prefetch_runs=0 prefetch_syscalls=0 prefetch_mode=0 install=26.1ms readids=0.0ms writeids=0.0ms pmgmt_other=4.9ms
+[moe-ssd] prefill #18 tok=6 used=8 layers=40 unique/l=27 miss=21 hit=1064 pack=40/40 nth=8 pread_wall=12ms pread_sum=49ms bytes=21MiB par=4.25 io=1792MiB/s readall=39MiB calls=40 realio=483MiB/s interval_ms=81.5 span=1 pmgmt=14.5ms pfskip=0 pfwait=0/0.0ms pfread=19 pfpub=19 pfhit=0 pfpredict=0 pevsave=0 pevforced=0 pfcached=14018 usedpf=203 runs=21 merge_syscalls=21 avg_run=1.0 max_run=1 zerocopy=100% scatter=0% prefetch_runs=0 prefetch_syscalls=0 prefetch_mode=0 install=10.5ms readids=0.0ms writeids=0.0ms pmgmt_other=4.0ms
+[moe-ssd] chunk-paging: rebalance move#2 recv=L25 chunk=1 res=2/4 miss_ema=14.05 hit_rate=52.6% resident=128/128
+[moe-ssd] prefill #19 tok=6 used=8 layers=40 unique/l=27 miss=56 hit=1026 pack=40/40 nth=8 pread_wall=27ms pread_sum=122ms bytes=55MiB par=4.44 io=2010MiB/s readall=89MiB calls=90 realio=769MiB/s interval_ms=115.2 span=1 pmgmt=28.7ms pfskip=0 pfwait=0/0.0ms pfread=34 pfpub=34 pfhit=0 pfpredict=0 pevsave=0 pevforced=0 pfcached=14832 usedpf=207 runs=54 merge_syscalls=54 avg_run=1.0 max_run=3 zerocopy=95% scatter=5% prefetch_runs=0 prefetch_syscalls=0 prefetch_mode=0 install=25.7ms readids=0.0ms writeids=0.0ms pmgmt_other=2.9ms
+[moe-ssd] prefill #20 tok=6 used=8 layers=40 unique/l=29 miss=46 hit=1102 pack=40/40 nth=8 pread_wall=22ms pread_sum=101ms bytes=45MiB par=4.56 io=2050MiB/s readall=65MiB calls=66 realio=719MiB/s interval_ms=90.3 span=1 pmgmt=23.2ms pfskip=0 pfwait=0/0.0ms pfread=20 pfpub=20 pfhit=0 pfpredict=0 pevsave=0 pevforced=0 pfcached=15692 usedpf=211 runs=46 merge_syscalls=46 avg_run=1.0 max_run=1 zerocopy=100% scatter=0% prefetch_runs=0 prefetch_syscalls=0 prefetch_mode=0 install=20.6ms readids=0.0ms writeids=0.0ms pmgmt_other=2.5ms
+[moe-ssd] chunk-paging: rebalance move#3 recv=L28 chunk=1 res=2/4 miss_ema=12.84 hit_rate=54.8% resident=128/128
+[moe-ssd] prefill #21 tok=6 used=8 layers=40 unique/l=26 miss=40 hit=1009 pack=40/40 nth=8 pread_wall=24ms pread_sum=92ms bytes=39MiB par=3.93 io=1673MiB/s readall=65MiB calls=66 realio=563MiB/s interval_ms=115.4 span=1 pmgmt=23.7ms pfskip=0 pfwait=0/0.0ms pfread=26 pfpub=26 pfhit=0 pfpredict=0 pevsave=0 pevforced=0 pfcached=16511 usedpf=213 runs=40 merge_syscalls=40 avg_run=1.0 max_run=1 zerocopy=100% scatter=0% prefetch_runs=0 prefetch_syscalls=0 prefetch_mode=0 install=21.9ms readids=0.0ms writeids=0.0ms pmgmt_other=1.7ms
+[moe-ssd] prefill #22 tok=6 used=8 layers=40 unique/l=29 miss=38 hit=1119 pack=40/40 nth=8 pread_wall=20ms pread_sum=89ms bytes=37MiB par=4.47 io=1876MiB/s readall=60MiB calls=61 realio=699MiB/s interval_ms=85.9 span=1 pmgmt=22.0ms pfskip=0 pfwait=0/0.0ms pfread=23 pfpub=23 pfhit=0 pfpredict=0 pevsave=0 pevforced=0 pfcached=17409 usedpf=218 runs=36 merge_syscalls=36 avg_run=1.1 max_run=2 zerocopy=89% scatter=11% prefetch_runs=0 prefetch_syscalls=0 prefetch_mode=0 install=18.3ms readids=0.0ms writeids=0.0ms pmgmt_other=3.6ms
+[moe-ssd] chunk-paging: rebalance move#4 recv=L24 chunk=1 res=2/4 miss_ema=8.93 hit_rate=62.9% resident=128/128
+[moe-ssd] prefill #23 tok=6 used=8 layers=40 unique/l=30 miss=40 hit=1162 pack=40/40 nth=8 pread_wall=22ms pread_sum=88ms bytes=39MiB par=4.10 io=1827MiB/s readall=78MiB calls=79 realio=719MiB/s interval_ms=108.1 span=1 pmgmt=21.3ms pfskip=0 pfwait=0/0.0ms pfread=39 pfpub=39 pfhit=0 pfpredict=0 pevsave=0 pevforced=0 pfcached=18341 usedpf=221 runs=39 merge_syscalls=39 avg_run=1.0 max_run=2 zerocopy=95% scatter=5% prefetch_runs=0 prefetch_syscalls=0 prefetch_mode=0 install=19.9ms readids=0.0ms writeids=0.0ms pmgmt_other=1.4ms
+[moe-ssd] prefill #24 tok=6 used=8 layers=40 unique/l=29 miss=49 hit=1120 pack=40/40 nth=8 pread_wall=25ms pread_sum=116ms bytes=48MiB par=4.70 io=1958MiB/s readall=80MiB calls=81 realio=844MiB/s interval_ms=94.4 span=1 pmgmt=25.5ms pfskip=0 pfwait=0/0.0ms pfread=32 pfpub=32 pfhit=0 pfpredict=0 pevsave=0 pevforced=0 pfcached=19247 usedpf=223 runs=49 merge_syscalls=49 avg_run=1.0 max_run=1 zerocopy=100% scatter=0% prefetch_runs=0 prefetch_syscalls=0 prefetch_mode=0 install=23.1ms readids=0.0ms writeids=0.0ms pmgmt_other=2.4ms
+[moe-ssd] total[prefill]: miss=2857 bytes=2812.4 MiB pread=4973ms
+[moe-ssd] chunk-paging: rebalance move#5 recv=L33 chunk=2 res=3/4 miss_ema=5.96 hit_rate=77.2% resident=128/128
+[moe-ssd] prefill #25 tok=6 used=8 layers=40 unique/l=29 miss=41 hit=1129 pack=40/40 nth=8 pread_wall=23ms pread_sum=105ms bytes=40MiB par=4.66 io=1792MiB/s readall=67MiB calls=68 realio=542MiB/s interval_ms=123.4 span=1 pmgmt=24.6ms pfskip=0 pfwait=0/0.0ms pfread=27 pfpub=27 pfhit=0 pfpredict=0 pevsave=0 pevforced=0 pfcached=20167 usedpf=226 runs=40 merge_syscalls=40 avg_run=1.0 max_run=2 zerocopy=95% scatter=5% prefetch_runs=0 prefetch_syscalls=0 prefetch_mode=0 install=20.6ms readids=0.0ms writeids=0.0ms pmgmt_other=3.9ms
+[moe-ssd] prefill #26 tok=6 used=8 layers=40 unique/l=29 miss=24 hit=1151 pack=40/40 nth=8 pread_wall=16ms pread_sum=55ms bytes=24MiB par=3.44 io=1479MiB/s readall=42MiB calls=43 realio=502MiB/s interval_ms=84.2 span=1 pmgmt=17.5ms pfskip=0 pfwait=0/0.0ms pfread=19 pfpub=19 pfhit=0 pfpredict=0 pevsave=0 pevforced=0 pfcached=21107 usedpf=232 runs=24 merge_syscalls=24 avg_run=1.0 max_run=1 zerocopy=100% scatter=0% prefetch_runs=0 prefetch_syscalls=0 prefetch_mode=0 install=14.7ms readids=0.0ms writeids=0.0ms pmgmt_other=2.7ms
+[moe-ssd] chunk-paging: rebalance move#6 recv=L38 chunk=3 res=4/4 miss_ema=4.93 hit_rate=84.3% resident=128/128
+[moe-ssd] prefill #27 tok=6 used=8 layers=40 unique/l=33 miss=56 hit=1265 pack=40/40 nth=8 pread_wall=28ms pread_sum=130ms bytes=55MiB par=4.57 io=1937MiB/s readall=81MiB calls=82 realio=673MiB/s interval_ms=120.0 span=1 pmgmt=30.5ms pfskip=0 pfwait=0/0.0ms pfread=26 pfpub=26 pfhit=0 pfpredict=0 pevsave=0 pevforced=0 pfcached=22134 usedpf=234 runs=55 merge_syscalls=55 avg_run=1.0 max_run=2 zerocopy=96% scatter=4% prefetch_runs=0 prefetch_syscalls=0 prefetch_mode=0 install=26.5ms readids=0.0ms writeids=0.0ms pmgmt_other=4.0ms
+[moe-ssd] prefill #28 tok=6 used=8 layers=40 unique/l=31 miss=23 hit=1219 pack=40/40 nth=8 pread_wall=14ms pread_sum=49ms bytes=23MiB par=3.59 io=1651MiB/s readall=47MiB calls=48 realio=578MiB/s interval_ms=81.7 span=1 pmgmt=14.2ms pfskip=0 pfwait=0/0.0ms pfread=25 pfpub=25 pfhit=0 pfpredict=0 pevsave=0 pevforced=0 pfcached=23129 usedpf=236 runs=23 merge_syscalls=23 avg_run=1.0 max_run=1 zerocopy=100% scatter=0% prefetch_runs=0 prefetch_syscalls=0 prefetch_mode=0 install=12.9ms readids=0.0ms writeids=0.0ms pmgmt_other=1.3ms
+[moe-ssd] chunk-paging: rebalance move#7 recv=L22 chunk=3 res=4/4 miss_ema=3.48 hit_rate=87.9% resident=128/128
+[moe-ssd] prefill #29 tok=6 used=8 layers=40 unique/l=33 miss=48 hit=1269 pack=40/40 nth=8 pread_wall=22ms pread_sum=113ms bytes=47MiB par=5.14 io=2150MiB/s readall=73MiB calls=74 realio=637MiB/s interval_ms=114.4 span=1 pmgmt=24.5ms pfskip=0 pfwait=0/0.0ms pfread=26 pfpub=26 pfhit=0 pfpredict=0 pevsave=0 pevforced=0 pfcached=24196 usedpf=242 runs=48 merge_syscalls=48 avg_run=1.0 max_run=1 zerocopy=100% scatter=0% prefetch_runs=0 prefetch_syscalls=0 prefetch_mode=0 install=20.6ms readids=0.0ms writeids=0.0ms pmgmt_other=3.9ms
+[moe-ssd] prefill #30 tok=6 used=8 layers=40 unique/l=31 miss=47 hit=1207 pack=40/40 nth=8 pread_wall=25ms pread_sum=108ms bytes=46MiB par=4.26 io=1828MiB/s readall=75MiB calls=76 realio=796MiB/s interval_ms=94.0 span=1 pmgmt=26.5ms pfskip=0 pfwait=0/0.0ms pfread=29 pfpub=29 pfhit=0 pfpredict=0 pevsave=0 pevforced=0 pfcached=25154 usedpf=248 runs=47 merge_syscalls=47 avg_run=1.0 max_run=1 zerocopy=100% scatter=0% prefetch_runs=0 prefetch_syscalls=0 prefetch_mode=0 install=23.7ms readids=0.0ms writeids=0.0ms pmgmt_other=2.8ms
+[moe-ssd] chunk-paging: rebalance move#8 recv=L37 chunk=3 res=4/4 miss_ema=2.93 hit_rate=90.1% resident=128/128
+[moe-ssd] prefill #31 tok=6 used=8 layers=40 unique/l=29 miss=32 hit=1123 pack=40/40 nth=8 pread_wall=18ms pread_sum=68ms bytes=32MiB par=3.75 io=1738MiB/s readall=50MiB calls=51 realio=457MiB/s interval_ms=109.8 span=1 pmgmt=19.8ms pfskip=0 pfwait=0/0.0ms pfread=19 pfpub=19 pfhit=0 pfpredict=0 pevsave=0 pevforced=0 pfcached=26131 usedpf=256 runs=31 merge_syscalls=31 avg_run=1.0 max_run=2 zerocopy=94% scatter=6% prefetch_runs=0 prefetch_syscalls=0 prefetch_mode=0 install=17.2ms readids=0.0ms writeids=0.0ms pmgmt_other=2.5ms
+[moe-ssd] prefill #32 tok=6 used=8 layers=40 unique/l=28 miss=14 hit=1098 pack=40/40 nth=8 pread_wall=7ms pread_sum=32ms bytes=14MiB par=4.23 io=1845MiB/s readall=32MiB calls=32 realio=415MiB/s interval_ms=75.8 span=1 pmgmt=8.9ms pfskip=0 pfwait=0/0.0ms pfread=18 pfpub=18 pfhit=0 pfpredict=0 pevsave=0 pevforced=0 pfcached=27054 usedpf=263 runs=14 merge_syscalls=14 avg_run=1.0 max_run=1 zerocopy=100% scatter=0% prefetch_runs=0 prefetch_syscalls=0 prefetch_mode=0 install=7.1ms readids=0.0ms writeids=0.0ms pmgmt_other=1.8ms
+[moe-ssd] total[prefill]: miss=3331 bytes=3279.0 MiB pread=5797ms
+[moe-ssd] prefill #33 tok=6 used=8 layers=40 unique/l=28 miss=20 hit=1093 pack=40/40 nth=8 pread_wall=12ms pread_sum=37ms bytes=20MiB par=3.07 io=1632MiB/s readall=34MiB calls=35 realio=445MiB/s interval_ms=77.5 span=1 pmgmt=12.8ms pfskip=0 pfwait=0/0.0ms pfread=15 pfpub=15 pfhit=0 pfpredict=0 pevsave=0 pevforced=0 pfcached=27966 usedpf=268 runs=20 merge_syscalls=20 avg_run=1.0 max_run=1 zerocopy=100% scatter=0% prefetch_runs=0 prefetch_syscalls=0 prefetch_mode=0 install=11.3ms readids=0.0ms writeids=0.0ms pmgmt_other=1.5ms
+[moe-ssd] prefill #34 tok=6 used=8 layers=40 unique/l=29 miss=22 hit=1119 pack=40/40 nth=8 pread_wall=10ms pread_sum=34ms bytes=22MiB par=3.40 io=2148MiB/s readall=49MiB calls=50 realio=660MiB/s interval_ms=74.6 span=1 pmgmt=10.5ms pfskip=0 pfwait=0/0.0ms pfread=28 pfpub=28 pfhit=0 pfpredict=0 pevsave=0 pevforced=0 pfcached=28904 usedpf=268 runs=22 merge_syscalls=22 avg_run=1.0 max_run=1 zerocopy=100% scatter=0% prefetch_runs=0 prefetch_syscalls=0 prefetch_mode=0 install=9.3ms readids=0.0ms writeids=0.0ms pmgmt_other=1.2ms
+[moe-ssd] prefill #35 tok=6 used=8 layers=40 unique/l=24 miss=21 hit=925 pack=40/40 nth=8 pread_wall=10ms pread_sum=35ms bytes=21MiB par=3.69 io=2154MiB/s readall=34MiB calls=35 realio=482MiB/s interval_ms=71.5 span=1 pmgmt=9.9ms pfskip=0 pfwait=0/0.0ms pfread=14 pfpub=14 pfhit=0 pfpredict=0 pevsave=0 pevforced=0 pfcached=29693 usedpf=270 runs=21 merge_syscalls=21 avg_run=1.0 max_run=1 zerocopy=100% scatter=0% prefetch_runs=0 prefetch_syscalls=0 prefetch_mode=0 install=8.9ms readids=0.0ms writeids=0.0ms pmgmt_other=1.0ms
+[moe-ssd] prefill #36 tok=6 used=8 layers=40 unique/l=27 miss=15 hit=1066 pack=40/40 nth=8 pread_wall=8ms pread_sum=31ms bytes=15MiB par=3.77 io=1771MiB/s readall=26MiB calls=26 realio=362MiB/s interval_ms=70.8 span=1 pmgmt=8.5ms pfskip=0 pfwait=0/0.0ms pfread=11 pfpub=11 pfhit=0 pfpredict=0 pevsave=0 pevforced=0 pfcached=30569 usedpf=271 runs=15 merge_syscalls=15 avg_run=1.0 max_run=1 zerocopy=100% scatter=0% prefetch_runs=0 prefetch_syscalls=0 prefetch_mode=0 install=7.6ms readids=0.0ms writeids=0.0ms pmgmt_other=1.0ms
+[moe-ssd] prefill #37 tok=6 used=8 layers=40 unique/l=27 miss=19 hit=1055 pack=40/40 nth=8 pread_wall=10ms pread_sum=38ms bytes=19MiB par=3.89 io=1934MiB/s readall=32MiB calls=32 realio=436MiB/s interval_ms=72.3 span=1 pmgmt=9.1ms pfskip=0 pfwait=0/0.0ms pfread=13 pfpub=13 pfhit=0 pfpredict=0 pevsave=0 pevforced=0 pfcached=31437 usedpf=272 runs=19 merge_syscalls=19 avg_run=1.0 max_run=1 zerocopy=100% scatter=0% prefetch_runs=0 prefetch_syscalls=0 prefetch_mode=0 install=8.9ms readids=0.0ms writeids=0.0ms pmgmt_other=0.1ms
+[moe-ssd] prefill #38 tok=6 used=8 layers=40 unique/l=32 miss=26 hit=1237 pack=40/40 nth=8 pread_wall=12ms pread_sum=52ms bytes=26MiB par=4.37 io=2137MiB/s readall=34MiB calls=35 realio=445MiB/s interval_ms=77.4 span=1 pmgmt=11.1ms pfskip=0 pfwait=0/0.0ms pfread=9 pfpub=9 pfhit=0 pfpredict=0 pevsave=0 pevforced=0 pfcached=32458 usedpf=274 runs=26 merge_syscalls=26 avg_run=1.0 max_run=1 zerocopy=100% scatter=0% prefetch_runs=0 prefetch_syscalls=0 prefetch_mode=0 install=10.4ms readids=0.0ms writeids=0.0ms pmgmt_other=0.7ms
+[moe-ssd] prefill #39 tok=6 used=8 layers=40 unique/l=33 miss=34 hit=1303 pack=40/40 nth=8 pread_wall=15ms pread_sum=57ms bytes=33MiB par=3.70 io=2170MiB/s readall=65MiB calls=66 realio=801MiB/s interval_ms=81.1 span=1 pmgmt=14.9ms pfskip=0 pfwait=0/0.0ms pfread=32 pfpub=32 pfhit=0 pfpredict=0 pevsave=0 pevforced=0 pfcached=33493 usedpf=278 runs=34 merge_syscalls=34 avg_run=1.0 max_run=1 zerocopy=100% scatter=0% prefetch_runs=0 prefetch_syscalls=0 prefetch_mode=0 install=13.7ms readids=0.0ms writeids=0.0ms pmgmt_other=1.3ms
+[moe-ssd] prefill #40 tok=6 used=8 layers=40 unique/l=31 miss=45 hit=1176 pack=40/40 nth=8 pread_wall=19ms pread_sum=83ms bytes=44MiB par=4.46 io=2387MiB/s readall=70MiB calls=71 realio=815MiB/s interval_ms=85.7 span=1 pmgmt=18.6ms pfskip=0 pfwait=0/0.0ms pfread=26 pfpub=26 pfhit=0 pfpredict=0 pevsave=0 pevforced=0 pfcached=34420 usedpf=279 runs=45 merge_syscalls=45 avg_run=1.0 max_run=1 zerocopy=100% scatter=0% prefetch_runs=0 prefetch_syscalls=0 prefetch_mode=0 install=17.0ms readids=0.0ms writeids=0.0ms pmgmt_other=1.5ms
+[moe-ssd] total[prefill]: miss=3681 bytes=3623.5 MiB pread=6315ms
+[moe-ssd] chunk-paging: rebalance move#9 recv=L30 chunk=2 res=3/4 miss_ema=5.40 hit_rate=82.0% resident=128/128
+[moe-ssd] prefill #41 tok=6 used=8 layers=40 unique/l=31 miss=52 hit=1199 pack=40/40 nth=8 pread_wall=22ms pread_sum=100ms bytes=51MiB par=4.52 io=2323MiB/s readall=84MiB calls=85 realio=827MiB/s interval_ms=101.2 span=1 pmgmt=22.1ms pfskip=0 pfwait=0/0.0ms pfread=33 pfpub=33 pfhit=0 pfpredict=0 pevsave=0 pevforced=0 pfcached=35365 usedpf=283 runs=50 merge_syscalls=50 avg_run=1.0 max_run=2 zerocopy=92% scatter=8% prefetch_runs=0 prefetch_syscalls=0 prefetch_mode=0 install=20.8ms readids=0.0ms writeids=0.0ms pmgmt_other=1.4ms
+[moe-ssd] prefill #42 tok=6 used=8 layers=40 unique/l=31 miss=66 hit=1180 pack=40/40 nth=8 pread_wall=29ms pread_sum=130ms bytes=65MiB par=4.52 io=2265MiB/s readall=86MiB calls=87 realio=873MiB/s interval_ms=98.1 span=1 pmgmt=28.5ms pfskip=0 pfwait=0/0.0ms pfread=21 pfpub=21 pfhit=0 pfpredict=0 pevsave=0 pevforced=0 pfcached=36289 usedpf=285 runs=66 merge_syscalls=66 avg_run=1.0 max_run=1 zerocopy=100% scatter=0% prefetch_runs=0 prefetch_syscalls=0 prefetch_mode=0 install=27.1ms readids=0.0ms writeids=0.0ms pmgmt_other=1.5ms
+[moe-ssd] chunk-paging: rebalance move#10 recv=L25 chunk=2 res=3/4 miss_ema=5.57 hit_rate=80.6% resident=128/128
+[moe-ssd] prefill #43 tok=6 used=8 layers=40 unique/l=31 miss=28 hit=1206 pack=40/40 nth=8 pread_wall=14ms pread_sum=57ms bytes=28MiB par=4.20 io=2024MiB/s readall=44MiB calls=45 realio=425MiB/s interval_ms=104.2 span=1 pmgmt=15.7ms pfskip=0 pfwait=0/0.0ms pfread=17 pfpub=17 pfhit=0 pfpredict=0 pevsave=0 pevforced=0 pfcached=37239 usedpf=286 runs=28 merge_syscalls=28 avg_run=1.0 max_run=1 zerocopy=100% scatter=0% prefetch_runs=0 prefetch_syscalls=0 prefetch_mode=0 install=12.7ms readids=0.0ms writeids=0.0ms pmgmt_other=3.0ms
+[moe-ssd] prefill #44 tok=6 used=8 layers=40 unique/l=27 miss=51 hit=1022 pack=40/40 nth=8 pread_wall=21ms pread_sum=103ms bytes=50MiB par=4.94 io=2398MiB/s readall=80MiB calls=81 realio=893MiB/s interval_ms=89.3 span=1 pmgmt=22.3ms pfskip=0 pfwait=0/0.0ms pfread=30 pfpub=30 pfhit=0 pfpredict=0 pevsave=0 pevforced=0 pfcached=38076 usedpf=286 runs=48 merge_syscalls=48 avg_run=1.1 max_run=2 zerocopy=96% scatter=4% prefetch_runs=0 prefetch_syscalls=0 prefetch_mode=0 install=19.4ms readids=0.0ms writeids=0.0ms pmgmt_other=2.8ms
+[moe-ssd] chunk-paging: rebalance move#11 recv=L28 chunk=2 res=3/4 miss_ema=5.68 hit_rate=80.5% resident=128/128
+[moe-ssd] prefill #45 tok=6 used=8 layers=40 unique/l=25 miss=30 hit=965 pack=40/40 nth=8 pread_wall=15ms pread_sum=61ms bytes=30MiB par=4.18 io=2013MiB/s readall=53MiB calls=54 realio=540MiB/s interval_ms=98.4 span=1 pmgmt=15.0ms pfskip=0 pfwait=0/0.0ms pfread=24 pfpub=24 pfhit=0 pfpredict=0 pevsave=0 pevforced=0 pfcached=38874 usedpf=286 runs=30 merge_syscalls=30 avg_run=1.0 max_run=1 zerocopy=100% scatter=0% prefetch_runs=0 prefetch_syscalls=0 prefetch_mode=0 install=13.0ms readids=0.0ms writeids=0.0ms pmgmt_other=1.9ms
+[moe-ssd] prefill #46 tok=6 used=8 layers=40 unique/l=26 miss=22 hit=1009 pack=40/40 nth=8 pread_wall=10ms pread_sum=44ms bytes=22MiB par=4.29 io=2106MiB/s readall=32MiB calls=33 realio=435MiB/s interval_ms=74.7 span=1 pmgmt=11.0ms pfskip=0 pfwait=0/0.0ms pfread=11 pfpub=11 pfhit=0 pfpredict=0 pevsave=0 pevforced=0 pfcached=39748 usedpf=286 runs=21 merge_syscalls=21 avg_run=1.0 max_run=2 zerocopy=91% scatter=9% prefetch_runs=0 prefetch_syscalls=0 prefetch_mode=0 install=9.5ms readids=0.0ms writeids=0.0ms pmgmt_other=1.5ms
+[moe-ssd] chunk-paging: rebalance move#12 recv=L24 chunk=2 res=3/4 miss_ema=3.79 hit_rate=84.8% resident=128/128
+[moe-ssd] prefill #47 tok=6 used=8 layers=40 unique/l=29 miss=24 hit=1137 pack=40/40 nth=8 pread_wall=11ms pread_sum=45ms bytes=24MiB par=4.09 io=2122MiB/s readall=42MiB calls=43 realio=474MiB/s interval_ms=89.4 span=1 pmgmt=12.0ms pfskip=0 pfwait=0/0.0ms pfread=19 pfpub=19 pfhit=0 pfpredict=0 pevsave=0 pevforced=0 pfcached=40719 usedpf=286 runs=24 merge_syscalls=24 avg_run=1.0 max_run=1 zerocopy=100% scatter=0% prefetch_runs=0 prefetch_syscalls=0 prefetch_mode=0 install=10.7ms readids=0.0ms writeids=0.0ms pmgmt_other=1.3ms
+[moe-ssd] prefill #48 tok=6 used=8 layers=40 unique/l=31 miss=27 hit=1225 pack=40/40 nth=8 pread_wall=15ms pread_sum=52ms bytes=27MiB par=3.58 io=1819MiB/s readall=41MiB calls=42 realio=509MiB/s interval_ms=81.3 span=1 pmgmt=13.9ms pfskip=0 pfwait=0/0.0ms pfread=15 pfpub=15 pfhit=0 pfpredict=0 pevsave=0 pevforced=0 pfcached=41685 usedpf=289 runs=27 merge_syscalls=27 avg_run=1.0 max_run=1 zerocopy=100% scatter=0% prefetch_runs=0 prefetch_syscalls=0 prefetch_mode=0 install=13.0ms readids=0.0ms writeids=0.0ms pmgmt_other=0.9ms
+[moe-ssd] total[prefill]: miss=4151 bytes=4086.1 MiB pread=7032ms
+[moe-ssd] chunk-paging: rebalance move#13 recv=L33 chunk=3 res=4/4 miss_ema=2.59 hit_rate=90.6% resident=128/128
+[moe-ssd] prefill #49 tok=6 used=8 layers=40 unique/l=26 miss=33 hit=987 pack=40/40 nth=8 pread_wall=15ms pread_sum=64ms bytes=32MiB par=4.18 io=2118MiB/s readall=49MiB calls=50 realio=555MiB/s interval_ms=88.7 span=1 pmgmt=14.8ms pfskip=0 pfwait=0/0.0ms pfread=17 pfpub=17 pfhit=0 pfpredict=0 pevsave=0 pevforced=0 pfcached=42546 usedpf=289 runs=33 merge_syscalls=33 avg_run=1.0 max_run=1 zerocopy=100% scatter=0% prefetch_runs=0 prefetch_syscalls=0 prefetch_mode=0 install=13.8ms readids=0.0ms writeids=0.0ms pmgmt_other=1.0ms
+[moe-ssd] prefill #50 tok=6 used=8 layers=40 unique/l=29 miss=37 hit=1126 pack=40/40 nth=8 pread_wall=17ms pread_sum=74ms bytes=36MiB par=4.45 io=2187MiB/s readall=58MiB calls=59 realio=701MiB/s interval_ms=82.9 span=1 pmgmt=17.1ms pfskip=0 pfwait=0/0.0ms pfread=22 pfpub=22 pfhit=0 pfpredict=0 pevsave=0 pevforced=0 pfcached=43460 usedpf=289 runs=36 merge_syscalls=36 avg_run=1.0 max_run=2 zerocopy=95% scatter=5% prefetch_runs=0 prefetch_syscalls=0 prefetch_mode=0 install=15.9ms readids=0.0ms writeids=0.0ms pmgmt_other=1.2ms
+0.31.065.803 I slot print_timing: id  0 | task 0 | n_decoded =    101, tg =  19.75 t/s
+[moe-ssd] prefill #51 tok=6 used=8 layers=40 unique/l=27 miss=22 hit=1056 pack=40/40 nth=8 pread_wall=12ms pread_sum=41ms bytes=22MiB par=3.27 io=1741MiB/s readall=36MiB calls=37 realio=467MiB/s interval_ms=78.1 span=1 pmgmt=12.5ms pfskip=0 pfwait=0/0.0ms pfread=15 pfpub=15 pfhit=0 pfpredict=0 pevsave=0 pevforced=0 pfcached=44355 usedpf=289 runs=22 merge_syscalls=22 avg_run=1.0 max_run=1 zerocopy=100% scatter=0% prefetch_runs=0 prefetch_syscalls=0 prefetch_mode=0 install=12.0ms readids=0.0ms writeids=0.0ms pmgmt_other=0.5ms
+[moe-ssd] prefill #52 tok=6 used=8 layers=40 unique/l=27 miss=20 hit=1068 pack=40/40 nth=8 pread_wall=10ms pread_sum=34ms bytes=20MiB par=3.37 io=1941MiB/s readall=32MiB calls=32 realio=410MiB/s interval_ms=76.8 span=1 pmgmt=11.4ms pfskip=0 pfwait=0/0.0ms pfread=12 pfpub=12 pfhit=0 pfpredict=0 pevsave=0 pevforced=0 pfcached=45234 usedpf=289 runs=20 merge_syscalls=20 avg_run=1.0 max_run=1 zerocopy=100% scatter=0% prefetch_runs=0 prefetch_syscalls=0 prefetch_mode=0 install=9.4ms readids=0.0ms writeids=0.0ms pmgmt_other=2.1ms
+[moe-ssd] prefill #53 tok=6 used=8 layers=40 unique/l=29 miss=21 hit=1123 pack=40/40 nth=8 pread_wall=13ms pread_sum=38ms bytes=21MiB par=2.95 io=1584MiB/s readall=32MiB calls=32 realio=393MiB/s interval_ms=80.3 span=1 pmgmt=13.2ms pfskip=0 pfwait=0/0.0ms pfread=11 pfpub=11 pfhit=0 pfpredict=0 pevsave=0 pevforced=0 pfcached=46189 usedpf=289 runs=21 merge_syscalls=21 avg_run=1.0 max_run=1 zerocopy=100% scatter=0% prefetch_runs=0 prefetch_syscalls=0 prefetch_mode=0 install=11.9ms readids=0.0ms writeids=0.0ms pmgmt_other=1.3ms
+[moe-ssd] prefill #54 tok=6 used=8 layers=40 unique/l=28 miss=16 hit=1084 pack=40/40 nth=8 pread_wall=11ms pread_sum=38ms bytes=16MiB par=3.52 io=1467MiB/s readall=23MiB calls=23 realio=296MiB/s interval_ms=76.6 span=1 pmgmt=10.1ms pfskip=0 pfwait=0/0.0ms pfread=7 pfpub=7 pfhit=0 pfpredict=0 pevsave=0 pevforced=0 pfcached=47106 usedpf=289 runs=16 merge_syscalls=16 avg_run=1.0 max_run=1 zerocopy=100% scatter=0% prefetch_runs=0 prefetch_syscalls=0 prefetch_mode=0 install=10.3ms readids=0.0ms writeids=0.0ms pmgmt_other=-0.2ms
+[moe-ssd] prefill #55 tok=6 used=8 layers=40 unique/l=29 miss=24 hit=1144 pack=40/40 nth=8 pread_wall=12ms pread_sum=50ms bytes=24MiB par=4.15 io=1963MiB/s readall=39MiB calls=40 realio=487MiB/s interval_ms=80.8 span=1 pmgmt=13.7ms pfskip=0 pfwait=0/0.0ms pfread=16 pfpub=16 pfhit=0 pfpredict=0 pevsave=0 pevforced=0 pfcached=48039 usedpf=289 runs=24 merge_syscalls=24 avg_run=1.0 max_run=1 zerocopy=100% scatter=0% prefetch_runs=0 prefetch_syscalls=0 prefetch_mode=0 install=11.1ms readids=0.0ms writeids=0.0ms pmgmt_other=2.5ms
+[moe-ssd] prefill #56 tok=4 used=8 layers=40 unique/l=23 miss=14 hit=893 pack=40/40 nth=8 pread_wall=7ms pread_sum=24ms bytes=14MiB par=3.23 io=1892MiB/s readall=27MiB calls=27 realio=365MiB/s interval_ms=72.7 span=1 pmgmt=7.7ms pfskip=0 pfwait=0/0.0ms pfread=13 pfpub=13 pfhit=0 pfpredict=0 pevsave=0 pevforced=0 pfcached=48735 usedpf=289 runs=14 merge_syscalls=14 avg_run=1.0 max_run=1 zerocopy=100% scatter=0% prefetch_runs=0 prefetch_syscalls=0 prefetch_mode=0 install=7.0ms readids=0.0ms writeids=0.0ms pmgmt_other=0.7ms
+[moe-ssd] total[prefill]: miss=4451 bytes=4381.5 MiB pread=7467ms
+0.31.529.950 I slot print_timing: id  0 | task 0 | prompt eval time =   22368.15 ms / 15983 tokens (    1.40 ms per token,   714.54 tokens per second)
+0.31.529.957 I slot print_timing: id  0 | task 0 |        eval time =    5578.88 ms /   128 tokens (   43.59 ms per token,    22.94 tokens per second)
+0.31.529.958 I slot print_timing: id  0 | task 0 |       total time =   27947.03 ms / 16111 tokens
+0.31.529.958 I slot print_timing: id  0 | task 0 |    graphs reused =         52
+0.31.529.960 I slot print_timing: id  0 | task 0 | draft acceptance = 0.25912 (   71 accepted /   274 generated)
+0.31.529.979 I statistics     draft-dflash: #calls(b,g,a) =    1     56     56, #gen drafts =     56, #acc drafts =    31, #gen tokens =    274, #acc tokens =    71, dur(b,g,a) = 0.002, 323.346, 0.087 ms, proc(60) = 94.138 ms
+0.31.529.981 I statistics     draft-dflash: io-adaptive plans=56 updates=56 avg_k=4.89 win_clamps=0 contr=3 exp=1 hi_hit=49 hit=98.0% miss1=4.9 t_miss=0.51ms t_base=50.5ms p_geo=0.83
+0.31.530.389 I slot      release: id  0 | task 0 | stop processing: n_tokens = 16110, truncated = 0
+0.31.530.401 I srv  update_slots: all slots are idle
+0.33.302.707 I slot get_availabl: id  0 | task -1 | selected slot by LCP similarity, sim_best = 1.000 (> 0.100 thold), f_keep = 0.992
+0.33.303.457 I slot launch_slot_: id  0 | task 73 | processing task, is_child = 0
+0.33.303.480 W slot update_slots: id  0 | task 73 | erased invalidated context checkpoint (pos_min = 15359, pos_max = 15359, n_tokens = 15360, n_swa = 0, pos_next = 0, size = 74.389 MiB)
+[moe-ssd] shared-pf-pool: async delta prealloc chunks=8 (472.5 MiB) in 14.1 ms (mem_stopped=0 cancelled=0)
+[moe-ssd] prefill-accel-chunk: tok=1024 dec_ram_hits=109147 (107441.6 MiB) pf_submitted=168892 pf_hits=117641 wait_pf=116.8ms htp_ema=22.69ms npe_ema=0.266ms io_runs=1815 io_exp=3280 io_min=778.4ms io_max=856.9ms steals=6
+[moe-ssd] shared-pf-pool: released delta_chunks=8 (472.5 MiB) borrowed_returned=0 quarantined=0 zero_copy_hits=109147 (107441.6 MiB) cold_fills=7004 delta_streamed=52775
+[moe-ssd] shared-pf-pool: async delta prealloc chunks=8 (472.5 MiB) in 6.5 ms (mem_stopped=0 cancelled=0)
+[moe-ssd] prefill-accel-chunk: tok=1024 dec_ram_hits=116019 (114206.2 MiB) pf_submitted=178832 pf_hits=124920 wait_pf=114.3ms htp_ema=23.39ms npe_ema=0.284ms io_runs=1715 io_exp=3070 io_min=735.6ms io_max=808.4ms steals=5
+[moe-ssd] shared-pf-pool: released delta_chunks=8 (472.5 MiB) borrowed_returned=0 quarantined=0 zero_copy_hits=116019 (114206.2 MiB) cold_fills=7228 delta_streamed=55621
+[moe-ssd] shared-pf-pool: async delta prealloc chunks=8 (472.5 MiB) in 13.7 ms (mem_stopped=0 cancelled=0)
+[moe-ssd] prefill-accel-chunk: tok=1024 dec_ram_hits=123114 (121190.3 MiB) pf_submitted=188766 pf_hits=132131 wait_pf=111.0ms htp_ema=25.17ms npe_ema=0.289ms io_runs=1585 io_exp=2840 io_min=681.3ms io_max=754.3ms steals=5
+[moe-ssd] shared-pf-pool: released delta_chunks=8 (472.5 MiB) borrowed_returned=0 quarantined=0 zero_copy_hits=123114 (121190.3 MiB) cold_fills=7456 delta_streamed=58233
+0.36.758.325 I slot print_timing: id  0 | task 73 | prompt processing, n_tokens =   3072, progress = 0.19, t =   3.45 s / 889.19 tokens per second
+[moe-ssd] shared-pf-pool: async delta prealloc chunks=8 (472.5 MiB) in 7.3 ms (mem_stopped=0 cancelled=0)
+[moe-ssd] prefill-accel-chunk: tok=1024 dec_ram_hits=130438 (128399.9 MiB) pf_submitted=198698 pf_hits=139135 wait_pf=101.8ms htp_ema=25.38ms npe_ema=0.288ms io_runs=1451 io_exp=2613 io_min=621.1ms io_max=697.2ms steals=4
+0.37.973.896 I slot print_timing: id  0 | task 73 | prompt processing, n_tokens =   4096, progress = 0.26, t =   4.67 s / 877.01 tokens per second
+[moe-ssd] prefill-accel-chunk: tok=1024 dec_ram_hits=137818 (135664.6 MiB) pf_submitted=208633 pf_hits=146043 wait_pf=97.5ms htp_ema=26.07ms npe_ema=0.294ms io_runs=1416 io_exp=2555 io_min=611.9ms io_max=685.3ms steals=4
+0.39.226.097 I slot print_timing: id  0 | task 73 | prompt processing, n_tokens =   5120, progress = 0.32, t =   5.92 s / 864.48 tokens per second
+[moe-ssd] prefill-accel-chunk: tok=1024 dec_ram_hits=145199 (142930.3 MiB) pf_submitted=218565 pf_hits=152850 wait_pf=94.3ms htp_ema=27.67ms npe_ema=0.302ms io_runs=1414 io_exp=2553 io_min=615.6ms io_max=689.1ms steals=4
+0.40.511.273 I slot print_timing: id  0 | task 73 | prompt processing, n_tokens =   6144, progress = 0.38, t =   7.21 s / 852.41 tokens per second
+[moe-ssd] prefill-accel-chunk: tok=1024 dec_ram_hits=152579 (150195.0 MiB) pf_submitted=228497 pf_hits=159853 wait_pf=164.6ms htp_ema=26.91ms npe_ema=0.306ms io_runs=1414 io_exp=2553 io_min=710.2ms io_max=793.6ms steals=5
+0.41.876.158 I slot print_timing: id  0 | task 73 | prompt processing, n_tokens =   7168, progress = 0.45, t =   8.57 s / 836.14 tokens per second
+[moe-ssd] prefill-accel-chunk: tok=1024 dec_ram_hits=159958 (157458.7 MiB) pf_submitted=238428 pf_hits=166304 wait_pf=156.8ms htp_ema=27.55ms npe_ema=0.300ms io_runs=1413 io_exp=2552 io_min=702.5ms io_max=795.9ms steals=5
+0.45.267.334 W srv  update_slots: [thermal-guard] status=3 streak=1 prompt_tokens=8192 paused=2003ms
+0.45.267.406 I slot print_timing: id  0 | task 73 | prompt processing, n_tokens =   8192, progress = 0.51, t =  11.96 s / 684.73 tokens per second
+[moe-ssd] prefill-accel-chunk: tok=1024 dec_ram_hits=167335 (164720.4 MiB) pf_submitted=248357 pf_hits=173065 wait_pf=141.4ms htp_ema=26.02ms npe_ema=0.308ms io_runs=1414 io_exp=2553 io_min=692.4ms io_max=775.9ms steals=5
+0.46.680.851 I slot print_timing: id  0 | task 73 | prompt processing, n_tokens =   9216, progress = 0.58, t =  13.38 s / 688.92 tokens per second
+[moe-ssd] prefill-accel-chunk: tok=1024 dec_ram_hits=174712 (171982.1 MiB) pf_submitted=258287 pf_hits=179792 wait_pf=97.2ms htp_ema=27.93ms npe_ema=0.302ms io_runs=1414 io_exp=2553 io_min=615.5ms io_max=688.9ms steals=4
+0.51.049.384 W srv  update_slots: [thermal-guard] status=3 streak=2 prompt_tokens=10240 paused=3003ms
+0.51.049.454 I slot print_timing: id  0 | task 73 | prompt processing, n_tokens =  10240, progress = 0.64, t =  17.75 s / 577.03 tokens per second
+[moe-ssd] prefill-accel-chunk: tok=1024 dec_ram_hits=182089 (179243.9 MiB) pf_submitted=268215 pf_hits=186357 wait_pf=160.4ms htp_ema=26.06ms npe_ema=0.295ms io_runs=1414 io_exp=2553 io_min=710.8ms io_max=794.7ms steals=5
+0.52.512.482 I slot print_timing: id  0 | task 73 | prompt processing, n_tokens =  11264, progress = 0.70, t =  19.21 s / 586.39 tokens per second
+[moe-ssd] prefill-accel-chunk: tok=1024 dec_ram_hits=189466 (186505.6 MiB) pf_submitted=278145 pf_hits=193095 wait_pf=103.0ms htp_ema=27.12ms npe_ema=0.306ms io_runs=1415 io_exp=2554 io_min=613.1ms io_max=686.3ms steals=4
+0.57.908.432 W srv  update_slots: [thermal-guard] status=3 streak=3 prompt_tokens=12288 paused=4006ms
+0.57.908.568 I slot print_timing: id  0 | task 73 | prompt processing, n_tokens =  12288, progress = 0.77, t =  24.61 s / 499.41 tokens per second
+[moe-ssd] prefill-accel-chunk: tok=1024 dec_ram_hits=196843 (193767.3 MiB) pf_submitted=288075 pf_hits=199422 wait_pf=97.3ms htp_ema=26.96ms npe_ema=0.300ms io_runs=1416 io_exp=2555 io_min=607.2ms io_max=680.0ms steals=4
+0.59.403.281 I slot print_timing: id  0 | task 73 | prompt processing, n_tokens =  13312, progress = 0.83, t =  26.10 s / 510.04 tokens per second
+[moe-ssd] prefill-accel-chunk: tok=1024 dec_ram_hits=204220 (201029.1 MiB) pf_submitted=298007 pf_hits=206215 wait_pf=99.0ms htp_ema=27.60ms npe_ema=0.305ms io_runs=1416 io_exp=2555 io_min=612.2ms io_max=685.9ms steals=4
+1.05.857.551 W srv  update_slots: [thermal-guard] status=3 streak=4 prompt_tokens=14336 paused=5011ms
+1.05.857.639 I slot print_timing: id  0 | task 73 | prompt processing, n_tokens =  14336, progress = 0.90, t =  32.55 s / 440.37 tokens per second
+[moe-ssd] prefill-accel-chunk: tok=1024 dec_ram_hits=211598 (208291.8 MiB) pf_submitted=307938 pf_hits=212227 wait_pf=164.3ms htp_ema=26.45ms npe_ema=0.305ms io_runs=1415 io_exp=2554 io_min=712.3ms io_max=796.7ms steals=5
+1.07.422.912 I slot print_timing: id  0 | task 73 | prompt processing, n_tokens =  15360, progress = 0.96, t =  34.12 s / 450.18 tokens per second
+1.07.438.434 I slot create_check: id  0 | task 73 | created context checkpoint 1 of 1 (pos_min = 15359, pos_max = 15359, n_tokens = 15360, size = 74.389 MiB)
+[moe-ssd] prefill-accel-chunk: tok=623 dec_ram_hits=218976 (215554.5 MiB) pf_submitted=317869 pf_hits=219086 wait_pf=219.7ms htp_ema=16.61ms npe_ema=0.320ms io_runs=1416 io_exp=2555 io_min=624.3ms io_max=700.0ms steals=14
+[moe-ssd] decode #0 tok=0 used=0 layers=1 unique/l=8 miss=0 hit=8 pack=1/1 nth=0 pread_wall=0ms pread_sum=0ms bytes=0MiB par=0.00 io=0MiB/s readall=41710MiB calls=23519 realio=1127MiB/s interval_ms=36993.7 span=1 pmgmt=2059.7ms pfskip=0 pfwait=0/0.0ms pfread=0 pfpub=0 pfhit=0 pfpredict=0 pevsave=0 pevforced=0 pfcached=48735 usedpf=289 runs=0 merge_syscalls=0 avg_run=0.0 max_run=0 zerocopy=0% scatter=0% prefetch_runs=0 prefetch_syscalls=0 prefetch_mode=0 install=2039.5ms readids=1.3ms writeids=0.8ms pmgmt_other=18.0ms
+[moe-ssd] shared-pf-pool: released delta_chunks=8 (472.5 MiB) borrowed_returned=0 quarantined=0 zero_copy_hits=218976 (215554.5 MiB) cold_fills=7512 delta_streamed=91435
+[moe-ssd] prefill #57 tok=6 used=8 layers=40 unique/l=29 miss=83 hit=1078 pack=40/40 nth=8 pread_wall=27ms pread_sum=170ms bytes=82MiB par=6.36 io=3061MiB/s readall=99MiB calls=101 realio=790MiB/s interval_ms=125.9 span=57 pmgmt=26.9ms pfskip=0 pfwait=0/0.0ms pfread=18 pfpub=18 pfhit=0 pfpredict=0 pevsave=0 pevforced=0 pfcached=49563 usedpf=289 runs=80 merge_syscalls=80 avg_run=1.0 max_run=2 zerocopy=93% scatter=7% prefetch_runs=0 prefetch_syscalls=0 prefetch_mode=0 install=25.9ms readids=0.0ms writeids=0.0ms pmgmt_other=0.9ms
+[moe-ssd] prefill #58 tok=6 used=8 layers=40 unique/l=30 miss=54 hit=1149 pack=40/40 nth=8 pread_wall=18ms pread_sum=109ms bytes=53MiB par=6.24 io=3036MiB/s readall=76MiB calls=77 realio=828MiB/s interval_ms=91.5 span=1 pmgmt=17.4ms pfskip=0 pfwait=0/0.0ms pfread=23 pfpub=23 pfhit=0 pfpredict=0 pevsave=0 pevforced=0 pfcached=50416 usedpf=289 runs=53 merge_syscalls=53 avg_run=1.0 max_run=2 zerocopy=96% scatter=4% prefetch_runs=0 prefetch_syscalls=0 prefetch_mode=0 install=16.6ms readids=0.0ms writeids=0.0ms pmgmt_other=0.8ms
+[moe-ssd] prefill #59 tok=6 used=8 layers=40 unique/l=30 miss=48 hit=1154 pack=40/40 nth=8 pread_wall=18ms pread_sum=103ms bytes=47MiB par=5.80 io=2668MiB/s readall=63MiB calls=64 realio=765MiB/s interval_ms=82.4 span=1 pmgmt=17.5ms pfskip=0 pfwait=0/0.0ms pfread=16 pfpub=16 pfhit=0 pfpredict=0 pevsave=0 pevforced=0 pfcached=51292 usedpf=291 runs=48 merge_syscalls=48 avg_run=1.0 max_run=1 zerocopy=100% scatter=0% prefetch_runs=0 prefetch_syscalls=0 prefetch_mode=0 install=16.7ms readids=0.0ms writeids=0.0ms pmgmt_other=0.8ms
+[moe-ssd] prefill #60 tok=6 used=8 layers=40 unique/l=30 miss=54 hit=1127 pack=40/40 nth=8 pread_wall=20ms pread_sum=115ms bytes=53MiB par=5.85 io=2711MiB/s readall=69MiB calls=70 realio=833MiB/s interval_ms=82.7 span=1 pmgmt=19.7ms pfskip=0 pfwait=0/0.0ms pfread=16 pfpub=16 pfhit=0 pfpredict=0 pevsave=0 pevforced=0 pfcached=52103 usedpf=292 runs=54 merge_syscalls=54 avg_run=1.0 max_run=1 zerocopy=100% scatter=0% prefetch_runs=0 prefetch_syscalls=0 prefetch_mode=0 install=18.6ms readids=0.0ms writeids=0.0ms pmgmt_other=1.1ms
+[moe-ssd] prefill #61 tok=6 used=8 layers=40 unique/l=30 miss=40 hit=1157 pack=40/40 nth=8 pread_wall=16ms pread_sum=80ms bytes=39MiB par=5.04 io=2470MiB/s readall=57MiB calls=58 realio=695MiB/s interval_ms=82.2 span=1 pmgmt=16.1ms pfskip=0 pfwait=0/0.0ms pfread=18 pfpub=18 pfhit=0 pfpredict=0 pevsave=0 pevforced=0 pfcached=52982 usedpf=295 runs=40 merge_syscalls=40 avg_run=1.0 max_run=1 zerocopy=100% scatter=0% prefetch_runs=0 prefetch_syscalls=0 prefetch_mode=0 install=15.0ms readids=0.0ms writeids=0.0ms pmgmt_other=1.2ms
+[moe-ssd] prefill #62 tok=6 used=8 layers=40 unique/l=31 miss=53 hit=1173 pack=40/40 nth=8 pread_wall=18ms pread_sum=106ms bytes=52MiB par=5.94 io=2931MiB/s readall=66MiB calls=67 realio=803MiB/s interval_ms=82.2 span=1 pmgmt=18.0ms pfskip=0 pfwait=0/0.0ms pfread=14 pfpub=14 pfhit=0 pfpredict=0 pevsave=0 pevforced=0 pfcached=53908 usedpf=295 runs=52 merge_syscalls=52 avg_run=1.0 max_run=2 zerocopy=96% scatter=4% prefetch_runs=0 prefetch_syscalls=0 prefetch_mode=0 install=16.9ms readids=0.0ms writeids=0.0ms pmgmt_other=1.1ms
+[moe-ssd] prefill #63 tok=6 used=8 layers=40 unique/l=28 miss=42 hit=1060 pack=40/40 nth=8 pread_wall=15ms pread_sum=86ms bytes=41MiB par=5.60 io=2693MiB/s readall=55MiB calls=56 realio=700MiB/s interval_ms=78.8 span=1 pmgmt=15.6ms pfskip=0 pfwait=0/0.0ms pfread=14 pfpub=14 pfhit=0 pfpredict=0 pevsave=0 pevforced=0 pfcached=54735 usedpf=295 runs=42 merge_syscalls=42 avg_run=1.0 max_run=1 zerocopy=100% scatter=0% prefetch_runs=0 prefetch_syscalls=0 prefetch_mode=0 install=14.5ms readids=0.0ms writeids=0.0ms pmgmt_other=1.1ms
+[moe-ssd] prefill #64 tok=6 used=8 layers=40 unique/l=24 miss=22 hit=942 pack=40/40 nth=8 pread_wall=9ms pread_sum=42ms bytes=22MiB par=4.77 io=2482MiB/s readall=32MiB calls=33 realio=458MiB/s interval_ms=70.9 span=1 pmgmt=8.7ms pfskip=0 pfwait=0/0.0ms pfread=11 pfpub=11 pfhit=0 pfpredict=0 pevsave=0 pevforced=0 pfcached=55477 usedpf=296 runs=22 merge_syscalls=22 avg_run=1.0 max_run=1 zerocopy=100% scatter=0% prefetch_runs=0 prefetch_syscalls=0 prefetch_mode=0 install=7.7ms readids=0.0ms writeids=0.0ms pmgmt_other=1.0ms
+[moe-ssd] total[prefill]: miss=4977 bytes=4899.2 MiB pread=8384ms
+[moe-ssd] chunk-paging: rebalance move#14 recv=L30 chunk=1 res=2/4 miss_ema=5.80 hit_rate=80.8% resident=128/128
+[moe-ssd] prefill #65 tok=6 used=8 layers=40 unique/l=28 miss=41 hit=1076 pack=40/40 nth=8 pread_wall=14ms pread_sum=80ms bytes=40MiB par=5.64 io=2840MiB/s readall=50MiB calls=51 realio=578MiB/s interval_ms=86.8 span=1 pmgmt=14.2ms pfskip=0 pfwait=0/0.0ms pfread=10 pfpub=10 pfhit=0 pfpredict=0 pevsave=0 pevforced=0 pfcached=56294 usedpf=297 runs=39 merge_syscalls=39 avg_run=1.1 max_run=2 zerocopy=90% scatter=10% prefetch_runs=0 prefetch_syscalls=0 prefetch_mode=0 install=13.1ms readids=0.0ms writeids=0.0ms pmgmt_other=1.1ms
+[moe-ssd] prefill #66 tok=6 used=8 layers=40 unique/l=29 miss=43 hit=1112 pack=40/40 nth=8 pread_wall=16ms pread_sum=92ms bytes=42MiB par=5.78 io=2664MiB/s readall=53MiB calls=54 realio=678MiB/s interval_ms=78.4 span=1 pmgmt=16.0ms pfskip=0 pfwait=0/0.0ms pfread=11 pfpub=11 pfhit=0 pfpredict=0 pevsave=0 pevforced=0 pfcached=57171 usedpf=298 runs=43 merge_syscalls=43 avg_run=1.0 max_run=1 zerocopy=100% scatter=0% prefetch_runs=0 prefetch_syscalls=0 prefetch_mode=0 install=14.9ms readids=0.0ms writeids=0.0ms pmgmt_other=1.1ms
+[moe-ssd] chunk-paging: rebalance move#15 recv=L25 chunk=1 res=2/4 miss_ema=5.30 hit_rate=80.9% resident=128/128
+[moe-ssd] prefill #67 tok=6 used=8 layers=40 unique/l=31 miss=37 hit=1216 pack=40/40 nth=8 pread_wall=15ms pread_sum=82ms bytes=36MiB par=5.56 io=2469MiB/s readall=55MiB calls=56 realio=606MiB/s interval_ms=90.9 span=1 pmgmt=14.7ms pfskip=0 pfwait=0/0.0ms pfread=19 pfpub=19 pfhit=0 pfpredict=0 pevsave=0 pevforced=0 pfcached=58133 usedpf=300 runs=36 merge_syscalls=36 avg_run=1.0 max_run=2 zerocopy=95% scatter=5% prefetch_runs=0 prefetch_syscalls=0 prefetch_mode=0 install=13.5ms readids=0.0ms writeids=0.0ms pmgmt_other=1.1ms
+[moe-ssd] prefill #68 tok=6 used=8 layers=40 unique/l=32 miss=44 hit=1243 pack=40/40 nth=8 pread_wall=15ms pread_sum=89ms bytes=43MiB par=5.99 io=2914MiB/s readall=71MiB calls=72 realio=849MiB/s interval_ms=83.5 span=1 pmgmt=15.0ms pfskip=0 pfwait=0/0.0ms pfread=28 pfpub=28 pfhit=0 pfpredict=0 pevsave=0 pevforced=0 pfcached=59100 usedpf=300 runs=43 merge_syscalls=43 avg_run=1.0 max_run=2 zerocopy=95% scatter=5% prefetch_runs=0 prefetch_syscalls=0 prefetch_mode=0 install=13.7ms readids=0.0ms writeids=0.0ms pmgmt_other=1.3ms
+[moe-ssd] chunk-paging: rebalance move#16 recv=L28 chunk=3 res=4/4 miss_ema=2.47 hit_rate=91.4% resident=128/128
+[moe-ssd] prefill #69 tok=6 used=8 layers=40 unique/l=30 miss=29 hit=1161 pack=40/40 nth=8 pread_wall=13ms pread_sum=61ms bytes=29MiB par=4.67 io=2175MiB/s readall=44MiB calls=45 realio=506MiB/s interval_ms=87.5 span=1 pmgmt=13.1ms pfskip=0 pfwait=0/0.0ms pfread=16 pfpub=16 pfhit=0 pfpredict=0 pevsave=0 pevforced=0 pfcached=60027 usedpf=301 runs=29 merge_syscalls=29 avg_run=1.0 max_run=1 zerocopy=100% scatter=0% prefetch_runs=0 prefetch_syscalls=0 prefetch_mode=0 install=12.0ms readids=0.0ms writeids=0.0ms pmgmt_other=1.1ms
+[moe-ssd] prefill #70 tok=6 used=8 layers=40 unique/l=30 miss=38 hit=1168 pack=40/40 nth=8 pread_wall=14ms pread_sum=68ms bytes=37MiB par=4.85 io=2655MiB/s readall=51MiB calls=52 realio=652MiB/s interval_ms=78.6 span=1 pmgmt=13.6ms pfskip=0 pfwait=0/0.0ms pfread=14 pfpub=14 pfhit=0 pfpredict=0 pevsave=0 pevforced=0 pfcached=60996 usedpf=301 runs=38 merge_syscalls=38 avg_run=1.0 max_run=1 zerocopy=100% scatter=0% prefetch_runs=0 prefetch_syscalls=0 prefetch_mode=0 install=13.0ms readids=0.0ms writeids=0.0ms pmgmt_other=0.5ms
+[moe-ssd] chunk-paging: rebalance move#17 recv=L24 chunk=1 res=2/4 miss_ema=4.27 hit_rate=82.7% resident=128/128
+[moe-ssd] prefill #71 tok=6 used=8 layers=40 unique/l=29 miss=41 hit=1108 pack=40/40 nth=8 pread_wall=16ms pread_sum=80ms bytes=40MiB par=5.09 io=2580MiB/s readall=74MiB calls=75 realio=810MiB/s interval_ms=91.1 span=1 pmgmt=15.8ms pfskip=0 pfwait=0/0.0ms pfread=34 pfpub=34 pfhit=0 pfpredict=0 pevsave=0 pevforced=0 pfcached=61889 usedpf=301 runs=41 merge_syscalls=41 avg_run=1.0 max_run=1 zerocopy=100% scatter=0% prefetch_runs=0 prefetch_syscalls=0 prefetch_mode=0 install=14.5ms readids=0.0ms writeids=0.0ms pmgmt_other=1.3ms
+[moe-ssd] prefill #72 tok=6 used=8 layers=40 unique/l=31 miss=30 hit=1203 pack=40/40 nth=8 pread_wall=11ms pread_sum=54ms bytes=30MiB par=4.84 io=2626MiB/s readall=51MiB calls=52 realio=653MiB/s interval_ms=78.4 span=1 pmgmt=11.1ms pfskip=0 pfwait=0/0.0ms pfread=22 pfpub=22 pfhit=0 pfpredict=0 pevsave=0 pevforced=0 pfcached=62893 usedpf=301 runs=30 merge_syscalls=30 avg_run=1.0 max_run=1 zerocopy=100% scatter=0% prefetch_runs=0 prefetch_syscalls=0 prefetch_mode=0 install=10.5ms readids=0.0ms writeids=0.0ms pmgmt_other=0.6ms
+[moe-ssd] total[prefill]: miss=5434 bytes=5349.1 MiB pread=9173ms
+[moe-ssd] chunk-paging: rebalance move#18 recv=L13 chunk=2 res=3/4 miss_ema=2.15 hit_rate=91.9% resident=128/128
+[moe-ssd] prefill #73 tok=6 used=8 layers=40 unique/l=27 miss=23 hit=1061 pack=40/40 nth=8 pread_wall=11ms pread_sum=49ms bytes=23MiB par=4.68 io=2154MiB/s readall=44MiB calls=45 realio=521MiB/s interval_ms=85.0 span=1 pmgmt=12.4ms pfskip=0 pfwait=0/0.0ms pfread=22 pfpub=22 pfhit=0 pfpredict=0 pevsave=0 pevforced=0 pfcached=63812 usedpf=302 runs=23 merge_syscalls=23 avg_run=1.0 max_run=1 zerocopy=100% scatter=0% prefetch_runs=0 prefetch_syscalls=0 prefetch_mode=0 install=10.1ms readids=0.0ms writeids=0.0ms pmgmt_other=2.3ms
+[moe-ssd] prefill #74 tok=6 used=8 layers=40 unique/l=27 miss=32 hit=1051 pack=40/40 nth=8 pread_wall=13ms pread_sum=62ms bytes=32MiB par=4.87 io=2484MiB/s readall=55MiB calls=56 realio=740MiB/s interval_ms=74.5 span=1 pmgmt=12.7ms pfskip=0 pfwait=0/0.0ms pfread=24 pfpub=24 pfhit=0 pfpredict=0 pevsave=0 pevforced=0 pfcached=64691 usedpf=303 runs=32 merge_syscalls=32 avg_run=1.0 max_run=1 zerocopy=100% scatter=0% prefetch_runs=0 prefetch_syscalls=0 prefetch_mode=0 install=11.6ms readids=0.0ms writeids=0.0ms pmgmt_other=1.1ms
+[moe-ssd] chunk-paging: rebalance move#19 recv=L33 chunk=2 res=3/4 miss_ema=1.94 hit_rate=92.9% resident=128/128
+[moe-ssd] prefill #75 tok=6 used=8 layers=40 unique/l=29 miss=29 hit=1119 pack=40/40 nth=8 pread_wall=11ms pread_sum=56ms bytes=29MiB par=5.10 io=2581MiB/s readall=44MiB calls=45 realio=524MiB/s interval_ms=84.5 span=1 pmgmt=11.7ms pfskip=0 pfwait=0/0.0ms pfread=16 pfpub=16 pfhit=0 pfpredict=0 pevsave=0 pevforced=0 pfcached=65592 usedpf=303 runs=27 merge_syscalls=27 avg_run=1.1 max_run=2 zerocopy=86% scatter=14% prefetch_runs=0 prefetch_syscalls=0 prefetch_mode=0 install=10.7ms readids=0.0ms writeids=0.0ms pmgmt_other=1.0ms
+[moe-ssd] prefill #76 tok=6 used=8 layers=40 unique/l=27 miss=20 hit=1075 pack=40/40 nth=8 pread_wall=12ms pread_sum=41ms bytes=20MiB par=3.49 io=1689MiB/s readall=39MiB calls=40 realio=525MiB/s interval_ms=75.0 span=1 pmgmt=12.0ms pfskip=0 pfwait=0/0.0ms pfread=19 pfpub=19 pfhit=0 pfpredict=0 pevsave=0 pevforced=0 pfcached=66473 usedpf=303 runs=20 merge_syscalls=20 avg_run=1.0 max_run=1 zerocopy=100% scatter=0% prefetch_runs=0 prefetch_syscalls=0 prefetch_mode=0 install=10.9ms readids=0.0ms writeids=0.0ms pmgmt_other=1.1ms
+[moe-ssd] prefill #77 tok=6 used=8 layers=40 unique/l=29 miss=18 hit=1145 pack=40/40 nth=8 pread_wall=10ms pread_sum=35ms bytes=18MiB par=3.42 io=1723MiB/s readall=30MiB calls=30 realio=407MiB/s interval_ms=72.6 span=1 pmgmt=10.1ms pfskip=0 pfwait=0/0.0ms pfread=13 pfpub=13 pfhit=0 pfpredict=0 pevsave=0 pevforced=0 pfcached=67412 usedpf=304 runs=18 merge_syscalls=18 avg_run=1.0 max_run=1 zerocopy=100% scatter=0% prefetch_runs=0 prefetch_syscalls=0 prefetch_mode=0 install=9.1ms readids=0.0ms writeids=0.0ms pmgmt_other=1.0ms
+[moe-ssd] prefill #78 tok=6 used=8 layers=40 unique/l=30 miss=16 hit=1197 pack=40/40 nth=8 pread_wall=8ms pread_sum=30ms bytes=16MiB par=3.94 io=2040MiB/s readall=29MiB calls=29 realio=400MiB/s interval_ms=71.4 span=1 pmgmt=8.3ms pfskip=0 pfwait=0/0.0ms pfread=13 pfpub=13 pfhit=0 pfpredict=0 pevsave=0 pevforced=0 pfcached=68378 usedpf=304 runs=16 merge_syscalls=16 avg_run=1.0 max_run=1 zerocopy=100% scatter=0% prefetch_runs=0 prefetch_syscalls=0 prefetch_mode=0 install=7.3ms readids=0.0ms writeids=0.0ms pmgmt_other=1.0ms
+[moe-ssd] prefill #79 tok=6 used=8 layers=40 unique/l=29 miss=27 hit=1142 pack=40/40 nth=8 pread_wall=11ms pread_sum=54ms bytes=27MiB par=4.69 io=2321MiB/s readall=37MiB calls=38 realio=493MiB/s interval_ms=75.9 span=1 pmgmt=11.2ms pfskip=0 pfwait=0/0.0ms pfread=11 pfpub=11 pfhit=0 pfpredict=0 pevsave=0 pevforced=0 pfcached=69318 usedpf=304 runs=27 merge_syscalls=27 avg_run=1.0 max_run=1 zerocopy=100% scatter=0% prefetch_runs=0 prefetch_syscalls=0 prefetch_mode=0 install=10.2ms readids=0.0ms writeids=0.0ms pmgmt_other=1.0ms
+[moe-ssd] prefill #80 tok=6 used=8 layers=40 unique/l=30 miss=19 hit=1169 pack=40/40 nth=8 pread_wall=10ms pread_sum=38ms bytes=19MiB par=3.88 io=1914MiB/s readall=25MiB calls=25 realio=329MiB/s interval_ms=74.7 span=1 pmgmt=10.3ms pfskip=0 pfwait=0/0.0ms pfread=6 pfpub=6 pfhit=0 pfpredict=0 pevsave=0 pevforced=0 pfcached=70297 usedpf=304 runs=19 merge_syscalls=19 avg_run=1.0 max_run=1 zerocopy=100% scatter=0% prefetch_runs=0 prefetch_syscalls=0 prefetch_mode=0 install=9.3ms readids=0.0ms writeids=0.0ms pmgmt_other=1.0ms
+[moe-ssd] total[prefill]: miss=5742 bytes=5652.3 MiB pread=9690ms
+[moe-ssd] prefill #81 tok=6 used=8 layers=40 unique/l=30 miss=15 hit=1185 pack=40/40 nth=8 pread_wall=7ms pread_sum=28ms bytes=15MiB par=3.99 io=2074MiB/s readall=25MiB calls=25 realio=347MiB/s interval_ms=71.0 span=1 pmgmt=7.7ms pfskip=0 pfwait=0/0.0ms pfread=10 pfpub=10 pfhit=0 pfpredict=0 pevsave=0 pevforced=0 pfcached=71265 usedpf=304 runs=15 merge_syscalls=15 avg_run=1.0 max_run=1 zerocopy=100% scatter=0% prefetch_runs=0 prefetch_syscalls=0 prefetch_mode=0 install=6.7ms readids=0.0ms writeids=0.0ms pmgmt_other=0.9ms
+[moe-ssd] prefill #82 tok=6 used=8 layers=40 unique/l=33 miss=20 hit=1311 pack=40/40 nth=8 pread_wall=9ms pread_sum=39ms bytes=20MiB par=4.46 io=2247MiB/s readall=35MiB calls=36 realio=485MiB/s interval_ms=73.1 span=1 pmgmt=8.9ms pfskip=0 pfwait=0/0.0ms pfread=16 pfpub=16 pfhit=0 pfpredict=0 pevsave=0 pevforced=0 pfcached=72302 usedpf=304 runs=20 merge_syscalls=20 avg_run=1.0 max_run=1 zerocopy=100% scatter=0% prefetch_runs=0 prefetch_syscalls=0 prefetch_mode=0 install=7.9ms readids=0.0ms writeids=0.0ms pmgmt_other=1.0ms
+[moe-ssd] prefill #83 tok=6 used=8 layers=40 unique/l=31 miss=12 hit=1225 pack=40/40 nth=8 pread_wall=6ms pread_sum=25ms bytes=12MiB par=4.01 io=1876MiB/s readall=26MiB calls=26 realio=361MiB/s interval_ms=70.8 span=1 pmgmt=7.3ms pfskip=0 pfwait=0/0.0ms pfread=14 pfpub=14 pfhit=0 pfpredict=0 pevsave=0 pevforced=0 pfcached=73311 usedpf=304 runs=12 merge_syscalls=12 avg_run=1.0 max_run=1 zerocopy=100% scatter=0% prefetch_runs=0 prefetch_syscalls=0 prefetch_mode=0 install=6.3ms readids=0.0ms writeids=0.0ms pmgmt_other=1.0ms
+[moe-ssd] prefill #84 tok=6 used=8 layers=40 unique/l=33 miss=16 hit=1304 pack=40/40 nth=8 pread_wall=9ms pread_sum=35ms bytes=16MiB par=3.85 io=1728MiB/s readall=33MiB calls=34 realio=443MiB/s interval_ms=75.6 span=1 pmgmt=9.2ms pfskip=0 pfwait=0/0.0ms pfread=18 pfpub=18 pfhit=0 pfpredict=0 pevsave=0 pevforced=0 pfcached=74395 usedpf=304 runs=16 merge_syscalls=16 avg_run=1.0 max_run=1 zerocopy=100% scatter=0% prefetch_runs=0 prefetch_syscalls=0 prefetch_mode=0 install=8.2ms readids=0.0ms writeids=0.0ms pmgmt_other=1.0ms
+[moe-ssd] prefill #85 tok=6 used=8 layers=40 unique/l=32 miss=25 hit=1242 pack=40/40 nth=8 pread_wall=10ms pread_sum=51ms bytes=25MiB par=5.10 io=2452MiB/s readall=41MiB calls=42 realio=538MiB/s interval_ms=76.8 span=1 pmgmt=10.8ms pfskip=0 pfwait=0/0.0ms pfread=17 pfpub=17 pfhit=0 pfpredict=0 pevsave=0 pevforced=0 pfcached=75390 usedpf=304 runs=25 merge_syscalls=25 avg_run=1.0 max_run=1 zerocopy=100% scatter=0% prefetch_runs=0 prefetch_syscalls=0 prefetch_mode=0 install=9.7ms readids=0.0ms writeids=0.0ms pmgmt_other=1.1ms
+[moe-ssd] prefill #86 tok=6 used=8 layers=40 unique/l=29 miss=15 hit=1143 pack=40/40 nth=8 pread_wall=9ms pread_sum=33ms bytes=15MiB par=3.79 io=1711MiB/s readall=24MiB calls=24 realio=322MiB/s interval_ms=73.4 span=1 pmgmt=9.2ms pfskip=0 pfwait=0/0.0ms pfread=9 pfpub=9 pfhit=0 pfpredict=0 pevsave=0 pevforced=0 pfcached=76373 usedpf=304 runs=15 merge_syscalls=15 avg_run=1.0 max_run=1 zerocopy=100% scatter=0% prefetch_runs=0 prefetch_syscalls=0 prefetch_mode=0 install=8.3ms readids=0.0ms writeids=0.0ms pmgmt_other=0.9ms
+[moe-ssd] prefill #87 tok=6 used=8 layers=40 unique/l=28 miss=4 hit=1115 pack=40/40 nth=4 pread_wall=2ms pread_sum=5ms bytes=4MiB par=2.69 io=2182MiB/s readall=13MiB calls=13 realio=190MiB/s interval_ms=67.5 span=1 pmgmt=2.7ms pfskip=0 pfwait=0/0.0ms pfread=9 pfpub=9 pfhit=0 pfpredict=0 pevsave=0 pevforced=0 pfcached=77319 usedpf=304 runs=4 merge_syscalls=4 avg_run=1.0 max_run=1 zerocopy=100% scatter=0% prefetch_runs=0 prefetch_syscalls=0 prefetch_mode=0 install=1.8ms readids=0.0ms writeids=0.0ms pmgmt_other=0.9ms
+[moe-ssd] prefill #88 tok=6 used=8 layers=40 unique/l=28 miss=8 hit=1110 pack=40/40 nth=8 pread_wall=3ms pread_sum=12ms bytes=8MiB par=3.56 io=2257MiB/s readall=16MiB calls=16 realio=232MiB/s interval_ms=67.9 span=1 pmgmt=4.0ms pfskip=0 pfwait=0/0.0ms pfread=8 pfpub=8 pfhit=0 pfpredict=0 pevsave=0 pevforced=0 pfcached=78249 usedpf=304 runs=8 merge_syscalls=8 avg_run=1.0 max_run=1 zerocopy=100% scatter=0% prefetch_runs=0 prefetch_syscalls=0 prefetch_mode=0 install=3.1ms readids=0.0ms writeids=0.0ms pmgmt_other=0.9ms
+[moe-ssd] total[prefill]: miss=5958 bytes=5864.9 MiB pread=10028ms
+[moe-ssd] chunk-paging: rebalance move#20 recv=L30 chunk=2 res=3/4 miss_ema=2.62 hit_rate=91.4% resident=128/128
+[moe-ssd] prefill #89 tok=6 used=8 layers=40 unique/l=30 miss=11 hit=1178 pack=40/40 nth=8 pread_wall=6ms pread_sum=21ms bytes=11MiB par=3.78 io=1952MiB/s readall=17MiB calls=17 realio=208MiB/s interval_ms=80.5 span=1 pmgmt=6.1ms pfskip=0 pfwait=0/0.0ms pfread=6 pfpub=6 pfhit=0 pfpredict=0 pevsave=0 pevforced=0 pfcached=79231 usedpf=304 runs=11 merge_syscalls=11 avg_run=1.0 max_run=1 zerocopy=100% scatter=0% prefetch_runs=0 prefetch_syscalls=0 prefetch_mode=0 install=5.1ms readids=0.0ms writeids=0.0ms pmgmt_other=0.9ms
+[moe-ssd] prefill #90 tok=6 used=8 layers=40 unique/l=31 miss=18 hit=1214 pack=40/40 nth=8 pread_wall=9ms pread_sum=35ms bytes=18MiB par=3.80 io=1903MiB/s readall=27MiB calls=27 realio=362MiB/s interval_ms=73.4 span=1 pmgmt=9.0ms pfskip=0 pfwait=0/0.0ms pfread=9 pfpub=9 pfhit=0 pfpredict=0 pevsave=0 pevforced=0 pfcached=80217 usedpf=304 runs=18 merge_syscalls=18 avg_run=1.0 max_run=1 zerocopy=100% scatter=0% prefetch_runs=0 prefetch_syscalls=0 prefetch_mode=0 install=8.1ms readids=0.0ms writeids=0.0ms pmgmt_other=1.0ms
+[moe-ssd] chunk-paging: rebalance move#21 recv=L25 chunk=2 res=3/4 miss_ema=2.52 hit_rate=91.4% resident=128/128
+[moe-ssd] prefill #91 tok=6 used=8 layers=40 unique/l=27 miss=17 hit=1070 pack=40/40 nth=8 pread_wall=9ms pread_sum=39ms bytes=17MiB par=4.61 io=1958MiB/s readall=27MiB calls=27 realio=324MiB/s interval_ms=82.1 span=1 pmgmt=8.7ms pfskip=0 pfwait=0/0.0ms pfread=10 pfpub=10 pfhit=0 pfpredict=0 pevsave=0 pevforced=0 pfcached=81093 usedpf=304 runs=17 merge_syscalls=17 avg_run=1.0 max_run=1 zerocopy=100% scatter=0% prefetch_runs=0 prefetch_syscalls=0 prefetch_mode=0 install=7.7ms readids=0.0ms writeids=0.0ms pmgmt_other=1.0ms
+[moe-ssd] prefill #92 tok=6 used=8 layers=40 unique/l=27 miss=12 hit=1061 pack=40/40 nth=8 pread_wall=7ms pread_sum=22ms bytes=12MiB par=3.30 io=1790MiB/s readall=24MiB calls=24 realio=342MiB/s interval_ms=69.0 span=1 pmgmt=6.8ms pfskip=0 pfwait=0/0.0ms pfread=12 pfpub=12 pfhit=0 pfpredict=0 pevsave=0 pevforced=0 pfcached=81974 usedpf=305 runs=12 merge_syscalls=12 avg_run=1.0 max_run=1 zerocopy=100% scatter=0% prefetch_runs=0 prefetch_syscalls=0 prefetch_mode=0 install=5.8ms readids=0.0ms writeids=0.0ms pmgmt_other=1.0ms
+[moe-ssd] prefill #93 tok=6 used=8 layers=40 unique/l=31 miss=9 hit=1248 pack=40/40 nth=4 pread_wall=4ms pread_sum=12ms bytes=9MiB par=2.78 io=1987MiB/s readall=18MiB calls=18 realio=255MiB/s interval_ms=69.5 span=1 pmgmt=4.6ms pfskip=0 pfwait=0/0.0ms pfread=9 pfpub=9 pfhit=0 pfpredict=0 pevsave=0 pevforced=0 pfcached=83021 usedpf=305 runs=9 merge_syscalls=9 avg_run=1.0 max_run=1 zerocopy=100% scatter=0% prefetch_runs=0 prefetch_syscalls=0 prefetch_mode=0 install=3.6ms readids=0.0ms writeids=0.0ms pmgmt_other=0.9ms
+[moe-ssd] prefill #94 tok=6 used=8 layers=40 unique/l=32 miss=15 hit=1246 pack=40/40 nth=8 pread_wall=7ms pread_sum=28ms bytes=15MiB par=3.86 io=2065MiB/s readall=26MiB calls=26 realio=345MiB/s interval_ms=74.2 span=1 pmgmt=7.3ms pfskip=0 pfwait=0/0.0ms pfread=11 pfpub=11 pfhit=0 pfpredict=0 pevsave=0 pevforced=0 pfcached=84015 usedpf=305 runs=15 merge_syscalls=15 avg_run=1.0 max_run=1 zerocopy=100% scatter=0% prefetch_runs=0 prefetch_syscalls=0 prefetch_mode=0 install=6.3ms readids=0.0ms writeids=0.0ms pmgmt_other=1.0ms
+[moe-ssd] chunk-paging: rebalance move#22 recv=L24 chunk=2 res=3/4 miss_ema=2.13 hit_rate=91.5% resident=128/128
+[moe-ssd] prefill #95 tok=6 used=8 layers=40 unique/l=23 miss=21 hit=916 pack=40/40 nth=8 pread_wall=8ms pread_sum=42ms bytes=21MiB par=5.26 io=2601MiB/s readall=39MiB calls=40 realio=481MiB/s interval_ms=81.9 span=1 pmgmt=8.2ms pfskip=0 pfwait=0/0.0ms pfread=19 pfpub=19 pfhit=0 pfpredict=0 pevsave=0 pevforced=0 pfcached=84787 usedpf=305 runs=21 merge_syscalls=21 avg_run=1.0 max_run=1 zerocopy=100% scatter=0% prefetch_runs=0 prefetch_syscalls=0 prefetch_mode=0 install=7.2ms readids=0.0ms writeids=0.0ms pmgmt_other=1.0ms
+[moe-ssd] prefill #96 tok=6 used=8 layers=40 unique/l=26 miss=18 hit=1008 pack=40/40 nth=8 pread_wall=9ms pread_sum=38ms bytes=18MiB par=4.37 io=2061MiB/s readall=28MiB calls=28 realio=390MiB/s interval_ms=70.6 span=1 pmgmt=8.1ms pfskip=0 pfwait=0/0.0ms pfread=10 pfpub=10 pfhit=0 pfpredict=0 pevsave=0 pevforced=0 pfcached=85662 usedpf=305 runs=18 merge_syscalls=18 avg_run=1.0 max_run=1 zerocopy=100% scatter=0% prefetch_runs=0 prefetch_syscalls=0 prefetch_mode=0 install=7.4ms readids=0.0ms writeids=0.0ms pmgmt_other=0.6ms
+[moe-ssd] total[prefill]: miss=6165 bytes=6068.7 MiB pread=10357ms
+[moe-ssd] prefill #97 tok=6 used=8 layers=40 unique/l=25 miss=18 hit=996 pack=40/40 nth=8 pread_wall=8ms pread_sum=38ms bytes=18MiB par=5.03 io=2342MiB/s readall=25MiB calls=25 realio=355MiB/s interval_ms=69.4 span=1 pmgmt=7.0ms pfskip=0 pfwait=0/0.0ms pfread=7 pfpub=7 pfhit=0 pfpredict=0 pevsave=0 pevforced=0 pfcached=86539 usedpf=305 runs=17 merge_syscalls=17 avg_run=1.1 max_run=2 zerocopy=89% scatter=11% prefetch_runs=0 prefetch_syscalls=0 prefetch_mode=0 install=6.5ms readids=0.0ms writeids=0.0ms pmgmt_other=0.5ms
+[moe-ssd] prefill #98 tok=6 used=8 layers=40 unique/l=28 miss=35 hit=1086 pack=40/40 nth=8 pread_wall=15ms pread_sum=74ms bytes=34MiB par=4.90 io=2271MiB/s readall=43MiB calls=44 realio=541MiB/s interval_ms=80.1 span=1 pmgmt=15.0ms pfskip=0 pfwait=0/0.0ms pfread=9 pfpub=9 pfhit=0 pfpredict=0 pevsave=0 pevforced=0 pfcached=87437 usedpf=305 runs=34 merge_syscalls=34 avg_run=1.0 max_run=2 zerocopy=94% scatter=6% prefetch_runs=0 prefetch_syscalls=0 prefetch_mode=0 install=14.4ms readids=0.0ms writeids=0.0ms pmgmt_other=0.6ms
+[moe-ssd] chunk-paging: rebalance move#23 recv=L3 chunk=2 res=3/4 miss_ema=1.60 hit_rate=94.5% resident=128/128
+[moe-ssd] prefill #99 tok=6 used=8 layers=40 unique/l=25 miss=16 hit=973 pack=40/40 nth=8 pread_wall=7ms pread_sum=26ms bytes=16MiB par=3.93 io=2371MiB/s readall=32MiB calls=32 realio=415MiB/s interval_ms=75.9 span=1 pmgmt=6.5ms pfskip=0 pfwait=0/0.0ms pfread=16 pfpub=16 pfhit=0 pfpredict=0 pevsave=0 pevforced=0 pfcached=88288 usedpf=305 runs=16 merge_syscalls=16 avg_run=1.0 max_run=1 zerocopy=100% scatter=0% prefetch_runs=0 prefetch_syscalls=0 prefetch_mode=0 install=5.9ms readids=0.0ms writeids=0.0ms pmgmt_other=0.6ms
+[moe-ssd] prefill #100 tok=6 used=8 layers=40 unique/l=29 miss=25 hit=1149 pack=40/40 nth=8 pread_wall=10ms pread_sum=47ms bytes=25MiB par=4.60 io=2390MiB/s readall=36MiB calls=37 realio=485MiB/s interval_ms=75.1 span=1 pmgmt=10.5ms pfskip=0 pfwait=0/0.0ms pfread=12 pfpub=12 pfhit=0 pfpredict=0 pevsave=0 pevforced=0 pfcached=89218 usedpf=305 runs=25 merge_syscalls=25 avg_run=1.0 max_run=1 zerocopy=100% scatter=0% prefetch_runs=0 prefetch_syscalls=0 prefetch_mode=0 install=9.9ms readids=0.0ms writeids=0.0ms pmgmt_other=0.6ms
+[moe-ssd] chunk-paging: rebalance move#24 recv=L1 chunk=3 res=4/4 miss_ema=1.49 hit_rate=95.2% resident=128/128
+[moe-ssd] prefill #101 tok=6 used=8 layers=40 unique/l=27 miss=15 hit=1058 pack=40/40 nth=8 pread_wall=6ms pread_sum=28ms bytes=15MiB par=4.48 io=2384MiB/s readall=22MiB calls=22 realio=288MiB/s interval_ms=75.2 span=1 pmgmt=6.3ms pfskip=0 pfwait=0/0.0ms pfread=7 pfpub=7 pfhit=0 pfpredict=0 pevsave=0 pevforced=0 pfcached=90110 usedpf=305 runs=15 merge_syscalls=15 avg_run=1.0 max_run=1 zerocopy=100% scatter=0% prefetch_runs=0 prefetch_syscalls=0 prefetch_mode=0 install=5.8ms readids=0.0ms writeids=0.0ms pmgmt_other=0.5ms
+[moe-ssd] prefill #102 tok=6 used=8 layers=40 unique/l=29 miss=19 hit=1143 pack=40/40 nth=8 pread_wall=9ms pread_sum=38ms bytes=19MiB par=4.30 io=2126MiB/s readall=29MiB calls=29 realio=386MiB/s interval_ms=74.0 span=1 pmgmt=8.6ms pfskip=0 pfwait=0/0.0ms pfread=10 pfpub=10 pfhit=0 pfpredict=0 pevsave=0 pevforced=0 pfcached=91047 usedpf=305 runs=19 merge_syscalls=19 avg_run=1.0 max_run=1 zerocopy=100% scatter=0% prefetch_runs=0 prefetch_syscalls=0 prefetch_mode=0 install=8.0ms readids=0.0ms writeids=0.0ms pmgmt_other=0.6ms
+[moe-ssd] prefill #103 tok=6 used=8 layers=40 unique/l=28 miss=9 hit=1096 pack=40/40 nth=8 pread_wall=4ms pread_sum=19ms bytes=9MiB par=5.18 io=2474MiB/s readall=17MiB calls=17 realio=248MiB/s interval_ms=67.6 span=1 pmgmt=4.1ms pfskip=0 pfwait=0/0.0ms pfread=8 pfpub=8 pfhit=0 pfpredict=0 pevsave=0 pevforced=0 pfcached=91968 usedpf=305 runs=9 merge_syscalls=9 avg_run=1.0 max_run=1 zerocopy=100% scatter=0% prefetch_runs=0 prefetch_syscalls=0 prefetch_mode=0 install=3.6ms readids=0.0ms writeids=0.0ms pmgmt_other=0.5ms
+1.12.203.577 I slot print_timing: id  0 | task 73 | n_decoded =    105, tg =  28.62 t/s
+[moe-ssd] prefill #104 tok=6 used=8 layers=40 unique/l=29 miss=16 hit=1131 pack=40/40 nth=8 pread_wall=8ms pread_sum=29ms bytes=16MiB par=3.80 io=2089MiB/s readall=30MiB calls=30 realio=412MiB/s interval_ms=71.7 span=1 pmgmt=7.8ms pfskip=0 pfwait=0/0.0ms pfread=14 pfpub=14 pfhit=0 pfpredict=0 pevsave=0 pevforced=0 pfcached=92921 usedpf=305 runs=16 merge_syscalls=16 avg_run=1.0 max_run=1 zerocopy=100% scatter=0% prefetch_runs=0 prefetch_syscalls=0 prefetch_mode=0 install=7.2ms readids=0.0ms writeids=0.0ms pmgmt_other=0.6ms
+[moe-ssd] total[prefill]: miss=6401 bytes=6301.0 MiB pread=10726ms
+[moe-ssd] prefill #105 tok=6 used=8 layers=40 unique/l=28 miss=6 hit=1114 pack=40/40 nth=4 pread_wall=4ms pread_sum=13ms bytes=6MiB par=3.16 io=1476MiB/s readall=11MiB calls=11 realio=158MiB/s interval_ms=68.5 span=1 pmgmt=4.5ms pfskip=0 pfwait=0/0.0ms pfread=5 pfpub=5 pfhit=0 pfpredict=0 pevsave=0 pevforced=0 pfcached=93854 usedpf=305 runs=6 merge_syscalls=6 avg_run=1.0 max_run=1 zerocopy=100% scatter=0% prefetch_runs=0 prefetch_syscalls=0 prefetch_mode=0 install=4.0ms readids=0.0ms writeids=0.0ms pmgmt_other=0.5ms
+[moe-ssd] prefill #106 tok=6 used=8 layers=40 unique/l=29 miss=15 hit=1162 pack=40/40 nth=8 pread_wall=8ms pread_sum=33ms bytes=15MiB par=4.19 io=1881MiB/s readall=21MiB calls=21 realio=283MiB/s interval_ms=73.0 span=1 pmgmt=7.6ms pfskip=0 pfwait=0/0.0ms pfread=6 pfpub=6 pfhit=0 pfpredict=0 pevsave=0 pevforced=0 pfcached=94819 usedpf=306 runs=15 merge_syscalls=15 avg_run=1.0 max_run=1 zerocopy=100% scatter=0% prefetch_runs=0 prefetch_syscalls=0 prefetch_mode=0 install=7.1ms readids=0.0ms writeids=0.0ms pmgmt_other=0.6ms
+[moe-ssd] prefill #107 tok=6 used=8 layers=40 unique/l=30 miss=17 hit=1177 pack=40/40 nth=8 pread_wall=7ms pread_sum=28ms bytes=17MiB par=3.96 io=2347MiB/s readall=26MiB calls=26 realio=350MiB/s interval_ms=73.2 span=1 pmgmt=7.3ms pfskip=0 pfwait=0/0.0ms pfread=9 pfpub=9 pfhit=0 pfpredict=0 pevsave=0 pevforced=0 pfcached=95815 usedpf=306 runs=17 merge_syscalls=17 avg_run=1.0 max_run=1 zerocopy=100% scatter=0% prefetch_runs=0 prefetch_syscalls=0 prefetch_mode=0 install=6.7ms readids=0.0ms writeids=0.0ms pmgmt_other=0.5ms
+[moe-ssd] prefill #108 tok=6 used=8 layers=40 unique/l=28 miss=3 hit=1122 pack=40/40 nth=4 pread_wall=3ms pread_sum=8ms bytes=3MiB par=3.23 io=1153MiB/s readall=9MiB calls=9 realio=131MiB/s interval_ms=67.4 span=1 pmgmt=2.7ms pfskip=0 pfwait=0/0.0ms pfread=6 pfpub=6 pfhit=0 pfpredict=0 pevsave=0 pevforced=0 pfcached=96730 usedpf=306 runs=3 merge_syscalls=3 avg_run=1.0 max_run=1 zerocopy=100% scatter=0% prefetch_runs=0 prefetch_syscalls=0 prefetch_mode=0 install=2.2ms readids=0.0ms writeids=0.0ms pmgmt_other=0.5ms
+[moe-ssd] prefill #109 tok=6 used=8 layers=40 unique/l=30 miss=15 hit=1173 pack=40/40 nth=8 pread_wall=7ms pread_sum=26ms bytes=15MiB par=3.69 io=2124MiB/s readall=28MiB calls=28 realio=376MiB/s interval_ms=73.2 span=1 pmgmt=7.0ms pfskip=0 pfwait=0/0.0ms pfread=13 pfpub=13 pfhit=0 pfpredict=0 pevsave=0 pevforced=0 pfcached=97703 usedpf=309 runs=15 merge_syscalls=15 avg_run=1.0 max_run=1 zerocopy=100% scatter=0% prefetch_runs=0 prefetch_syscalls=0 prefetch_mode=0 install=6.4ms readids=0.0ms writeids=0.0ms pmgmt_other=0.6ms
+[moe-ssd] prefill #110 tok=6 used=8 layers=40 unique/l=28 miss=8 hit=1127 pack=40/40 nth=8 pread_wall=4ms pread_sum=13ms bytes=8MiB par=3.36 io=2080MiB/s readall=23MiB calls=23 realio=333MiB/s interval_ms=68.1 span=1 pmgmt=3.2ms pfskip=0 pfwait=0/0.0ms pfread=15 pfpub=15 pfhit=0 pfpredict=0 pevsave=0 pevforced=0 pfcached=98639 usedpf=310 runs=8 merge_syscalls=8 avg_run=1.0 max_run=1 zerocopy=100% scatter=0% prefetch_runs=0 prefetch_syscalls=0 prefetch_mode=0 install=2.6ms readids=0.0ms writeids=0.0ms pmgmt_other=0.6ms
+[moe-ssd] prefill #111 tok=2 used=8 layers=40 unique/l=13 miss=6 hit=517 pack=40/40 nth=4 pread_wall=4ms pread_sum=11ms bytes=6MiB par=3.11 io=1608MiB/s readall=18MiB calls=18 realio=294MiB/s interval_ms=60.2 span=1 pmgmt=4.1ms pfskip=0 pfwait=0/0.0ms pfread=12 pfpub=12 pfhit=0 pfpredict=0 pevsave=0 pevforced=0 pfcached=99033 usedpf=310 runs=6 merge_syscalls=6 avg_run=1.0 max_run=1 zerocopy=100% scatter=0% prefetch_runs=0 prefetch_syscalls=0 prefetch_mode=0 install=3.7ms readids=0.0ms writeids=0.0ms pmgmt_other=0.4ms
+[moe-ssd] layer l=0 tok=1 used=8 unique=8 miss=0 hit=8 pack=0 nth=0 pread_wall=0.0ms pread_sum=0.0ms pread_max=0.0ms bytes=0.0MiB par=0.00
+[moe-ssd] decode #1 tok=1 used=8 layers=40 unique/l=8 miss=6 hit=314 pack=40/40 nth=4 pread_wall=4ms pread_sum=13ms bytes=6MiB par=3.19 io=1501MiB/s readall=11MiB calls=11 realio=197MiB/s interval_ms=54.8 span=1 pmgmt=4.2ms pfskip=0 pfwait=0/0.0ms pfread=5 pfpub=5 pfhit=0 pfpredict=0 pevsave=0 pevforced=0 pfcached=99336 usedpf=310 runs=6 merge_syscalls=6 avg_run=1.0 max_run=1 zerocopy=100% scatter=0% prefetch_runs=0 prefetch_syscalls=0 prefetch_mode=0 install=3.9ms readids=0.0ms writeids=0.0ms pmgmt_other=0.3ms
+1.12.812.816 I slot print_timing: id  0 | task 73 | prompt eval time =   35231.14 ms / 15983 tokens (    2.20 ms per token,   453.66 tokens per second)
+1.12.812.821 I slot print_timing: id  0 | task 73 |        eval time =    4278.20 ms /   128 tokens (   33.42 ms per token,    29.92 tokens per second)
+1.12.812.822 I slot print_timing: id  0 | task 73 |       total time =   39509.34 ms / 16111 tokens
+1.12.812.822 I slot print_timing: id  0 | task 73 |    graphs reused =        104
+1.12.812.823 I slot print_timing: id  0 | task 73 | draft acceptance = 0.26199 (   71 accepted /   271 generated)
+1.12.812.834 I statistics     draft-dflash: #calls(b,g,a) =    2    111    111, #gen drafts =    111, #acc drafts =    60, #gen tokens =    545, #acc tokens =   142, dur(b,g,a) = 0.003, 612.929, 0.117 ms, proc(120) = 167.086 ms
+1.12.812.836 I statistics     draft-dflash: io-adaptive plans=55 updates=55 avg_k=4.93 win_clamps=0 contr=1 exp=0 hi_hit=51 hit=99.0% miss1=2.7 t_miss=0.47ms t_base=48.0ms p_geo=0.71
+1.12.813.089 I slot      release: id  0 | task 73 | stop processing: n_tokens = 16110, truncated = 0
+1.12.813.099 I srv  update_slots: all slots are idle

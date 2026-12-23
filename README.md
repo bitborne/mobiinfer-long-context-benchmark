@@ -41,6 +41,16 @@
 
 ---
 
+## 最终成果（2026-12-23）
+
+| 成果 | 32K Decode 变化 | 代价 / 说明 |
+|---|---:|---|
+| **DDTree 树状验证**（`--spec-ddtree`，`n_max=8`） | 29.7 → **41.0 tok/s（+38%）**；App 默认配置 28.7 → 40.8（+42%） | 输出序列与链式不同（策略变化）；16K 持平、4K 小幅提升 |
+| **lookahead 预取判据修复**（PR 补丁，源码 +42/−4 行，含注释） | 81.94 → **79.32 ms/步（+3.3%）** | 输出 md5、接受率、每步 token 数与 stock 完全一致 |
+
+- 成果页（含两张图与改动行数）：[reports/outcomes.html](reports/outcomes.html) · [Markdown](reports/outcomes.md)
+- 实验记录（按 5 次 QDC 会话逐次总结，附每组数据与脚本链接）：[reports/sessions.html](reports/sessions.html) · [Markdown](reports/sessions.md)
+
 ## 报告与文档
 
 | 文档 | 说明 |
@@ -48,6 +58,8 @@
 | [简版报告](reports/plain-report.md) · [HTML](reports/plain-report.html) · [PDF](reports/pdf/plain-report.pdf) | 面向非工程读者，只讲实验过程与原理 |
 | [完整实验报告](reports/report.md) · [HTML](reports/report.html) · [PDF](reports/pdf/report.pdf) | 全部数据表、分解结果、改进评估与局限性 |
 | [实验方法与原理](reports/experiment-method.md) · [HTML](reports/experiment-method.html) · [PDF](reports/pdf/experiment-method.pdf) | 按 E1–E10 步骤记录实验过程、计时埋点原理、数据来源与复现细节 |
+| [最终成果](reports/outcomes.md) · [HTML](reports/outcomes.html) | DDTree 与 lookahead 判据修复的结论、图、改动行数与数据链接 |
+| [实验记录（按次）](reports/sessions.md) · [HTML](reports/sessions.html) | 5 次 QDC 会话逐次总结（12-22 ~ 12-23），含每次的数据与脚本 |
 
 > GitHub Pages 部署后会提供在线预览入口：`https://<your-username>.github.io/mobiinfer-long-context-benchmark/`。HTML 报告本身已内嵌图片，下载到本地也能直接打开。
 >
@@ -69,6 +81,7 @@
 │   ├── project_qsa.py
 │   ├── v057_build_cmake.patch
 │   ├── spec_sweep.py / ab_ddtree.py / ab_adapt.py / ab_adaptwidth.py / ab_kernel.py / check_text.py
+│   ├── ab_lookahead.py / ab_lookahead_pr.py   # lookahead 自适应对照与最终 PR A/B
 └── results/
     ├── summary_baseline_v2.csv        # 六档基线汇总（中位数）
     ├── baseline_v2.jsonl              # 每次请求原始 timings
@@ -81,7 +94,9 @@
     ├── logs/                          # 选定的服务端日志（MoE I/O、步长窗口）
     ├── traces/                        # prof_1k.txt.gz … prof_32k.txt.gz，五档逐算子原始 trace（共约 4.4 MB）
     ├── preliminary/                   # 第一轮 v1 预实验记录（未用于最终结论）
-    ├── followup_2026-12-23/           # 后续 DDTree 与稀疏 FA 严格 A/B 的原始记录
+    ├── followup_2026-12-23/           # DDTree、稀疏 FA 严格 A/B、宽度自适应；lookahead_ab/、io_probe/ 子目录
+    ├── lookahead_pr_2026-12-23/       # lookahead 判据修复的最终 A/B、补丁与 PR 说明
+    ├── figures/                       # fig5_ddtree.png / fig6_lookahead.png 等 6 张图
     └── integrity/                     # 44 个模型文件 SHA256 校验记录
 ```
 

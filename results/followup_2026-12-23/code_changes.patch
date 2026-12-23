@@ -1,0 +1,103 @@
+diff --git a/ggml/src/ggml-hexagon/CMakeLists.txt b/ggml/src/ggml-hexagon/CMakeLists.txt
+index 4adc9a9..304487a 100644
+--- a/ggml/src/ggml-hexagon/CMakeLists.txt
++++ b/ggml/src/ggml-hexagon/CMakeLists.txt
+@@ -144,8 +144,6 @@ function(build_htp_skel V)
+     set(HTP_PROJECTS ${HTP_PROJECTS} PARENT_SCOPE)
+ endfunction()
+ 
+-build_htp_skel(v73)
+-build_htp_skel(v75)
+ build_htp_skel(v79)
+ build_htp_skel(v81)
+ build_htp_skel(v85)
+diff --git a/ggml/src/ggml-hexagon/htp/flash-attn-ops.c b/ggml/src/ggml-hexagon/htp/flash-attn-ops.c
+index 9906960..0cc8085 100644
+--- a/ggml/src/ggml-hexagon/htp/flash-attn-ops.c
++++ b/ggml/src/ggml-hexagon/htp/flash-attn-ops.c
+@@ -3870,6 +3870,38 @@ int hmx_flash_attn_ext(struct htp_ops_context * octx) {
+                         q_start += sub_rows_q;
+                         continue;
+                     }
++                    if (sub_rows_q > 1u && sub_rows_q <= 8u) {
++                        // Multi-row QSA verify masks can exceed the shared compacted-mask
++                        // buffer / run budget. Retry per query row with its single-row mask
++                        // (same sparse subblock kernel, no extra host dispatch). If any row
++                        // still fails, fall through to the dense path which overwrites dst.
++                        bool row_loop_ok = true;
++                        for (uint32_t rr = 0u; rr < sub_rows_q; ++rr) {
++                            size_t         chunk_mask_elems_r = 0u;
++                            const uint32_t n_chunks_r = fa_scan_compact_sparse_runs(
++                                ctx->hvx_queue, n_hvx, dma_q, mask, q_start + rr, 1u, im3, nek1, Bc,
++                                sparse_max_runs_per_chk, max_active_budget, gap_bridge_blk4,
++                                factx.vtcm_k_tiles[0], scan_scratch_bytes,
++                                factx.vtcm_mask_buf, mask_buf_total_bytes, factx.mask_buf_row_stride,
++                                ddr->sparse_runs, ddr->sparse_chunk_run_begin, ddr->sparse_chunk_kv_rows,
++                                &chunk_mask_elems_r);
++                            if (n_chunks_r == 0u) {
++                                row_loop_ok = false;
++                                break;
++                            }
++                            mask_buf_dirty = true;
++                            fa_hmx_run_sparse_subblock(
++                                &factx, ddr, dma_q, q, k, v, mask, dst, kparams,
++                                ib3, q_start + rr, 1u, kv_head_min, kv_head_max,
++                                n_chunks_r, chunk_mask_elems_r,
++                                size_k_row, size_k_row_padded, size_v_row, size_v_row_padded,
++                                q_transposed, q_src_stride, q_row_bytes_untransposed, q_row_bytes_trans_factor);
++                        }
++                        if (row_loop_ok) {
++                            q_start += sub_rows_q;
++                            continue;
++                        }
++                    }
+                     if (q_start > q_macro) {
+                         n_rows_q = sub_rows_q;
+                     }
+diff --git a/src/models/qwen4exp.cpp b/src/models/qwen4exp.cpp
+index cf6d13a..a4bbc58 100644
+--- a/src/models/qwen4exp.cpp
++++ b/src/models/qwen4exp.cpp
+@@ -823,6 +823,14 @@ static bool qsa_block_topk_env_enabled() {
+     return env[0] != '0';
+ }
+ 
++// Experimental: split multi-row QSA decode/verify attention into per-query-row
++// FlashAttention calls so the HTP HMX kernel's block-4 sparse mask compaction
++// can run with a single row's mask (avoiding the 6-row union descriptor blowup).
++static bool qsa_row_fa_env_enabled() {
++    const char * env = std::getenv("LLAMA_Q4_QSA_ROW_FA");
++    return env != nullptr && env[0] != '\0' && env[0] != '0';
++}
++
+ // Block-level QSA top-k selects k_blk = ceil(width / r) + 1 blocks directly on [n_blocks, s_len]
+ // (4x smaller than [n_kv, s_len]), sorts those k_blk block IDs descending, expands them through
+ // blk_cells [r, n_blocks], and picks exact `width` cells via pick_idx — 100% lossless across all
+@@ -2203,7 +2211,26 @@ ggml_tensor * llama_model_qwen4exp::graph::build_attn_qsa(
+         // while keeping HTP_OP_TOP_K_MASK fusion intact).
+         kq_mask_top_k = ggml_add_inplace(ctx0, kq_mask_top_k, kq_mask);
+ 
+-        cur = build_attn_mha(q, k, v, nullptr, kq_mask_top_k, nullptr, nullptr, kq_scale, il);
++        const bool qsa_row_fa = qsa_row_fa_env_enabled() &&
++            top_k->ne[1] > 1 && top_k->ne[1] <= 8 && top_k->ne[3] == 1 && q->ne[2] > 1 &&
++            kq_mask_top_k->ne[3] == 1;
++        if (qsa_row_fa) {
++            // Per-query-row sparse attention: each row gets its own mask and
++            // n_tokens == 1, letting HTP FA compact that row's selected blocks.
++            const int64_t n_tps = top_k->ne[1];
++            for (int64_t t = 0; t < n_tps; ++t) {
++                ggml_tensor * q_row = ggml_view_3d(ctx0, q, q->ne[0], q->ne[1], 1,
++                        q->nb[1], q->nb[2], (size_t) t * q->nb[2]);
++                ggml_tensor * mask_row = ggml_view_2d(ctx0, kq_mask_top_k,
++                        kq_mask_top_k->ne[0], 1, kq_mask_top_k->nb[1],
++                        (size_t) t * kq_mask_top_k->nb[1]);
++                ggml_tensor * attn_row = build_attn_mha(q_row, k, v, nullptr, mask_row,
++                        nullptr, nullptr, kq_scale, il);
++                cur = cur ? ggml_concat(ctx0, cur, attn_row, 1) : attn_row;
++            }
++        } else {
++            cur = build_attn_mha(q, k, v, nullptr, kq_mask_top_k, nullptr, nullptr, kq_scale, il);
++        }
+     }
+     cb(cur, "kqv_out", il);
+ 
