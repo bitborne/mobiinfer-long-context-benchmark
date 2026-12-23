@@ -78,10 +78,10 @@
 - [构建补丁 v057_build_cmake.patch](../experiments/v057_build_cmake.patch)
 
 ### 图
-- `fig1_baseline.png` — 基线速度随上下文长度变化
-- `fig2_step_breakdown.png` — 每步 HPA 算子拆解
-- `fig3_attention_scaling.png` — 注意力 KV 扫描与 QSA 开销
-- `fig4_acceptance_vs_step.png` — 接受率与步耗
+- [fig1_baseline.png](../results/figures/fig1_baseline.png) — 基线速度随上下文长度变化
+- [fig2_step_breakdown.png](../results/figures/fig2_step_breakdown.png) — 每步 HPA 算子拆解
+- [fig3_attention_scaling.png](../results/figures/fig3_attention_scaling.png) — 注意力 KV 扫描与 QSA 开销
+- [fig4_acceptance_vs_step.png](../results/figures/fig4_acceptance_vs_step.png) — 接受率与步耗
 
 ### 相关报告
 - [完整实验报告](report.html)
@@ -211,7 +211,7 @@
 - [check_text.py](../experiments/check_text.py)
 
 ### 图
-- `fig5_ddtree.png` — DDTree vs 链式：32K/16K/4K 的 Decode 速度与每步产出
+- [fig5_ddtree.png](../results/figures/fig5_ddtree.png) — DDTree vs 链式：32K/16K/4K 的 Decode 速度与每步产出
 
 ### 相关报告
 - [§7.1–7.4 详细表格](report.html)
@@ -336,7 +336,7 @@
 - [ab_lookahead_pr.py（本轮 A/B）](../experiments/ab_lookahead_pr.py)
 
 ### 图
-- `fig6_lookahead.png` — 修复前后的步耗配对、每步 miss 与安装等待
+- [fig6_lookahead.png](../results/figures/fig6_lookahead.png) — 修复前后的步耗配对、每步 miss 与安装等待
 
 ### 相关报告
 - [完整成果页（含两张图）](outcomes.html)
