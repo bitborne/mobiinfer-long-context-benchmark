@@ -37,7 +37,7 @@
 
 - QSA 稀疏注意力：内核级逐行稀疏确实把 Attention 算子从 15.5 降到 8.6 ms/步，但拆分验证行带来额外启动/同步开销，端到端收益在噪声中不可分辨；2K 对照证明输出被浮点顺序翻转 1 个 token（不触发稀疏时新旧完全一致）。该方向如实降级为“机制有效、端到端不显著”。
 - KV 卸载：32K KV 仅 394.5 MiB（16 GB 的 2.5%），卸载每步至少多读 21 MiB（UFS 约 5–7 ms），不划算。
-- **投机验证策略（本轮有效结论）**：链式草稿宽度 `n_max` 超过 5（验证行数 >6）后每步耗时翻倍而产出不增；改用 **DDTree 树状验证**（仍限制在 8 个验证行内）后，32K 每步产出从 2.67 提到 4.0 token，Decode 从 29.7 提到 41.0 tok/s（交错 3 轮，**+38%**；App 默认自适应开时 +42%），16K 持平、4K 小幅提升。详见 [完整报告 §7](reports/report.md)。
+- **投机验证策略（本轮有效结论）**：链式草稿宽度 `n_max` 超过 5（验证行数 >6）后每步耗时翻倍而产出不增；改用 **DDTree 树状验证**（仍限制在 8 个验证行内）后，32K 每步产出从 2.67 提到 4.0 token，Decode 从 29.7 提到 41.0 tok/s（交错 3 轮，**+38%**；仅 io-adaptive 的 App 默认下 +42%），16K 持平、4K 小幅提升。另补测 `LLAMA_SPEC_ADAPTIVE=1`（接受率自适应缩放松草稿宽度，默认关）：4K +13.7%、32K +3.4%，与 DDTree 正交但弱于后者（见 [完整报告 §7.4](reports/report.md)）。
 
 ---
 
@@ -68,7 +68,7 @@
 │   ├── analyze_v2.py
 │   ├── project_qsa.py
 │   ├── v057_build_cmake.patch
-│   ├── spec_sweep.py / ab_ddtree.py / ab_adapt.py / ab_kernel.py / check_text.py
+│   ├── spec_sweep.py / ab_ddtree.py / ab_adapt.py / ab_adaptwidth.py / ab_kernel.py / check_text.py
 └── results/
     ├── summary_baseline_v2.csv        # 六档基线汇总（中位数）
     ├── baseline_v2.jsonl              # 每次请求原始 timings

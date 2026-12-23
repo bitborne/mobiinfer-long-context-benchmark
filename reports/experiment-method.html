@@ -793,15 +793,15 @@ python3 ../experiments/project_qsa.py
 <li><strong>方法</strong>：引擎已有 <code>--spec-ddtree</code>（<code>LLAMA_SPEC_DDTREE=1</code>），本轮通过 <code>EXTRA_ARGS="--spec-ddtree"</code> 与 <code>SPEC_DRAFT_N_MAX=8</code> 启用；自适应关闭；链式 n5 为对照。</li>
 <li>4K：DDTree n5 / n8 各 1 次预热 + 2 次重复。</li>
 <li>16K 与 32K：交错 A/B，每轮依次跑链式 n5、DDTree n8，各 1 次预热 + 1 次测量，重复 2–3 轮。</li>
-<li>32K 自适应开：再用 App 默认（<code>LLAMA_SPEC_ADAPTIVE</code> 不设、IO 自适应默认）重复 2 轮对照。</li>
+<li>32K App 默认（<code>LLAMA_SPEC_ADAPTIVE</code> 不设、IO 自适应默认）：重复 2 轮对照。</li>
 <li>日志记录：<code>ddtree calls / chain_fastpath / tree_steps / avg_nodes / branch_wins</code> 与 <code>draft acceptance</code>。</li>
 <li><strong>结果</strong>（每步 tokens / 接受率 / 每步 ms / Decode tok/s，取中位数或区间）：</li>
 <li>4K：链式 2.25 / 25% / 84 ms / 26.9；DDTree n8 2.78 / 37% / 86–99 ms / 28–32。</li>
 <li>16K：链式 2.03 / 21% / 91 ms / 22.4；DDTree n8 2.00 / 21% / 88 ms / 22.8（持平）。</li>
 <li>32K 自适应关：链式 2.67 / 35% / 89.7 ms / 29.7（三轮 30.9、29.7、23.2）；DDTree n8 <strong>4.00 / 62% / 97.6 ms / 41.0</strong>（三轮 40.7、41.0、41.4）。</li>
-<li>32K 自适应开：链式 93.0 ms / 28.7；DDTree 98.1 ms / <strong>40.8</strong>。</li>
+<li>32K App 默认（仅 io-adaptive）：链式 93.0 ms / 28.7；DDTree 98.1 ms / <strong>40.8</strong>。</li>
 <li>32K DDTree 日志：<code>ddtree calls=62, chain_fastpath=40 (64.5%), tree_steps=22, branch_wins=6</code>，接受 96/154。</li>
-<li><strong>结论</strong>：32K 上 DDTree 用少量额外步耗把每步产出从 2.67 提到 4.0，Decode 提升约 38–42%，且在不同自适应设置下都成立；16K 无收益，4K 小幅收益。DDTree 改变生成序列（探索不同分支），需在应用层视为解码策略变化并做质量评测。</li>
+<li><strong>结论</strong>：32K 上 DDTree 用少量额外步耗把每步产出从 2.67 提到 4.0，Decode 提升约 38–42%，且在关闭/默认 io-adaptive 下都成立；16K 无收益，4K 小幅收益。DDTree 改变生成序列（探索不同分支），需在应用层视为解码策略变化并做质量评测。</li>
 </ul>
 <h3 id="e14">E14 数据归档</h3>
 <ul>
@@ -812,4 +812,19 @@ python3 ../experiments/project_qsa.py
 <li><code>../results/integrity/sha256_session3.txt</code>：第二轮会话手机端 44 个文件 SHA256 校验；</li>
 <li><code>../results/followup_2026-12-23/PROGRESS.md</code>：本轮实验记录与命令。</li>
 <li>运行脚本变更：<code>../experiments/run_qwen4_server.sh</code> 末尾支持 <code>${EXTRA_ARGS:-}</code> 透传（用于 <code>--spec-ddtree</code>），默认无影响。</li>
+</ul>
+<h3 id="e14b-llama_spec_adaptive1">E14b 补测：接受率自适应草稿宽度（<code>LLAMA_SPEC_ADAPTIVE=1</code>）</h3>
+<ul>
+<li><strong>目的</strong>：补上 §7.2 中缺失的“真正按接受率收缩/扩张草稿宽度”的对照。§7.2 的“App 默认”只开 io-adaptive；<code>params.adaptive</code> 默认为 false，需 <code>LLAMA_SPEC_ADAPTIVE=1</code> 才启用。</li>
+<li><strong>方法</strong>：<code>ab_adaptwidth.py</code> 固定 <code>n_max=5</code>，四种配置交错各 2 轮，32K（<code>CTX_SIZE=34048</code>）与 4K（8192）各跑一遍：</li>
+<li><code>chain_n5_io</code>：io-adaptive 默认、宽度自适应关（对照）；</li>
+<li><code>chain_n5_adw</code>：<code>LLAMA_SPEC_ADAPTIVE=1</code>（io-adaptive 仍默认开）；</li>
+<li><code>chain_n5_adw_ioff</code>：<code>LLAMA_SPEC_ADAPTIVE=1 LLAMA_SPEC_IO_ADAPTIVE=0</code>；</li>
+<li><code>ddtree_n8_adw</code>：<code>n_max=8 --spec-ddtree LLAMA_SPEC_ADAPTIVE=1</code>。</li>
+<li><strong>日志确认</strong>：<code>chain_n5_adw</code> 启动日志出现 <code>adaptive spec enabled: n_min=3, n_base=5, n_max_cap=5, p_min_base=0.00, p_min_low=0.25, p_min_ext=0.40</code>；<code>io-adaptive plans=51 avg_k=3.61</code> 说明 32K 下平均草稿数 3.6、步数 53（对照 47），即确实在收缩。</li>
+<li><strong>结果</strong>（2 轮中位）：</li>
+<li>32K：<code>chain_n5_io</code> 2.72 tok/step / 36.0% / 95.4 ms / <strong>28.6 tok/s</strong>；<code>chain_n5_adw</code> 2.42 / 45.5% / <strong>81.6 ms</strong> / <strong>29.6 tok/s</strong>（+3.4%）；<code>adw_ioff</code> 2.51 / 46.1% / 105.0 ms / 25.1（两轮 82.4 与 127.6 波动大）；<code>ddtree_n8_adw</code> 4.00 / 62.3% / 100.3 ms / <strong>39.9 tok/s</strong>（相对 28.6 为 +39%）。</li>
+<li>4K：<code>chain_n5_io</code> 2.27 / 26.4% / 84.3 ms / 26.9；<code>chain_n5_adw</code> 2.25 / 38.6% / <strong>73.6 ms</strong> / <strong>30.6 tok/s</strong>（+13.7%）；<code>adw_ioff</code> 2.13 / 35.2% / 85.6 ms / 24.9；<code>ddtree_n8_adw</code> 2.33 / 37.8% / 78.5 ms / 29.7（与宽度自适应单独开持平）。</li>
+<li><strong>解释</strong>：宽度自适应在低接受率时把每步草稿从 5 收缩到 3–4，接受率提高但每步产出不增；省的是验证行成本（32K 每步 −14 ms 左右，具体受负载波动），在 4K 上效果更明显（+13.7%），32K 受 Attention 固定成本摊薄只剩小收益；与 DDTree 正交，但 DDTree 收益更大。</li>
+<li><strong>数据</strong>：<code>../results/followup_2026-12-23/ab_adaptwidth_32k.jsonl</code>、<code>ab_adaptwidth_4k.jsonl</code>、<code>adaptwidth_summary.csv</code>；脚本 <code>../experiments/ab_adaptwidth.py</code>。</li>
 </ul></body></html>

@@ -60,3 +60,14 @@ DDTree（每步仍在 6–8 行预算内，树状分配）：
 - sweep_4k_ddtree.jsonl / ab_ddtree_16k.jsonl / ab_ddtree_32k.jsonl / ab_adapt_32k.jsonl
 - spec_sweep.py / ab_ddtree.py / ab_adapt.py / ab_kernel.py
 - 运行脚本更新：run_qwen4_server.sh 支持 ${EXTRA_ARGS:-} 透传（--spec-ddtree）
+
+---
+
+# 补测（14:10–14:20）：接受率自适应草稿宽度 `LLAMA_SPEC_ADAPTIVE=1`
+
+- 更正：此前“App 默认 = 自适应开”仅指 io-adaptive（`LLAMA_SPEC_ADAPTIVE` 缺省为 false）。本轮用 `ab_adaptwidth.py` 4 配置交错 × 2 轮，32K/4K。
+- 32K：io-only 2.72 tok/step, 36.0%, 95.4 ms, 28.6 tok/s；adw 2.42, 45.5%, **81.6 ms, 29.6 tok/s (+3.4%)**；adw_ioff 2.51, 46.1%, 105.0 ms, 25.1（波动大）；DDTree n8+adw 4.00, 62.3%, 100.3 ms, **39.9 tok/s (+39% vs io-only)**。
+- 4K：io-only 2.27, 26.4%, 84.3 ms, 26.9 tok/s；adw 2.25, 38.6%, **73.6 ms, 30.6 tok/s (+13.7%)**；adw_ioff 2.13, 35.2%, 85.6 ms, 24.9；DDTree+adw 2.33, 37.8%, 78.5 ms, 29.7。
+- 日志确认 adw 生效：`adaptive spec enabled: n_min=3, n_base=5, n_max_cap=5`；`io-adaptive plans=51 avg_k=3.61`。
+- 文件：ab_adaptwidth_32k.jsonl（=ab_adaptwidth_32k 前的 spec_sweep_results）、ab_adaptwidth_4k.jsonl、ab_adaptwidth_32k.log、ab_adaptwidth_4k.log、adaptwidth_summary.csv（在公开仓库 results/followup_2026-12-23/）
+- 已更新公开仓库：report.md/html/pdf §7.4、experiment-method.md/html/pdf E14b、README、adaptwidth_summary.csv，待推送。

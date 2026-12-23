@@ -126,3 +126,4 @@ pip install -r experiments/requirements.txt
 - `check_text.py`：抓取 32K 下新旧内核的输出文本并保存，用于定位分歧字符。
 
 数据：`results/followup_2026-12-23/`（原始 jsonl、`ddtree_summary.csv`、`PROGRESS.md`）。
+- `ab_adaptwidth.py <ctx_tag> <ctx_size> <reps>`：`LLAMA_SPEC_ADAPTIVE=1` 宽度自适应 vs io-only 对照（4 组配置交错）；数据 `results/followup_2026-12-23/adaptwidth_summary.csv`。

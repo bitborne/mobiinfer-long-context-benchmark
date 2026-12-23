@@ -534,15 +534,15 @@ python3 ../experiments/project_qsa.py
 - **方法**：引擎已有 `--spec-ddtree`（`LLAMA_SPEC_DDTREE=1`），本轮通过 `EXTRA_ARGS="--spec-ddtree"` 与 `SPEC_DRAFT_N_MAX=8` 启用；自适应关闭；链式 n5 为对照。
   - 4K：DDTree n5 / n8 各 1 次预热 + 2 次重复。
   - 16K 与 32K：交错 A/B，每轮依次跑链式 n5、DDTree n8，各 1 次预热 + 1 次测量，重复 2–3 轮。
-  - 32K 自适应开：再用 App 默认（`LLAMA_SPEC_ADAPTIVE` 不设、IO 自适应默认）重复 2 轮对照。
+  - 32K App 默认（`LLAMA_SPEC_ADAPTIVE` 不设、IO 自适应默认）：重复 2 轮对照。
   - 日志记录：`ddtree calls / chain_fastpath / tree_steps / avg_nodes / branch_wins` 与 `draft acceptance`。
 - **结果**（每步 tokens / 接受率 / 每步 ms / Decode tok/s，取中位数或区间）：
   - 4K：链式 2.25 / 25% / 84 ms / 26.9；DDTree n8 2.78 / 37% / 86–99 ms / 28–32。
   - 16K：链式 2.03 / 21% / 91 ms / 22.4；DDTree n8 2.00 / 21% / 88 ms / 22.8（持平）。
   - 32K 自适应关：链式 2.67 / 35% / 89.7 ms / 29.7（三轮 30.9、29.7、23.2）；DDTree n8 **4.00 / 62% / 97.6 ms / 41.0**（三轮 40.7、41.0、41.4）。
-  - 32K 自适应开：链式 93.0 ms / 28.7；DDTree 98.1 ms / **40.8**。
+  - 32K App 默认（仅 io-adaptive）：链式 93.0 ms / 28.7；DDTree 98.1 ms / **40.8**。
   - 32K DDTree 日志：`ddtree calls=62, chain_fastpath=40 (64.5%), tree_steps=22, branch_wins=6`，接受 96/154。
-- **结论**：32K 上 DDTree 用少量额外步耗把每步产出从 2.67 提到 4.0，Decode 提升约 38–42%，且在不同自适应设置下都成立；16K 无收益，4K 小幅收益。DDTree 改变生成序列（探索不同分支），需在应用层视为解码策略变化并做质量评测。
+- **结论**：32K 上 DDTree 用少量额外步耗把每步产出从 2.67 提到 4.0，Decode 提升约 38–42%，且在关闭/默认 io-adaptive 下都成立；16K 无收益，4K 小幅收益。DDTree 改变生成序列（探索不同分支），需在应用层视为解码策略变化并做质量评测。
 
 ### E14 数据归档
 
@@ -553,3 +553,18 @@ python3 ../experiments/project_qsa.py
 - `../results/integrity/sha256_session3.txt`：第二轮会话手机端 44 个文件 SHA256 校验；
 - `../results/followup_2026-12-23/PROGRESS.md`：本轮实验记录与命令。
 - 运行脚本变更：`../experiments/run_qwen4_server.sh` 末尾支持 `${EXTRA_ARGS:-}` 透传（用于 `--spec-ddtree`），默认无影响。
+
+### E14b 补测：接受率自适应草稿宽度（`LLAMA_SPEC_ADAPTIVE=1`）
+
+- **目的**：补上 §7.2 中缺失的“真正按接受率收缩/扩张草稿宽度”的对照。§7.2 的“App 默认”只开 io-adaptive；`params.adaptive` 默认为 false，需 `LLAMA_SPEC_ADAPTIVE=1` 才启用。
+- **方法**：`ab_adaptwidth.py` 固定 `n_max=5`，四种配置交错各 2 轮，32K（`CTX_SIZE=34048`）与 4K（8192）各跑一遍：
+  - `chain_n5_io`：io-adaptive 默认、宽度自适应关（对照）；
+  - `chain_n5_adw`：`LLAMA_SPEC_ADAPTIVE=1`（io-adaptive 仍默认开）；
+  - `chain_n5_adw_ioff`：`LLAMA_SPEC_ADAPTIVE=1 LLAMA_SPEC_IO_ADAPTIVE=0`；
+  - `ddtree_n8_adw`：`n_max=8 --spec-ddtree LLAMA_SPEC_ADAPTIVE=1`。
+- **日志确认**：`chain_n5_adw` 启动日志出现 `adaptive spec enabled: n_min=3, n_base=5, n_max_cap=5, p_min_base=0.00, p_min_low=0.25, p_min_ext=0.40`；`io-adaptive plans=51 avg_k=3.61` 说明 32K 下平均草稿数 3.6、步数 53（对照 47），即确实在收缩。
+- **结果**（2 轮中位）：
+  - 32K：`chain_n5_io` 2.72 tok/step / 36.0% / 95.4 ms / **28.6 tok/s**；`chain_n5_adw` 2.42 / 45.5% / **81.6 ms** / **29.6 tok/s**（+3.4%）；`adw_ioff` 2.51 / 46.1% / 105.0 ms / 25.1（两轮 82.4 与 127.6 波动大）；`ddtree_n8_adw` 4.00 / 62.3% / 100.3 ms / **39.9 tok/s**（相对 28.6 为 +39%）。
+  - 4K：`chain_n5_io` 2.27 / 26.4% / 84.3 ms / 26.9；`chain_n5_adw` 2.25 / 38.6% / **73.6 ms** / **30.6 tok/s**（+13.7%）；`adw_ioff` 2.13 / 35.2% / 85.6 ms / 24.9；`ddtree_n8_adw` 2.33 / 37.8% / 78.5 ms / 29.7（与宽度自适应单独开持平）。
+- **解释**：宽度自适应在低接受率时把每步草稿从 5 收缩到 3–4，接受率提高但每步产出不增；省的是验证行成本（32K 每步 −14 ms 左右，具体受负载波动），在 4K 上效果更明显（+13.7%），32K 受 Attention 固定成本摊薄只剩小收益；与 DDTree 正交，但 DDTree 收益更大。
+- **数据**：`../results/followup_2026-12-23/ab_adaptwidth_32k.jsonl`、`ab_adaptwidth_4k.jsonl`、`adaptwidth_summary.csv`；脚本 `../experiments/ab_adaptwidth.py`。

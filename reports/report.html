@@ -1,16 +1,4 @@
-<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><title>MobiInfer v0.5.7 长上下文解码实测报告</title><style>body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans CJK SC','Noto Serif CJK SC',sans-serif;max-width:1080px;margin:32px auto;padding:0 28px;line-height:1.65;color:#111827;background:#fff}
-h1{font-size:28px;border-bottom:3px solid #2563eb;padding-bottom:10px}
-h2{margin-top:36px;font-size:22px;color:#1e3a8a;border-bottom:1px solid #e5e7eb;padding-bottom:6px}
-h3{margin-top:24px;font-size:17px;color:#1d4ed8}
-table{border-collapse:collapse;width:100%;margin:14px 0;font-size:13.5px}
-th,td{border:1px solid #d1d5db;padding:7px 9px;text-align:left;vertical-align:top}
-th{background:#f3f4f6;font-weight:600}
-tr:nth-child(even){background:#f9fafb}
-code{background:#f3f4f6;padding:1px 5px;border-radius:4px;font-size:12.5px}
-pre{background:#111827;color:#e5e7eb;padding:14px;border-radius:8px;overflow:auto;font-size:12.5px}
-pre code{background:transparent;color:inherit;padding:0}
-blockquote{border-left:4px solid #2563eb;background:#eff6ff;margin:12px 0;padding:8px 14px;color:#1e40af}
-@page{size:A4;margin:16mm 14mm}</style></head><body><h1 id="mobiinfer-android-v057">MobiInfer Android v0.5.7 长上下文解码性能实测与改进评估</h1>
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><title>MobiInfer v0.5.7 长上下文解码实测报告</title><style>body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans CJK SC','Noto Serif CJK SC',sans-serif;max-width:1080px;margin:32px auto;padding:0 28px;line-height:1.65;color:#111827;background:#fff}h1{font-size:28px;border-bottom:3px solid #2563eb;padding-bottom:10px}h2{margin-top:36px;font-size:22px;color:#1e3a8a;border-bottom:1px solid #e5e7eb;padding-bottom:6px}h3{margin-top:24px;font-size:17px;color:#1d4ed8}table{border-collapse:collapse;width:100%;margin:14px 0;font-size:13.5px}th,td{border:1px solid #d1d5db;padding:7px 9px;text-align:left;vertical-align:top}th{background:#f3f4f6;font-weight:600}tr:nth-child(even){background:#f9fafb}code{background:#f3f4f6;padding:1px 5px;border-radius:4px;font-size:12.5px}pre{background:#111827;color:#e5e7eb;padding:14px;border-radius:8px;overflow:auto;font-size:12.5px}pre code{background:transparent;color:inherit;padding:0}blockquote{border-left:4px solid #2563eb;background:#eff6ff;margin:12px 0;padding:8px 14px;color:#1e40af}@page{size:A4;margin:16mm 14mm}</style></head><body><h1 id="mobiinfer-android-v057">MobiInfer Android v0.5.7 长上下文解码性能实测与改进评估</h1>
 <p><strong>设备</strong>：QDC 远程真机，Qualcomm SM8975（Snapdragon 8 Elite Extreme Gen 6），16 GB RAM，Android 17，Hexagon NPU <strong>v85</strong>（root）
 <strong>基线</strong>：MobiInfer-Android tag <code>v0.5.7</code>（versionCode 25，commit <code>9e44f47</code>，App 构建配置）
 <strong>模型</strong>：Qwen4-35B-A3B <strong>Q2_K</strong>（<code>qwen4-les-hexagon.gguf</code> 13.22 GB） + 外置 40 层 HTP tiled 专家（10.57 GB） + DFlash2 <code>Q4_0</code> 草稿（328 MB）
@@ -824,7 +812,7 @@ blockquote{border-left:4px solid #2563eb;background:#eff6ff;margin:12px 0;paddin
 <td style="text-align: right;"><strong>41.0</strong></td>
 </tr>
 <tr>
-<td>32K（自适应开，App 默认）</td>
+<td>32K（App 默认，仅 io-adaptive）</td>
 <td>链式 n5</td>
 <td style="text-align: right;">2.67</td>
 <td style="text-align: right;">34.6%</td>
@@ -832,7 +820,7 @@ blockquote{border-left:4px solid #2563eb;background:#eff6ff;margin:12px 0;paddin
 <td style="text-align: right;">28.7</td>
 </tr>
 <tr>
-<td>32K（自适应开，App 默认）</td>
+<td>32K（App 默认，仅 io-adaptive）</td>
 <td>DDTree n8</td>
 <td style="text-align: right;">4.00</td>
 <td style="text-align: right;">62.3%</td>
@@ -842,7 +830,7 @@ blockquote{border-left:4px solid #2563eb;background:#eff6ff;margin:12px 0;paddin
 </tbody>
 </table>
 <ul>
-<li><strong>32K 交错 A/B 3 轮</strong>（同权重、同 prompt、自适应关）：链式 30.9 / 29.7 / 23.2 tok/s，DDTree <strong>40.7 / 41.0 / 41.4 tok/s</strong>；每步产出从 2.67 提到 4.0，接受率从 34.6% 提到 62.3%，步耗只增加约 8 ms（89.7→97.6 ms），<strong>Decode 稳定 +38%</strong>（自适应开 +42%）。</li>
+<li><strong>32K 交错 A/B 3 轮</strong>（同权重、同 prompt、自适应关）：链式 30.9 / 29.7 / 23.2 tok/s，DDTree <strong>40.7 / 41.0 / 41.4 tok/s</strong>；每步产出从 2.67 提到 4.0，接受率从 34.6% 提到 62.3%，步耗只增加约 8 ms（89.7→97.6 ms），<strong>Decode 稳定 +38%</strong>（仅 io-adaptive 的 App 默认设置下 +42%）。</li>
 <li><strong>16K 持平</strong>（2.0 vs 2.03 tok/step），说明树状验证的收益依赖长上下文中草稿与目标分布的关系；在 16K 该提示上分支覆盖没有带来更多接受。</li>
 <li>DDTree 日志显示 32K 时 64.5% 的调用走了链式快路径（<code>chain_fastpath=40</code>），树步 22 次、分支获胜 6 次(<code>branch_wins=6</code>)，最终 96/154 接受；即"树只在链式不确定时展开"。</li>
 <li>代价：DDTree 输出文本长度不同（526 vs 551）且生成内容不同（树探索了不同分支，属于不同但合法的 greedy 输出路径），因此不是逐 token 等价的同一程序输出；它是解码策略层面的改变，不改变模型数学定义，但会改变生成的具体 token 序列。若要用于生产，需要做质量评测，不过表面上文本内容与答案一致。</li>
@@ -851,4 +839,118 @@ blockquote{border-left:4px solid #2563eb;background:#eff6ff;margin:12px 0;paddin
 <ul>
 <li>原 §4 的"QSA 稀疏优化收益 +16%"是基于"6 行共享一份选中 KV"的乐观下界，<strong>未落地达到</strong>；实测仅在内核算子级（FA 时间 −32%~−44%），端到端不显著，且引入浮点顺序差异。</li>
 <li>原 §4.4 "把每步产出从 2.67 推到 3.5+" 的判断被验证：<strong>DDTree 在 32K 把每步产出推到 4.0，Decode 实测提升 38~42%</strong>，是本轮最有实际价值的改进方向；代价是 32K 输出序列与链式不同（策略改变），16K 无明显收益，4K 小幅提升。</li>
-</ul></body></html>
+</ul>
+<h3 id="74-llama_spec_adaptive1">7.4 补测：接受率自适应草稿宽度（<code>LLAMA_SPEC_ADAPTIVE=1</code>）</h3>
+<p>之前 §7.2 表中标为“自适应开（App 默认）”的那组，日志只显示 <code>io-adaptive spec enabled</code>，<strong>按接受率动态调整草稿宽度的控制器默认关闭</strong>；App 侧仅默认开启 <code>spec_io_adaptive</code>。本节补测真正的宽度自适应（<code>LLAMA_SPEC_ADAPTIVE=1</code>，以及同时关闭 io-adaptive 的隔离组），4K 与 32K 各 2 轮交错，其余配置（<code>CTX_SIZE</code>、Q8 KV、<code>n_max</code>、prompt）不变。</p>
+<table>
+<thead>
+<tr>
+<th>上下文</th>
+<th>配置</th>
+<th style="text-align: right;">每步 token</th>
+<th style="text-align: right;">接受率</th>
+<th style="text-align: right;">草稿数 draft_n</th>
+<th style="text-align: right;">步数</th>
+<th>每步 ms（两轮）</th>
+<th style="text-align: right;">Decode tok/s（中位）</th>
+<th style="text-align: right;">输出长度</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>32K</td>
+<td>仅 io-adaptive（App 默认）</td>
+<td style="text-align: right;">2.72</td>
+<td style="text-align: right;">36.0%</td>
+<td style="text-align: right;">225</td>
+<td style="text-align: right;">47</td>
+<td>95.4（89.3–101.4）</td>
+<td style="text-align: right;">28.6</td>
+<td style="text-align: right;">526</td>
+</tr>
+<tr>
+<td>32K</td>
+<td>宽度自适应 <strong>开</strong></td>
+<td style="text-align: right;">2.42</td>
+<td style="text-align: right;">45.5%</td>
+<td style="text-align: right;">165</td>
+<td style="text-align: right;">53</td>
+<td><strong>81.6</strong>（80.8–82.3）</td>
+<td style="text-align: right;"><strong>29.6</strong></td>
+<td style="text-align: right;">505</td>
+</tr>
+<tr>
+<td>32K</td>
+<td>宽度自适应开 + 关 io-adaptive</td>
+<td style="text-align: right;">2.51</td>
+<td style="text-align: right;">46.1%</td>
+<td style="text-align: right;">167</td>
+<td style="text-align: right;">51</td>
+<td>105.0（82.4–127.6）</td>
+<td style="text-align: right;">25.1</td>
+<td style="text-align: right;">505</td>
+</tr>
+<tr>
+<td>32K</td>
+<td>DDTree n8 + 宽度自适应</td>
+<td style="text-align: right;"><strong>4.00</strong></td>
+<td style="text-align: right;">62.3%</td>
+<td style="text-align: right;">154</td>
+<td style="text-align: right;">32</td>
+<td>100.3（99.2–101.5）</td>
+<td style="text-align: right;"><strong>39.9</strong></td>
+<td style="text-align: right;">551</td>
+</tr>
+<tr>
+<td>4K</td>
+<td>仅 io-adaptive（App 默认）</td>
+<td style="text-align: right;">2.27</td>
+<td style="text-align: right;">26.4%</td>
+<td style="text-align: right;">272</td>
+<td style="text-align: right;">56</td>
+<td>84.3（80.2–88.4）</td>
+<td style="text-align: right;">26.9</td>
+<td style="text-align: right;">606</td>
+</tr>
+<tr>
+<td>4K</td>
+<td>宽度自适应开</td>
+<td style="text-align: right;">2.25</td>
+<td style="text-align: right;">38.6%</td>
+<td style="text-align: right;">184</td>
+<td style="text-align: right;">57</td>
+<td><strong>73.6</strong>（71.8–75.3）</td>
+<td style="text-align: right;"><strong>30.6</strong></td>
+<td style="text-align: right;">594</td>
+</tr>
+<tr>
+<td>4K</td>
+<td>宽度自适应开 + 关 io-adaptive</td>
+<td style="text-align: right;">2.13</td>
+<td style="text-align: right;">35.2%</td>
+<td style="text-align: right;">193</td>
+<td style="text-align: right;">60</td>
+<td>85.6（85.2–86.0）</td>
+<td style="text-align: right;">24.9</td>
+<td style="text-align: right;">628</td>
+</tr>
+<tr>
+<td>4K</td>
+<td>DDTree n8 + 宽度自适应</td>
+<td style="text-align: right;">2.33</td>
+<td style="text-align: right;">37.8%</td>
+<td style="text-align: right;">193</td>
+<td style="text-align: right;">55</td>
+<td>78.5（77.8–79.1）</td>
+<td style="text-align: right;">29.7</td>
+<td style="text-align: right;">620</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>宽度自适应做了什么</strong>：日志显示 <code>adaptive spec enabled: n_min=3, n_base=5, n_max_cap=5</code>。它在接受率 EMA 变低时把每步草稿数从 5 收缩到 3–4（32K 下平均草稿 165/53≈3.1，即从 5 每次降到 3），接受率高时再扩回 5；因此接受率从 36% 升到 45.5%、每步耗时从 95.4 降到 81.6 ms，<strong>32K Decode 28.6 → 29.6 tok/s；4K 26.9 → 30.6 tok/s（+13.7%）</strong>。</li>
+<li><strong>每步产出未增反降</strong>：宽度自适应是“少承诺、少浪费验证行”的自适应收缩——降低了验证成本，但每步输出从 2.72 → 2.42（32K）、2.27 → 2.25（4K）。所以它主要改善短-中长度和波动内容，<strong>在 32K 上收益很小（+3.4%），且低于 DDTree 的 +42%</strong>；两者机制正交：宽度自适应节省无效验证行，DDTree 提高有效分支覆盖率。2 轮重复中输出 md5 各自稳定（宽度自适应 <code>1b7e…</code>，DDTree <code>c59a…</code>），但与未开宽度自适应的 <code>b56f…</code> 不同——因为实际提交的 token 数量与验证形状改变，属于解码策略/执行粒度变化，不是精度 bug。</li>
+<li><code>LLAMA_SPEC_IO_ADAPTIVE=0</code> 的隔离组反而更慢（每步 105.0 vs 81.6 ms，且两轮 82.4 与 127.6 波动大、设备负载仍高 load≈48–49）：io-adaptive 在 32K 可用专家窗（W=236，max_rows=6）下默认没必要关闭；单独看宽度自适应没有叠加收益。</li>
+<li><strong>汇总（32K 同 prompt，2 轮中位）</strong>：仅 io 28.6 → 宽度自适应 29.6 → DDTree+宽度自适应 39.9；DDTree 在本轮仍是唯一两位数收益（+40% 相对 28.6）。</li>
+</ul>
+<p>数据：<code>../results/followup_2026-12-23/adaptwidth_summary.csv</code>、<code>ab_adaptwidth_32k.jsonl</code>、<code>ab_adaptwidth_4k.jsonl</code>；脚本 <code>../experiments/ab_adaptwidth.py</code>。</p></body></html>

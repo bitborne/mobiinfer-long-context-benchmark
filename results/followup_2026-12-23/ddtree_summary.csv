@@ -3,5 +3,9 @@ adaptive_off,32K,chain_n5,2.67,0.346,89.71,29.72
 adaptive_off,32K,ddtree_n8,4.0,0.623,97.61,40.98
 adaptive_off,16K,chain_n5,2.03,0.212,90.87,22.365
 adaptive_off,16K,ddtree_n8,2.0,0.212,87.92,22.75
-adaptive_on,32K,adapt_chain,2.67,0.346,93.025,28.68
-adaptive_on,32K,adapt_ddtree,4.0,0.623,98.07499999999999,40.785
+io_adaptive_only,32K,chat_chain_n5,2.67,0.346,93.025,28.68
+io_adaptive_only,32K,ddtree_n8,4.0,0.623,98.07499999999999,40.785
+width_adaptive,32K,chain_n5_io,2.72,0.360,95.4,28.64
+width_adaptive,32K,chain_n5_adw,2.42,0.455,81.6,29.61
+width_adaptive,32K,chain_n5_adw_ioff,2.51,0.461,105.0,25.05
+width_adaptive,32K,ddtree_n8_adw,4.00,0.623,100.3,39.87
