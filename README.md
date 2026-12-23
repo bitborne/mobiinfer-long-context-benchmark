@@ -59,7 +59,7 @@
 | [完整实验报告](reports/report.md) · [HTML](reports/report.html) · [PDF](reports/pdf/report.pdf) | 全部数据表、分解结果、改进评估与局限性 |
 | [实验方法与原理](reports/experiment-method.md) · [HTML](reports/experiment-method.html) · [PDF](reports/pdf/experiment-method.pdf) | 按 E1–E10 步骤记录实验过程、计时埋点原理、数据来源与复现细节 |
 | [最终成果](reports/outcomes.md) · [HTML](reports/outcomes.html) | DDTree 与 lookahead 判据修复的结论、图、改动行数与数据链接 |
-| [实验记录（按次）](reports/sessions.md) · [HTML](reports/sessions.html) | 5 次 QDC 会话逐次总结（12-22 ~ 12-23），含每次的数据与脚本 |
+| [实验记录（按次）](reports/sessions.md) · [HTML](reports/sessions.html) | 6 次 QDC 会话逐次总结（12-22 ~ 12-23），含每次的数据与脚本 |
 
 > GitHub Pages 部署后会提供在线预览入口：`https://<your-username>.github.io/mobiinfer-long-context-benchmark/`。HTML 报告本身已内嵌图片，下载到本地也能直接打开。
 >

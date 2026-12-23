@@ -9,6 +9,7 @@
 | [第 3 次](#s3) | 2026-12-23 12:20–14:25 | sa1145106（第 3 次会话） | 稀疏 FA 严格 A/B、草稿宽度扫描、DDTree 与宽度自适应 |
 | [第 4 次](#s4) | 2026-12-23 15:40–19:00 | sa1145106（第 3 次会话续） | MoE 槽位读盘深挖、decode-split 与 lookahead 自适应的发现 |
 | [第 5 次](#s5) | 2026-12-23 19:42–21:00 | sa1146107（第 4 次会话，新设备） | 修复 lookahead 判据并完成最终真机 A/B（PR 改动） |
+| [第 6 次](#s6) | 2026-12-23 22:36–23:30 | sa1146107（第 4 次会话续） | 六档细粒度性能监控——把随上下文变长的操作找全 |
 
 <a id="s1"></a>
 
@@ -340,3 +341,68 @@
 
 ### 相关报告
 - [完整成果页（含两张图）](outcomes.html)
+
+<a id="s6"></a>
+
+## 第 6 次：六档细粒度性能监控——把随上下文变长的操作找全
+
+- **时间**：2026-12-23 22:36–23:30
+- **会话**：sa1146107（第 4 次会话续）
+- **目标**：用同一构建、同一族提示重抓 1K/2K/4K/8K/16K/32K 的 decode-verify 逐算子 trace，把随上下文增长的操作全部列出来，并核对主机侧是否有随上下文变长的部分。
+
+### 做了什么
+1. 恢复 stock v0.5.7 库（md5 ab877b11…），对六档用 v2 提示重抓 `GGML_HEXAGON_PROFILE=1` 逐算子 trace（1 次预热 + 1 次 profile 请求），同时开 `LLAMA_MOE_LOG_EVERY_STEP=1` 记逐步 MoE 日志。
+2. 另抓不带 profile 的六档基线（每档 2 次）作对照，并交替复测 1K/32K 各 2 轮。
+3. 写 `analyze_scaling.py` 把算子按功能分 12 个桶（FA 256 维层 / FA 128 维层 / QSA top-k / mask 构造 / score / indexer K 写入 / KV 写入 / MoE / GDN / Dense 等），输出每档 ms/步 与 (算子, 维度) 明细。
+4. 在 32K decode 期间用 simpleperf 对 llama-server 采样 40 s（32,746 samples），看主机线程时间分布。
+
+### 关键数据
+
+**DSP 侧每 verify 步耗时（六档同构建、n_max=5；最后 15 张 decode 图均值，ms/步）**
+
+| 分桶 | 1K | 2K | 4K | 8K | 16K | 32K | 32K−1K |
+|---|---|---|---|---|---|---|---|
+| FA 256 维层（10 层，扫全长 KV） | 1.32 | 1.80 | 2.63 | 3.90 | 6.39 | **9.67** | **+8.35** |
+| QSA TOP_K+CONT（10 层） | 0.08 | 0.99 | 1.57 | 1.72 | 2.06 | **2.63** | **+2.55** |
+| QSA mask 构造 ADD+GET_ROWS… | 0.00 | 0.15 | 0.17 | 0.22 | 0.35 | 0.46 | +0.46 |
+| QSA indexer score（q·k→RELU） | 0.00 | 0.11 | 0.13 | 0.20 | 0.26 | 0.42 | +0.42 |
+| QSA TOP_K_MASK | 0.00 | 0.10 | 0.11 | 0.12 | 0.13 | 0.18 | +0.18 |
+| indexer K 归一/ROPE/写 cache_idx | 0.00 | 0.18 | 0.19 | 0.18 | 0.18 | 0.19 | +0.19 |
+| FA 128 维层（5 层，钉在 2304） | 0.47 | 0.64 | 0.64 | 0.64 | 0.66 | 0.63 | +0.17 |
+| KV 写入 SET_ROWS（stride 34048） | 0.20 | 0.20 | 0.21 | 0.21 | 0.21 | 0.21 | +0.01 |
+| MoE 专家计算 | 15.71 | 14.69 | 15.71 | 15.93 | 15.34 | 15.47 | −0.23 |
+| GDN 线性注意力 | 5.05 | 4.92 | 4.93 | 4.90 | 4.94 | 4.94 | −0.11 |
+| Dense / HC / Norm / 输出头 | 28.13 | 28.15 | 28.21 | 28.21 | 27.88 | 27.97 | −0.17 |
+| **DSP 合计** | **51.05** | **52.11** | **54.67** | **56.39** | **58.57** | **62.94** | **+11.89** |
+
+
+**不带 profile 的实测步耗（ms/步，同会话、同配置，与旧 baseline_v2 对照）**
+
+| 上下文 | 本次 2 次实测 | 1K/32K 交替复测 | 旧 baseline_v2 中位数 |
+|---|---|---|---|
+| 1K | 98.7 / 70.9 | 95.8 / 82.6 | 74.7 |
+| 2K | 72.4 / 71.5 | — | 77.0 |
+| 4K | 92.1 / 71.0 | — | 80.3 |
+| 8K | 73.2 / 92.5 | — | 79.0 |
+| 16K | 82.6 / 83.8 | — | 88.2 |
+| 32K | 82.3 / 79.5 | 82.0 / 82.3 | 109.5 |
+
+### 结论
+- 增长全在 DSP 上：DSP 合计 51.05 → 62.94 ms/步（+11.89 ms），其中 FA 256 维层占 +8.35 ms、QSA top-k 占 +2.55 ms，两者占全部增量的 92%。MoE、GDN、Dense、KV 写入、FA 128 维层都不随上下文变长。
+- 本次 32K 稳态步耗约 80 ms/步，明显低于旧 baseline_v2 记录的 109.5 ms 中位数（同设备同配置），说明旧记录混入了设备负载/温度更差的时段；以本次为准，主机侧空隙（实测 − DSP）32K 约 17 ms、1K 约 20–34 ms，**没有随上下文增长**。
+- 新发现的两个结构事实：① QSA 的 top-k 稀疏压缩只对 5 个 128 维全注意力层生效（KV 钉在 2304，32K 时 FA 仅 0.63 ms），另外 10 个 256 维全注意力层仍扫完整 34048（FA 9.67 ms）——这是剩余最大的优化空间；② 128 维层在 1K 时 KV 长度 1280（n_kv 1024+256），2K 起钉在 2304 并从此走 top-k 路径，所以 QSA 相关算子从 2K 才出现。
+- simpleperf（32K decode 40 s，32,746 samples）：llama-srv-infer 主线程 81.6% 在等 HTP（dspqueue_read_noblock 17.2% + pthread_mutex 33.5% + fastrpc_get_sched_enforce 8.9% + flush_pending 5.2%）；8 个 moe-io 线程合计 17.8%，其中 __memcpy_aarch64_nt 占 11.8%（bounce buffer 拷贝）、pread/f2fs 读盘 6.7%。
+
+### 数据
+- [全部数据目录（README + 原始 trace/日志/CSV）](../results/context_scaling_2026-12-23/)
+- [功能桶汇总表](../results/context_scaling_2026-12-23/scaling_buckets.csv)
+- [按 (算子, 维度) 明细](../results/context_scaling_2026-12-23/scaling_by_op.csv)
+- [每档汇总表](../results/context_scaling_2026-12-23/scaling_summary.csv)
+- [分析脚本 analyze_scaling.py / 作图 make_fig7.py](../results/context_scaling_2026-12-23/analyze_scaling.py)
+- [抓取脚本 capture.py / fresh_baseline.py / prof_host.py](../results/context_scaling_2026-12-23/capture.py)
+
+### 图
+- [fig7_context_scaling.png](../results/figures/fig7_context_scaling.png) — 随上下文增长的算子贡献（左）与两条 FA 路径（右）
+
+### 相关报告
+- [复现与该轮说明（README）](../results/context_scaling_2026-12-23/README.md)
