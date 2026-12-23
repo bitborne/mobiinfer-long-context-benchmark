@@ -82,4 +82,4 @@ exec "$pkg/bin/llama-server" \
   -c "$context_size" -b 1024 -ub 1024 -t 4 -tb 4 --poll 0 --poll-batch 0 \
   -fa on -ctk ${CTK:-f16} -ctv ${CTV:-f16} --temp 0 \
   --ctx-checkpoints 1 --no-context-shift -np 1 -fit off -ngl 99 --device HTP0 \
-  --no-warmup --cache-ram 0 --reasoning off -lv 3 $SPEC_ARGS
+  --no-warmup --cache-ram 0 --reasoning off -lv 3 $SPEC_ARGS ${EXTRA_ARGS:-}

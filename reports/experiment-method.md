@@ -500,3 +500,56 @@ python3 ../experiments/project_qsa.py
 5. **TTFT 只测 1K/2K/4K**：任务要求的三档；8K 以上只有 `prompt_ms`（约 9.9/22.4/66.5 s），没有外部流式 TTFT。
 6. **改进收益是测算而非实现**：32K 的 12.1 ms/步、+15.7% 基于“2K 实测 2.31 ms + 1 ms gather”的保守下界；64K/128K 是线性外推，未计入更高压力下带宽进一步下降与 QSA top-k 自身增长，实际需实现稀疏 FA 后用相同方法复测。
 7. **首步专家池切换**：每个请求第一次 decode 约有 0.9–1.0 s 的 `pmgmt`，长请求中它被步数摊薄，短请求/TTFT 中占比明显；这不是上下文增长导致的掉速。
+
+---
+
+## E11–E14 后续实验（2026-12-23）：稀疏 FA 严格 A/B 与投机验证策略
+
+> 本章记录第二轮 QDC 会话（新开手机、重新推送 24 GB 模型，SHA256 44/44 一致）上的补充实验。
+> 原始数据：`../results/followup_2026-12-23/`；脚本：`../experiments/`（`ab_kernel.py`、`spec_sweep.py`、`ab_ddtree.py`、`ab_adapt.py`、`check_text.py`）。
+
+### E11 稀疏 FA 内核的固定宽度 A/B
+
+- **目的**：验证上一轮“FA 算子 15.5→8.6 ms”的收益能否在端到端稳定兑现，并排除自适应草稿宽度与设备负载的干扰。
+- **方法**：同一 host 二进制；只替换手机上的 `libggml-htp-v85.so`：旧版（基线）/ 新版（HMX FA 多行 mask 稀疏压缩失败时内核内逐行重试，≤8 行）。
+  启动参数固定：`CTX_SIZE=34048 CTK=q8_0 CTV=q8_0`，`LLAMA_Q4_QSA_ROW_FA=0`（图不改），并显式关闭自适应：`LLAMA_SPEC_ADAPTIVE=0 LLAMA_SPEC_IO_ADAPTIVE=0`、`SPEC_DRAFT_N_MAX=5`，使每步验证固定为 6 行。
+  旧/新交错 2 轮；每轮先 1 次预热，再发 1 次 128-token 请求记录 timings 与输出 md5；同时记录 `/proc/loadavg`。
+- **2K 对照**：同一 A/B 在 2K 输入（`n_kv<2048`，QSA 不触发 top-k 稀疏）跑一遍，验证两版内核在该路径上输出是否逐字节一致。
+- **结果**：
+  - 32K：旧 94.3 / 95.4 ms/步；新 101.5 / 88.9 ms/步，差异在噪声内；设备 load≈48，prefill 波动于 370–640 tok/s。
+  - 输出：旧始终 md5 `004f…`（521 字符，draft_n=228）；新始终 `b56f…`（526 字符，draft_n=231）；首个分歧在第 400 字符（"two themes" vs "two recurring texts"）。
+  - 2K：新旧输出 md5 完全一致。→ 差异只在稀疏路径，是浮点归约顺序被 greedy 放大的单 token 翻转，不是数据损坏。
+- **结论**：机制有效但端到端收益不显著；不再作为主改进方向。此实验也说明：仅凭算子级 profile 的改善不能直接推断端到端提速。
+
+### E12 投机解码宽度 `n_max` 扫描（4K）
+
+- **目的**：验证“加大链式草稿宽度能否提高每步产出”。
+- **方法**：`LLAMA_SPEC_ADAPTIVE=0 LLAMA_SPEC_IO_ADAPTIVE=0`，`SPEC_DRAFT_N_MAX` 取 3/4/5/6/8；每档 1 次预热 + 2 次 128-token 请求；记录 `steps = predicted_n − accepted`、`tokens_per_step = 128/steps`、`ms_per_step = predicted_ms/steps`。
+- **结果**：每步产出 2.17–2.29（几乎不随 n_max 增加），而每步耗时在 n_max≥6 后由 ~83 ms 跳到 154 / 197 ms（验证行数超过 6 后 HTP 快路径失效/窗口规划改变）。
+- **结论**：链式宽度不能超过 5；要靠每步产出提升必须改变验证形状（树状验证）。
+
+### E13 DDTree 树状验证对照（4K / 16K / 32K）
+
+- **目的**：在相同 6–8 个验证行预算下，把链式草稿改为“多分支树”，测试能否提高每步接受的草稿数。
+- **方法**：引擎已有 `--spec-ddtree`（`LLAMA_SPEC_DDTREE=1`），本轮通过 `EXTRA_ARGS="--spec-ddtree"` 与 `SPEC_DRAFT_N_MAX=8` 启用；自适应关闭；链式 n5 为对照。
+  - 4K：DDTree n5 / n8 各 1 次预热 + 2 次重复。
+  - 16K 与 32K：交错 A/B，每轮依次跑链式 n5、DDTree n8，各 1 次预热 + 1 次测量，重复 2–3 轮。
+  - 32K 自适应开：再用 App 默认（`LLAMA_SPEC_ADAPTIVE` 不设、IO 自适应默认）重复 2 轮对照。
+  - 日志记录：`ddtree calls / chain_fastpath / tree_steps / avg_nodes / branch_wins` 与 `draft acceptance`。
+- **结果**（每步 tokens / 接受率 / 每步 ms / Decode tok/s，取中位数或区间）：
+  - 4K：链式 2.25 / 25% / 84 ms / 26.9；DDTree n8 2.78 / 37% / 86–99 ms / 28–32。
+  - 16K：链式 2.03 / 21% / 91 ms / 22.4；DDTree n8 2.00 / 21% / 88 ms / 22.8（持平）。
+  - 32K 自适应关：链式 2.67 / 35% / 89.7 ms / 29.7（三轮 30.9、29.7、23.2）；DDTree n8 **4.00 / 62% / 97.6 ms / 41.0**（三轮 40.7、41.0、41.4）。
+  - 32K 自适应开：链式 93.0 ms / 28.7；DDTree 98.1 ms / **40.8**。
+  - 32K DDTree 日志：`ddtree calls=62, chain_fastpath=40 (64.5%), tree_steps=22, branch_wins=6`，接受 96/154。
+- **结论**：32K 上 DDTree 用少量额外步耗把每步产出从 2.67 提到 4.0，Decode 提升约 38–42%，且在不同自适应设置下都成立；16K 无收益，4K 小幅收益。DDTree 改变生成序列（探索不同分支），需在应用层视为解码策略变化并做质量评测。
+
+### E14 数据归档
+
+- `../results/followup_2026-12-23/ab_kernel_results.jsonl`：E11 的 32K/2K 原始行；
+- `../results/followup_2026-12-23/sweep_4k_ddtree.jsonl`：E13 的 4K DDTree 行；
+- `../results/followup_2026-12-23/ab_ddtree_32k.jsonl`、`ab_ddtree_16k.jsonl`、`ab_adapt_32k.jsonl`：E13 的 16K/32K 交错 A/B 原始行；
+- `../results/followup_2026-12-23/ddtree_summary.csv`：E12/E13 汇总表；
+- `../results/integrity/sha256_session3.txt`：第二轮会话手机端 44 个文件 SHA256 校验；
+- `../results/followup_2026-12-23/PROGRESS.md`：本轮实验记录与命令。
+- 运行脚本变更：`../experiments/run_qwen4_server.sh` 末尾支持 `${EXTRA_ARGS:-}` 透传（用于 `--spec-ddtree`），默认无影响。

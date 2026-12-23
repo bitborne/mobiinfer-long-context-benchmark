@@ -114,3 +114,15 @@ pip install -r experiments/requirements.txt
 - Python 3.9+
 - `matplotlib`（分析和画图）
 - `adb`（Android platform-tools）
+
+## 7. 后续实验脚本（2026-12-23）
+
+以下脚本均使用环境变量 `QADB`（adb 命令，如 `adb -H 127.0.0.1 -P 5037`）、`DEVICE_DIR`（默认 `/data/local/tmp/mobiinfer`）、`RESULTS_DIR`（默认 `results/followup_2026-12-23`），以及 `run_qwen4_server.sh` 的 `EXTRA_ARGS` 透传（如 `--spec-ddtree`）。
+
+- `spec_sweep.py <ctx_tag> <ctx_size> <reps> nmax|ddtree|adapt`：链式宽度扫描与 DDTree 对照；`nmax` 用法 `python3 experiments/spec_sweep.py 4k 8192 2 nmax`。
+- `ab_ddtree.py <ctx_tag> <ctx_size> <reps>`：链式 n5 与 DDTree n8 交错 A/B（自适应关闭）。
+- `ab_adapt.py <reps>`：32K 下 App 默认自适应模式（开）的链式 n5 vs DDTree n8 对照。
+- `ab_kernel.py <ctx_tag> <ctx_size> <reps>`：旧/新 v85 内核对 A/B；需环境变量 `OLD_SKEL`、`NEW_SKEL` 指向两份 `libggml-htp-v85.so`。
+- `check_text.py`：抓取 32K 下新旧内核的输出文本并保存，用于定位分歧字符。
+
+数据：`results/followup_2026-12-23/`（原始 jsonl、`ddtree_summary.csv`、`PROGRESS.md`）。

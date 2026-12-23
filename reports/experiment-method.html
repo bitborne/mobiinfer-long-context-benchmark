@@ -1,18 +1,4 @@
-<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><title>MobiInfer v0.5.7 实验方法与原理</title><style>
-body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans CJK SC','Noto Serif CJK SC',sans-serif;max-width:1080px;margin:32px auto;padding:0 28px;line-height:1.65;color:#111827;background:#fff}
-h1{font-size:28px;border-bottom:3px solid #2563eb;padding-bottom:10px}
-h2{margin-top:36px;font-size:22px;color:#1e3a8a;border-bottom:1px solid #e5e7eb;padding-bottom:6px}
-h3{margin-top:24px;font-size:17px;color:#1d4ed8}
-table{border-collapse:collapse;width:100%;margin:14px 0;font-size:13.5px}
-th,td{border:1px solid #d1d5db;padding:7px 9px;text-align:left;vertical-align:top}
-th{background:#f3f4f6;font-weight:600}
-tr:nth-child(even){background:#f9fafb}
-code{background:#f3f4f6;padding:1px 5px;border-radius:4px;font-size:12.5px}
-pre{background:#111827;color:#e5e7eb;padding:14px;border-radius:8px;overflow:auto;font-size:12.5px;line-height:1.5}
-pre code{background:transparent;color:inherit;padding:0}
-blockquote{border-left:4px solid #2563eb;background:#eff6ff;margin:12px 0;padding:8px 14px;color:#1e40af}
-@page{size:A4;margin:16mm 14mm}
-</style></head><body><h1 id="_1">实验方法与原理</h1>
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><title>MobiInfer v0.5.7 实验方法与原理</title><style>body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans CJK SC','Noto Serif CJK SC',sans-serif;max-width:1080px;margin:32px auto;padding:0 28px;line-height:1.65;color:#111827;background:#fff}h1{font-size:28px;border-bottom:3px solid #2563eb;padding-bottom:10px}h2{margin-top:36px;font-size:22px;color:#1e3a8a;border-bottom:1px solid #e5e7eb;padding-bottom:6px}h3{margin-top:24px;font-size:17px;color:#1d4ed8}table{border-collapse:collapse;width:100%;margin:14px 0;font-size:13.5px}th,td{border:1px solid #d1d5db;padding:7px 9px;text-align:left;vertical-align:top}th{background:#f3f4f6;font-weight:600}tr:nth-child(even){background:#f9fafb}code{background:#f3f4f6;padding:1px 5px;border-radius:4px;font-size:12.5px}pre{background:#111827;color:#e5e7eb;padding:14px;border-radius:8px;overflow:auto;font-size:12.5px}pre code{background:transparent;color:inherit;padding:0}blockquote{border-left:4px solid #2563eb;background:#eff6ff;margin:12px 0;padding:8px 14px;color:#1e40af}@page{size:A4;margin:16mm 14mm}</style></head><body><h1 id="_1">实验方法与原理</h1>
 <p><strong>项目</strong>：MobiInfer Android v0.5.7（versionCode 25）真机长上下文 Decode 性能实验<br />
 <strong>设备</strong>：QDC 远程手机，Qualcomm SM8975（Snapdragon 8 Elite Extreme Gen 6），16 GB RAM，Android 17，Hexagon v85（root）<br />
 <strong>模型</strong>：Qwen4-35B-A3B Q2_K（主 GGUF 13.22 GB）+ 40 层外置 HTP 专家包（10.57 GB）+ DFlash2 Q4_0 草稿（328 MB）<br />
@@ -774,4 +760,56 @@ python3 ../experiments/project_qsa.py
 <li><strong>TTFT 只测 1K/2K/4K</strong>：任务要求的三档；8K 以上只有 <code>prompt_ms</code>（约 9.9/22.4/66.5 s），没有外部流式 TTFT。</li>
 <li><strong>改进收益是测算而非实现</strong>：32K 的 12.1 ms/步、+15.7% 基于“2K 实测 2.31 ms + 1 ms gather”的保守下界；64K/128K 是线性外推，未计入更高压力下带宽进一步下降与 QSA top-k 自身增长，实际需实现稀疏 FA 后用相同方法复测。</li>
 <li><strong>首步专家池切换</strong>：每个请求第一次 decode 约有 0.9–1.0 s 的 <code>pmgmt</code>，长请求中它被步数摊薄，短请求/TTFT 中占比明显；这不是上下文增长导致的掉速。</li>
-</ol></body></html>
+</ol>
+<hr />
+<h2 id="e11e14-2026-12-23-fa-ab">E11–E14 后续实验（2026-12-23）：稀疏 FA 严格 A/B 与投机验证策略</h2>
+<blockquote>
+<p>本章记录第二轮 QDC 会话（新开手机、重新推送 24 GB 模型，SHA256 44/44 一致）上的补充实验。
+原始数据：<code>../results/followup_2026-12-23/</code>；脚本：<code>../experiments/</code>（<code>ab_kernel.py</code>、<code>spec_sweep.py</code>、<code>ab_ddtree.py</code>、<code>ab_adapt.py</code>、<code>check_text.py</code>）。</p>
+</blockquote>
+<h3 id="e11-fa-ab">E11 稀疏 FA 内核的固定宽度 A/B</h3>
+<ul>
+<li><strong>目的</strong>：验证上一轮“FA 算子 15.5→8.6 ms”的收益能否在端到端稳定兑现，并排除自适应草稿宽度与设备负载的干扰。</li>
+<li><strong>方法</strong>：同一 host 二进制；只替换手机上的 <code>libggml-htp-v85.so</code>：旧版（基线）/ 新版（HMX FA 多行 mask 稀疏压缩失败时内核内逐行重试，≤8 行）。
+  启动参数固定：<code>CTX_SIZE=34048 CTK=q8_0 CTV=q8_0</code>，<code>LLAMA_Q4_QSA_ROW_FA=0</code>（图不改），并显式关闭自适应：<code>LLAMA_SPEC_ADAPTIVE=0 LLAMA_SPEC_IO_ADAPTIVE=0</code>、<code>SPEC_DRAFT_N_MAX=5</code>，使每步验证固定为 6 行。
+  旧/新交错 2 轮；每轮先 1 次预热，再发 1 次 128-token 请求记录 timings 与输出 md5；同时记录 <code>/proc/loadavg</code>。</li>
+<li><strong>2K 对照</strong>：同一 A/B 在 2K 输入（<code>n_kv&lt;2048</code>，QSA 不触发 top-k 稀疏）跑一遍，验证两版内核在该路径上输出是否逐字节一致。</li>
+<li><strong>结果</strong>：</li>
+<li>32K：旧 94.3 / 95.4 ms/步；新 101.5 / 88.9 ms/步，差异在噪声内；设备 load≈48，prefill 波动于 370–640 tok/s。</li>
+<li>输出：旧始终 md5 <code>004f…</code>（521 字符，draft_n=228）；新始终 <code>b56f…</code>（526 字符，draft_n=231）；首个分歧在第 400 字符（"two themes" vs "two recurring texts"）。</li>
+<li>2K：新旧输出 md5 完全一致。→ 差异只在稀疏路径，是浮点归约顺序被 greedy 放大的单 token 翻转，不是数据损坏。</li>
+<li><strong>结论</strong>：机制有效但端到端收益不显著；不再作为主改进方向。此实验也说明：仅凭算子级 profile 的改善不能直接推断端到端提速。</li>
+</ul>
+<h3 id="e12-n_max-4k">E12 投机解码宽度 <code>n_max</code> 扫描（4K）</h3>
+<ul>
+<li><strong>目的</strong>：验证“加大链式草稿宽度能否提高每步产出”。</li>
+<li><strong>方法</strong>：<code>LLAMA_SPEC_ADAPTIVE=0 LLAMA_SPEC_IO_ADAPTIVE=0</code>，<code>SPEC_DRAFT_N_MAX</code> 取 3/4/5/6/8；每档 1 次预热 + 2 次 128-token 请求；记录 <code>steps = predicted_n − accepted</code>、<code>tokens_per_step = 128/steps</code>、<code>ms_per_step = predicted_ms/steps</code>。</li>
+<li><strong>结果</strong>：每步产出 2.17–2.29（几乎不随 n_max 增加），而每步耗时在 n_max≥6 后由 ~83 ms 跳到 154 / 197 ms（验证行数超过 6 后 HTP 快路径失效/窗口规划改变）。</li>
+<li><strong>结论</strong>：链式宽度不能超过 5；要靠每步产出提升必须改变验证形状（树状验证）。</li>
+</ul>
+<h3 id="e13-ddtree-4k-16k-32k">E13 DDTree 树状验证对照（4K / 16K / 32K）</h3>
+<ul>
+<li><strong>目的</strong>：在相同 6–8 个验证行预算下，把链式草稿改为“多分支树”，测试能否提高每步接受的草稿数。</li>
+<li><strong>方法</strong>：引擎已有 <code>--spec-ddtree</code>（<code>LLAMA_SPEC_DDTREE=1</code>），本轮通过 <code>EXTRA_ARGS="--spec-ddtree"</code> 与 <code>SPEC_DRAFT_N_MAX=8</code> 启用；自适应关闭；链式 n5 为对照。</li>
+<li>4K：DDTree n5 / n8 各 1 次预热 + 2 次重复。</li>
+<li>16K 与 32K：交错 A/B，每轮依次跑链式 n5、DDTree n8，各 1 次预热 + 1 次测量，重复 2–3 轮。</li>
+<li>32K 自适应开：再用 App 默认（<code>LLAMA_SPEC_ADAPTIVE</code> 不设、IO 自适应默认）重复 2 轮对照。</li>
+<li>日志记录：<code>ddtree calls / chain_fastpath / tree_steps / avg_nodes / branch_wins</code> 与 <code>draft acceptance</code>。</li>
+<li><strong>结果</strong>（每步 tokens / 接受率 / 每步 ms / Decode tok/s，取中位数或区间）：</li>
+<li>4K：链式 2.25 / 25% / 84 ms / 26.9；DDTree n8 2.78 / 37% / 86–99 ms / 28–32。</li>
+<li>16K：链式 2.03 / 21% / 91 ms / 22.4；DDTree n8 2.00 / 21% / 88 ms / 22.8（持平）。</li>
+<li>32K 自适应关：链式 2.67 / 35% / 89.7 ms / 29.7（三轮 30.9、29.7、23.2）；DDTree n8 <strong>4.00 / 62% / 97.6 ms / 41.0</strong>（三轮 40.7、41.0、41.4）。</li>
+<li>32K 自适应开：链式 93.0 ms / 28.7；DDTree 98.1 ms / <strong>40.8</strong>。</li>
+<li>32K DDTree 日志：<code>ddtree calls=62, chain_fastpath=40 (64.5%), tree_steps=22, branch_wins=6</code>，接受 96/154。</li>
+<li><strong>结论</strong>：32K 上 DDTree 用少量额外步耗把每步产出从 2.67 提到 4.0，Decode 提升约 38–42%，且在不同自适应设置下都成立；16K 无收益，4K 小幅收益。DDTree 改变生成序列（探索不同分支），需在应用层视为解码策略变化并做质量评测。</li>
+</ul>
+<h3 id="e14">E14 数据归档</h3>
+<ul>
+<li><code>../results/followup_2026-12-23/ab_kernel_results.jsonl</code>：E11 的 32K/2K 原始行；</li>
+<li><code>../results/followup_2026-12-23/sweep_4k_ddtree.jsonl</code>：E13 的 4K DDTree 行；</li>
+<li><code>../results/followup_2026-12-23/ab_ddtree_32k.jsonl</code>、<code>ab_ddtree_16k.jsonl</code>、<code>ab_adapt_32k.jsonl</code>：E13 的 16K/32K 交错 A/B 原始行；</li>
+<li><code>../results/followup_2026-12-23/ddtree_summary.csv</code>：E12/E13 汇总表；</li>
+<li><code>../results/integrity/sha256_session3.txt</code>：第二轮会话手机端 44 个文件 SHA256 校验；</li>
+<li><code>../results/followup_2026-12-23/PROGRESS.md</code>：本轮实验记录与命令。</li>
+<li>运行脚本变更：<code>../experiments/run_qwen4_server.sh</code> 末尾支持 <code>${EXTRA_ARGS:-}</code> 透传（用于 <code>--spec-ddtree</code>），默认无影响。</li>
+</ul></body></html>

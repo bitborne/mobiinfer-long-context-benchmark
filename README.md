@@ -33,7 +33,11 @@
 
 ![每步耗时拆解](results/figures/fig2_step_breakdown.png)
 
-**改进测算**：让稀疏注意力真正跳过未选中的 KV 后，32K 每步 KV 读取量可从 350.6 MiB 降到 21.2 MiB（−94%），预计每步节省约 12.1 ms，稳态步长 89 → 76.9 ms，**Decode 提升约 15.7%**；按实测斜率外推，64K/128K 可提升约 41% / 92%。该收益为实测下界 + 模型测算，尚未实现并复测。
+**改进评估与后续实测（2026-12-23）**：
+
+- QSA 稀疏注意力：内核级逐行稀疏确实把 Attention 算子从 15.5 降到 8.6 ms/步，但拆分验证行带来额外启动/同步开销，端到端收益在噪声中不可分辨；2K 对照证明输出被浮点顺序翻转 1 个 token（不触发稀疏时新旧完全一致）。该方向如实降级为“机制有效、端到端不显著”。
+- KV 卸载：32K KV 仅 394.5 MiB（16 GB 的 2.5%），卸载每步至少多读 21 MiB（UFS 约 5–7 ms），不划算。
+- **投机验证策略（本轮有效结论）**：链式草稿宽度 `n_max` 超过 5（验证行数 >6）后每步耗时翻倍而产出不增；改用 **DDTree 树状验证**（仍限制在 8 个验证行内）后，32K 每步产出从 2.67 提到 4.0 token，Decode 从 29.7 提到 41.0 tok/s（交错 3 轮，**+38%**；App 默认自适应开时 +42%），16K 持平、4K 小幅提升。详见 [完整报告 §7](reports/report.md)。
 
 ---
 
@@ -63,7 +67,8 @@
 │   ├── make_prompts_v2.py
 │   ├── analyze_v2.py
 │   ├── project_qsa.py
-│   └── v057_build_cmake.patch
+│   ├── v057_build_cmake.patch
+│   ├── spec_sweep.py / ab_ddtree.py / ab_adapt.py / ab_kernel.py / check_text.py
 └── results/
     ├── summary_baseline_v2.csv        # 六档基线汇总（中位数）
     ├── baseline_v2.jsonl              # 每次请求原始 timings
@@ -76,6 +81,7 @@
     ├── logs/                          # 选定的服务端日志（MoE I/O、步长窗口）
     ├── traces/                        # prof_1k.txt.gz … prof_32k.txt.gz，五档逐算子原始 trace（共约 4.4 MB）
     ├── preliminary/                   # 第一轮 v1 预实验记录（未用于最终结论）
+    ├── followup_2026-12-23/           # 后续 DDTree 与稀疏 FA 严格 A/B 的原始记录
     └── integrity/                     # 44 个模型文件 SHA256 校验记录
 ```
 
@@ -123,7 +129,8 @@ python3 experiments/project_qsa.py
 - Profiling 会拖慢整体墙钟（如 1K Decode 约 14 tok/s vs 基线 30 tok/s），因此绝对速度使用未 profile 的基线，拆解只使用 DSP 微秒值。
 - 1K–8K 使用 F16 KV，16K/32K 按 App 默认策略使用 Q8_0 KV；跨长度比较已计入该差异。
 - 1K–16K 的 profile 请求使用 v1 提示长度（976/2024/4124/15834 tokens），32K 使用 v2（33727）；逐算子耗时主要由 KV 长度和 verify 行数决定，verify 行数变化给 MoE/Dense 带来约 ±10–15% 波动。
-- 改进收益为测算而非实现结果；64K/128K 为 16K→32K 实测斜率线性外推，未计入更高压力下带宽进一步下降。
+- 原 QSA 收益为测算而非实现结果；后续实测表明端到端不显著（见 §7）。
+- 后续 DDTree 实测在设备高负载（load≈48、prefill 波动 1.7 倍）下完成，采用交错 A/B 取 3 轮中位数；DDTree 改变了 32K 的输出文本（树探索不同分支），属解码策略变化而非逐 token 等价。
 
 ---
 

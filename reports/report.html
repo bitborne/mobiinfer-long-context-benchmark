@@ -1,5 +1,4 @@
-<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><title>MobiInfer v0.5.7 长上下文解码实测报告</title><style>
-body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans CJK SC','Noto Serif CJK SC',sans-serif;max-width:1080px;margin:32px auto;padding:0 28px;line-height:1.65;color:#111827;background:#fff}
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><title>MobiInfer v0.5.7 长上下文解码实测报告</title><style>body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans CJK SC','Noto Serif CJK SC',sans-serif;max-width:1080px;margin:32px auto;padding:0 28px;line-height:1.65;color:#111827;background:#fff}
 h1{font-size:28px;border-bottom:3px solid #2563eb;padding-bottom:10px}
 h2{margin-top:36px;font-size:22px;color:#1e3a8a;border-bottom:1px solid #e5e7eb;padding-bottom:6px}
 h3{margin-top:24px;font-size:17px;color:#1d4ed8}
@@ -8,11 +7,10 @@ th,td{border:1px solid #d1d5db;padding:7px 9px;text-align:left;vertical-align:to
 th{background:#f3f4f6;font-weight:600}
 tr:nth-child(even){background:#f9fafb}
 code{background:#f3f4f6;padding:1px 5px;border-radius:4px;font-size:12.5px}
-pre{background:#111827;color:#e5e7eb;padding:14px;border-radius:8px;overflow:auto;font-size:12.5px;line-height:1.5}
+pre{background:#111827;color:#e5e7eb;padding:14px;border-radius:8px;overflow:auto;font-size:12.5px}
 pre code{background:transparent;color:inherit;padding:0}
 blockquote{border-left:4px solid #2563eb;background:#eff6ff;margin:12px 0;padding:8px 14px;color:#1e40af}
-@page{size:A4;margin:16mm 14mm}
-</style></head><body><h1 id="mobiinfer-android-v057">MobiInfer Android v0.5.7 长上下文解码性能实测与改进评估</h1>
+@page{size:A4;margin:16mm 14mm}</style></head><body><h1 id="mobiinfer-android-v057">MobiInfer Android v0.5.7 长上下文解码性能实测与改进评估</h1>
 <p><strong>设备</strong>：QDC 远程真机，Qualcomm SM8975（Snapdragon 8 Elite Extreme Gen 6），16 GB RAM，Android 17，Hexagon NPU <strong>v85</strong>（root）
 <strong>基线</strong>：MobiInfer-Android tag <code>v0.5.7</code>（versionCode 25，commit <code>9e44f47</code>，App 构建配置）
 <strong>模型</strong>：Qwen4-35B-A3B <strong>Q2_K</strong>（<code>qwen4-les-hexagon.gguf</code> 13.22 GB） + 外置 40 层 HTP tiled 专家（10.57 GB） + DFlash2 <code>Q4_0</code> 草稿（328 MB）
@@ -671,4 +669,186 @@ blockquote{border-left:4px solid #2563eb;background:#eff6ff;margin:12px 0;paddin
 <td>v0.5.7 在 SDK 6.7 工具链下的构建补丁（禁用 OpenCL/测试、仅 v79/v81/v85 skel）</td>
 </tr>
 </tbody>
-</table></body></html>
+</table>
+<h2 id="7-2026-12-23-fa">7. 后续跟进实验（2026-12-23）：稀疏 FA 落地复测与投机验证策略</h2>
+<blockquote>
+<p>原始数据与脚本见 <code>../results/followup_2026-12-23/</code> 与 <code>../experiments/</code>；以下全部为同机同配置实测。</p>
+</blockquote>
+<h3 id="71-fa-ab">7.1 稀疏 FA 内核改进的严格 A/B（结论：机制有效，端到端收益不成立）</h3>
+<p>上一轮提出并实现了两处实验性改动（默认关闭，见 <code>../experiments/v057_build_cmake.patch</code> 之外的 <code>sparse_exp/code_changes.patch</code>）：
+1. 图级：投机 verify 的 6 行 query 拆成 6 次单行 FA（<code>LLAMA_Q4_QSA_ROW_FA=1</code>）；
+2. 内核级：HTP HMX FA 在多行 mask 稀疏压缩失败时内核内逐行重试（≤8 行）。</p>
+<p>本轮在固定草稿宽度（<code>LLAMA_SPEC_ADAPTIVE=0 LLAMA_SPEC_IO_ADAPTIVE=0</code>、<code>n_max=5</code> → 每步 6 行验证）、32K 上下文、<code>CTK/CTV=q8_0</code> 下，对<strong>旧/新 v85 内核</strong>做交错 A/B（同 host 二进制、同参数，各 2 次重复）：</p>
+<table>
+<thead>
+<tr>
+<th>内核</th>
+<th style="text-align: right;">每 verify 步 ms（2 次）</th>
+<th>输出 md5 / 长度</th>
+<th>draft_n / accepted</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>旧 v85</td>
+<td style="text-align: right;">94.3 / 95.4</td>
+<td><code>004f…</code> / 521</td>
+<td>228 / 80</td>
+</tr>
+<tr>
+<td>新 v85</td>
+<td style="text-align: right;">101.5 / 88.9</td>
+<td><code>b56f…</code> / 526</td>
+<td>231 / 80</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>性能</strong>：新旧每步耗时无可分辨差异（一轮快、一轮慢），并且设备基线负载很高（load ≈48，prefill 在 370–640 tok/s 间波动 1.7 倍），端到端收益无法从噪声中确认。上一轮观察到的 "FA 15.5→8.6 ms/步" 是算子层面的真实节省，但被内核内逐行循环等开销抵消，端到端只有个位数百分比以内的影响。</li>
+<li><strong>数值等价性</strong>：新旧输出首次分歧在第 400 字符处，旧版 "two themes" vs 新版 "two recurring texts"，随后若干 token 不同（len 521 vs 526，draft_n 228 vs 231）。作为对照，<strong>2K 输入（KV &lt; 2048，不触发稀疏路径）时新旧内核输出 md5 完全一致</strong>。说明差异来自稀疏路径的浮点累积顺序，在 greedy 解码接近相等的候选处翻转了 1 个 token，不是内存写坏或 bug；但这意味着严格等价性无法保证，作为商用优化需要更高精度验证或概率容差评估。</li>
+<li><strong>结论</strong>：该方向已按实测如实修正——理论下界 +15.7% 是"6 行共享同一份 2048 KV"的乐观模型；按行拆分后每行各读 2048，总读取量是 6×21.2=127 MiB（基数 350.6 MiB 的 36%），实测端到端收益仅个位数且不显著。<strong>不作为主改进继续</strong>，仅保留代码与数据供参考。</li>
+</ul>
+<h3 id="72-ddtree">7.2 投机解码：草稿宽度扫描与 DDTree 树状验证（本轮正向结论）</h3>
+<p>按 §4.4 与 §3.5 的分析，真正的杠杆是"每步产出的 token 数"而不是继续压缩 attention 时间。本轮在相同提示词、相同配置下测试：</p>
+<p><strong>a) 链式草稿宽度 <code>n_max</code> 扫描（4K 上下文，固定自适应关闭）</strong></p>
+<table>
+<thead>
+<tr>
+<th style="text-align: right;">n_max（验证行数）</th>
+<th style="text-align: right;">每步产出 tokens</th>
+<th style="text-align: right;">接受率</th>
+<th style="text-align: right;">每步 ms</th>
+<th style="text-align: right;">Decode tok/s</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">2.29</td>
+<td style="text-align: right;">44.4%</td>
+<td style="text-align: right;">74.9</td>
+<td style="text-align: right;">30.8</td>
+</tr>
+<tr>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">2.29</td>
+<td style="text-align: right;">33.0%</td>
+<td style="text-align: right;">86.5</td>
+<td style="text-align: right;">26.8</td>
+</tr>
+<tr>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">2.25</td>
+<td style="text-align: right;">25.4%</td>
+<td style="text-align: right;">83.4</td>
+<td style="text-align: right;">26.9</td>
+</tr>
+<tr>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">2.17</td>
+<td style="text-align: right;">20.5%</td>
+<td style="text-align: right;">154.2</td>
+<td style="text-align: right;">14.1</td>
+</tr>
+<tr>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">2.29</td>
+<td style="text-align: right;">18.8%</td>
+<td style="text-align: right;">197.0</td>
+<td style="text-align: right;">11.6</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>增大 <code>n_max</code> 并不能提高每步产出（额外草稿几乎全被拒绝），反而在 <strong>验证行数超过 6（n_max≥6）后每步耗时翻倍</strong>（HTP 路径/窗口规划的临界点）。所以不能靠加宽度，<strong>6 行是当前快路径上限</strong>。</li>
+</ul>
+<p><strong>b) DDTree 树状验证（<code>--spec-ddtree</code>，每步仍限制在 6–8 个验证行内）</strong></p>
+<table>
+<thead>
+<tr>
+<th>上下文</th>
+<th>配置</th>
+<th style="text-align: right;">每步产出</th>
+<th style="text-align: right;">接受率</th>
+<th style="text-align: right;">每步 ms</th>
+<th style="text-align: right;">Decode tok/s</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>4K</td>
+<td>链式 n5</td>
+<td style="text-align: right;">2.25–2.29</td>
+<td style="text-align: right;">25%</td>
+<td style="text-align: right;">83.8</td>
+<td style="text-align: right;">26.9</td>
+</tr>
+<tr>
+<td>4K</td>
+<td>DDTree n8</td>
+<td style="text-align: right;">2.78</td>
+<td style="text-align: right;">37.3%</td>
+<td style="text-align: right;">85.7–99.3</td>
+<td style="text-align: right;">28.0–32.5</td>
+</tr>
+<tr>
+<td>16K</td>
+<td>链式 n5</td>
+<td style="text-align: right;">2.03</td>
+<td style="text-align: right;">21.2%</td>
+<td style="text-align: right;">90.9</td>
+<td style="text-align: right;">22.4</td>
+</tr>
+<tr>
+<td>16K</td>
+<td>DDTree n8</td>
+<td style="text-align: right;">2.00</td>
+<td style="text-align: right;">21.2%</td>
+<td style="text-align: right;">87.9</td>
+<td style="text-align: right;">22.8</td>
+</tr>
+<tr>
+<td><strong>32K</strong></td>
+<td><strong>链式 n5</strong></td>
+<td style="text-align: right;"><strong>2.67</strong></td>
+<td style="text-align: right;"><strong>34.6%</strong></td>
+<td style="text-align: right;"><strong>89.7</strong></td>
+<td style="text-align: right;"><strong>29.7</strong></td>
+</tr>
+<tr>
+<td><strong>32K</strong></td>
+<td><strong>DDTree n8</strong></td>
+<td style="text-align: right;"><strong>4.00</strong></td>
+<td style="text-align: right;"><strong>62.3%</strong></td>
+<td style="text-align: right;"><strong>97.6</strong></td>
+<td style="text-align: right;"><strong>41.0</strong></td>
+</tr>
+<tr>
+<td>32K（自适应开，App 默认）</td>
+<td>链式 n5</td>
+<td style="text-align: right;">2.67</td>
+<td style="text-align: right;">34.6%</td>
+<td style="text-align: right;">93.0</td>
+<td style="text-align: right;">28.7</td>
+</tr>
+<tr>
+<td>32K（自适应开，App 默认）</td>
+<td>DDTree n8</td>
+<td style="text-align: right;">4.00</td>
+<td style="text-align: right;">62.3%</td>
+<td style="text-align: right;">98.1</td>
+<td style="text-align: right;"><strong>40.8</strong></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>32K 交错 A/B 3 轮</strong>（同权重、同 prompt、自适应关）：链式 30.9 / 29.7 / 23.2 tok/s，DDTree <strong>40.7 / 41.0 / 41.4 tok/s</strong>；每步产出从 2.67 提到 4.0，接受率从 34.6% 提到 62.3%，步耗只增加约 8 ms（89.7→97.6 ms），<strong>Decode 稳定 +38%</strong>（自适应开 +42%）。</li>
+<li><strong>16K 持平</strong>（2.0 vs 2.03 tok/step），说明树状验证的收益依赖长上下文中草稿与目标分布的关系；在 16K 该提示上分支覆盖没有带来更多接受。</li>
+<li>DDTree 日志显示 32K 时 64.5% 的调用走了链式快路径（<code>chain_fastpath=40</code>），树步 22 次、分支获胜 6 次(<code>branch_wins=6</code>)，最终 96/154 接受；即"树只在链式不确定时展开"。</li>
+<li>代价：DDTree 输出文本长度不同（526 vs 551）且生成内容不同（树探索了不同分支，属于不同但合法的 greedy 输出路径），因此不是逐 token 等价的同一程序输出；它是解码策略层面的改变，不改变模型数学定义，但会改变生成的具体 token 序列。若要用于生产，需要做质量评测，不过表面上文本内容与答案一致。</li>
+</ul>
+<h3 id="73">7.3 对原报告结论的修正</h3>
+<ul>
+<li>原 §4 的"QSA 稀疏优化收益 +16%"是基于"6 行共享一份选中 KV"的乐观下界，<strong>未落地达到</strong>；实测仅在内核算子级（FA 时间 −32%~−44%），端到端不显著，且引入浮点顺序差异。</li>
+<li>原 §4.4 "把每步产出从 2.67 推到 3.5+" 的判断被验证：<strong>DDTree 在 32K 把每步产出推到 4.0，Decode 实测提升 38~42%</strong>，是本轮最有实际价值的改进方向；代价是 32K 输出序列与链式不同（策略改变），16K 无明显收益，4K 小幅提升。</li>
+</ul></body></html>
