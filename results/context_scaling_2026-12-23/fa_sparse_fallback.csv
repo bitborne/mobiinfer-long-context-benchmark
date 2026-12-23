@@ -1,0 +1,7 @@
+tag,layer_calls,sparse_calls,sparse_ms_mean,fallback_calls,fallback_ms_mean,fallback_pct,fa_ms_per_step_now,fa_ms_per_step_if_no_fallback,saving_ms_per_step
+1k,530,530,0.128,0,,0.0,1.28,1.28,-0.0
+2k,1080,1080,0.188,0,,0.0,1.88,1.88,-0.0
+4k,1000,1000,0.263,0,,0.0,2.63,2.63,-0.0
+8k,860,796,0.389,64,0.474,7.4,3.96,3.89,0.06
+16k,1060,841,0.448,219,1.024,20.7,5.67,4.48,1.19
+32k,860,412,0.49,448,2.159,52.1,13.6,4.9,8.7

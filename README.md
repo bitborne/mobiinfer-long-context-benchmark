@@ -17,6 +17,8 @@
 | ~16K | 15983 | — | 714 tok/s | 24.6 tok/s | 88.2 ms |
 | ~32K | 33727 | — | 521 tok/s | 24.4 tok/s | 109.5 ms（稳态约 89） |
 
+> 注（12-24）：32K 的 Prefill 含 thermal-guard 主动降温暂停（该日志累计 26 s），扣除后纯计算约 680–700 tok/s；32K 的 Full-Attention 有约一半层调用是稀疏路径放不下而回退为稠密扫描。详见 [数据复盘与改进方向](reports/directions-2026-12-24.md)。
+
 **每 decode 步的 HTP 算子耗时分解（ms/步）**
 
 | 环节 | 约 1K | 约 32K | 变化 |
@@ -59,7 +61,8 @@
 | [完整实验报告](reports/report.md) · [HTML](reports/report.html) · [PDF](reports/pdf/report.pdf) | 全部数据表、分解结果、改进评估与局限性 |
 | [实验方法与原理](reports/experiment-method.md) · [HTML](reports/experiment-method.html) · [PDF](reports/pdf/experiment-method.pdf) | 按 E1–E10 步骤记录实验过程、计时埋点原理、数据来源与复现细节 |
 | [最终成果](reports/outcomes.md) · [HTML](reports/outcomes.html) | DDTree 与 lookahead 判据修复的结论、图、改动行数与数据链接 |
-| [实验记录（按次）](reports/sessions.md) · [HTML](reports/sessions.html) | 6 次 QDC 会话逐次总结（12-22 ~ 12-23），含每次的数据与脚本 |
+| [实验记录（按次）](reports/sessions.md) · [HTML](reports/sessions.html) | 7 次记录逐次总结（6 次 QDC 真机 + 1 次离线复盘，12-22 ~ 12-24），含每次的数据与脚本 |
+| [数据复盘与改进方向](reports/directions-2026-12-24.md) · [HTML](reports/directions-2026-12-24.html) | FA 稀疏回退、块级 top-k 失效、降温暂停三项发现，含代码定位、收益估算与验证计划 |
 
 > GitHub Pages 部署后会提供在线预览入口：`https://<your-username>.github.io/mobiinfer-long-context-benchmark/`。HTML 报告本身已内嵌图片，下载到本地也能直接打开。
 >
@@ -89,14 +92,14 @@
     ├── profile_breakdown.csv          # 每步 HTP 算子分阶段耗时
     ├── attention_scaling.csv          # KV 维度/读取量/等效带宽
     ├── improvement_qsa_projection.csv # 稀疏 FA 收益测算
-    ├── figures/                       # 四张结果图
     ├── prompts/                       # v2 六档提示与三种请求 JSON
     ├── logs/                          # 选定的服务端日志（MoE I/O、步长窗口）
     ├── traces/                        # prof_1k.txt.gz … prof_32k.txt.gz，五档逐算子原始 trace（共约 4.4 MB）
     ├── preliminary/                   # 第一轮 v1 预实验记录（未用于最终结论）
     ├── followup_2026-12-23/           # DDTree、稀疏 FA 严格 A/B、宽度自适应；lookahead_ab/、io_probe/ 子目录
     ├── lookahead_pr_2026-12-23/       # lookahead 判据修复的最终 A/B、补丁与 PR 说明
-    ├── figures/                       # fig5_ddtree.png / fig6_lookahead.png 等 6 张图
+    ├── context_scaling_2026-12-23/    # 1K–32K 六档逐算子 trace、FA 稀疏回退/降温暂停统计与分析脚本
+    ├── figures/                       # fig1–fig8（含 fig7 增长分解、fig8 改进方向证据）
     └── integrity/                     # 44 个模型文件 SHA256 校验记录
 ```
 

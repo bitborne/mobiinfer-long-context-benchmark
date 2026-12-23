@@ -1,0 +1,296 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>随上下文增长的操作定位 · MobiInfer 长上下文实验</title><style>body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans CJK SC','Noto Serif CJK SC',sans-serif;max-width:1000px;margin:32px auto;padding:0 28px;line-height:1.7;color:#111827;background:#fff}
+h1{font-size:27px;border-bottom:3px solid #2563eb;padding-bottom:10px;margin:0 0 6px}
+.sub{color:#64748b;font-size:14px;margin-bottom:22px}
+h2{margin-top:36px;font-size:21px;color:#1e3a8a;border-bottom:1px solid #e5e7eb;padding-bottom:6px}
+h3{margin-top:22px;font-size:16.5px;color:#1d4ed8;margin-bottom:8px}
+table{border-collapse:collapse;width:100%;margin:12px 0 18px;font-size:14px}
+th,td{border:1px solid #d1d5db;padding:7px 9px;text-align:left;vertical-align:top}
+th{background:#f3f4f6;font-weight:600}tr:nth-child(even){background:#f9fafb}
+code{background:#f1f5f9;padding:1px 5px;border-radius:4px;font-size:13px}
+a{color:#1d4ed8;text-decoration:none}a:hover{text-decoration:underline}
+.toc a{display:inline-block;margin:3px 14px 3px 0;font-size:14px}
+.meta{background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:10px 14px;margin:12px 0;font-size:14px}
+.meta div{margin:3px 0}
+img{max-width:100%;height:auto;border:1px solid #e5e7eb;margin:8px 0 16px}
+ul,ol{margin:8px 0 12px}li{margin:4px 0}
+.foot{margin-top:36px;padding-top:14px;border-top:1px solid #e5e7eb;font-size:13px;color:#64748b}
+@media(max-width:700px){body{padding:0 16px}h1{font-size:23px}}
+
+blockquote{border-left:4px solid #93c5fd;margin:12px 0;padding:6px 14px;color:#334155;background:#f8fafc}
+pre{background:#f1f5f9;padding:10px 12px;border-radius:6px;overflow-x:auto;font-size:13px}
+pre code{background:none;padding:0}
+</style></head><body><h1>随上下文增长的操作定位（2026-12-23 晚，第 6 次采集；2026-12-24 修订）</h1>
+<p>目标：用同一套构建、同一族提示，重抓 1K/2K/4K/8K/16K/32K 六档的 decode-verify 逐算子 trace，
+列出所有随上下文显著变长的操作（包括以前报告里没有单列的小算子），并核对主机侧是否也有随上下文增长的部分。</p>
+<blockquote>
+<p><strong>勘误（2026-12-24）</strong>：初版有两处错误，现已全部按新口径重算。
+1. 初版说“128 维的 5 个全注意力层（l0–l4）被 QSA 压到 2304，所以 QSA 只对 5 层生效”，这是误读。那 5 层属于
+   <strong>DFlash2 草稿模型</strong>（张量名 <code>inp_noise_embd</code>、<code>DFLASH2_CONV</code>、<code>Vcur_injected</code>），自带 2304 格滑窗 KV，与 QSA 无关。
+   目标模型的 10 个全注意力层全部走 QSA mask 和 HTP 块稀疏路径。
+2. 初版只用每档<strong>最后 15 张</strong> decode 图取均值，恰好落在稀疏路径成功率高的生成尾段。改为每段 decode 去掉前 2 张、
+   其余全部取均值后，32K 的 FA 由 9.67 改为 <strong>13.60 ms/步</strong>，DSP 合计由 62.94 改为 <strong>67.27 ms/步</strong>，增量由 +11.9 改为
+   <strong>+15.9 ms</strong>。初版把单层耗时差异解释为时钟或温度波动，这也不对，真正原因是稀疏路径/稠密回退的双峰（见结论 2）。</p>
+<p>基于本数据的改进方向分析见 <a href="directions-2026-12-24.html"><code>reports/directions-2026-12-24.md</code></a>。</p>
+</blockquote>
+<h2>环境与协议</h2>
+<ul>
+<li>设备：SM8975（Snapdragon 8 Elite Extreme，16 GB，Hexagon v85），load 约 46–50</li>
+<li>服务：MobiInfer v0.5.7 stock <code>libllama.so</code>（md5 <code>ab877b11…</code>），HTP0，<code>-ngl 99</code>，<code>-fa on</code>，temp=0</li>
+<li>投机解码：<code>--spec-type draft-dflash</code>，<code>n_max=5</code>，不开 DDTree，不开宽度自适应（保留 App 默认的 io-adaptive）</li>
+<li>提示：<code>results/prompts/req2_&lt;tag&gt;_128.json</code>（v2 提示族，945/1991/4090/7937/15983/33727 tokens）</li>
+<li>计时：<code>GGML_HEXAGON_PROFILE=1</code> + <code>LLAMA_Q4_DSP_PROFILE_PATH</code>（每个 HTP 算子前后读 QTimer），同时开
+  <code>LLAMA_MOE_LOG_EVERY_STEP=1</code> 记录逐步 MoE 日志</li>
+<li>每档 1 次预热 + 1 次 profile 请求（<code>capture.jsonl</code>）；同一档另跑 2 次不带 profile 的请求作对照（<code>fresh_baseline.jsonl</code>）；
+  1K/32K 再交替复测各 2 次（<code>spot_check.jsonl</code>）</li>
+</ul>
+<h2>结论 1：DSP 侧每 verify 步涨了 15.9 ms，FA 占 77%</h2>
+<p>所有 decode-verify 图（6 行 query）取均值，单位 ms/步（<code>scaling_buckets.csv</code>）：</p>
+<table>
+<thead>
+<tr>
+<th>分桶</th>
+<th style="text-align: right;">1K</th>
+<th style="text-align: right;">2K</th>
+<th style="text-align: right;">4K</th>
+<th style="text-align: right;">8K</th>
+<th style="text-align: right;">16K</th>
+<th style="text-align: right;">32K</th>
+<th style="text-align: right;">32K−1K</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>目标 FA（10 层：l3/l7/…/l39，head 维 256）</td>
+<td style="text-align: right;">1.28</td>
+<td style="text-align: right;">1.88</td>
+<td style="text-align: right;">2.63</td>
+<td style="text-align: right;">3.96</td>
+<td style="text-align: right;">5.67</td>
+<td style="text-align: right;"><strong>13.60</strong></td>
+<td style="text-align: right;"><strong>+12.32</strong></td>
+</tr>
+<tr>
+<td>QSA <code>TOP_K+CONT</code></td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.53</td>
+<td style="text-align: right;">1.50</td>
+<td style="text-align: right;">1.63</td>
+<td style="text-align: right;">1.98</td>
+<td style="text-align: right;"><strong>2.57</strong></td>
+<td style="text-align: right;"><strong>+2.57</strong></td>
+</tr>
+<tr>
+<td>QSA mask 构造 <code>ADD+GET_ROWS+CONT+CPY+ADD</code></td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.10</td>
+<td style="text-align: right;">0.17</td>
+<td style="text-align: right;">0.22</td>
+<td style="text-align: right;">0.35</td>
+<td style="text-align: right;">0.46</td>
+<td style="text-align: right;">+0.46</td>
+</tr>
+<tr>
+<td>QSA indexer 打分（q·k → RELU）</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.07</td>
+<td style="text-align: right;">0.13</td>
+<td style="text-align: right;">0.20</td>
+<td style="text-align: right;">0.26</td>
+<td style="text-align: right;">0.42</td>
+<td style="text-align: right;">+0.42</td>
+</tr>
+<tr>
+<td>QSA <code>TOP_K_MASK</code></td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.07</td>
+<td style="text-align: right;">0.11</td>
+<td style="text-align: right;">0.12</td>
+<td style="text-align: right;">0.14</td>
+<td style="text-align: right;">0.18</td>
+<td style="text-align: right;">+0.18</td>
+</tr>
+<tr>
+<td>indexer K 写入 / 归一 / cache</td>
+<td style="text-align: right;">0.10</td>
+<td style="text-align: right;">0.30</td>
+<td style="text-align: right;">0.36</td>
+<td style="text-align: right;">0.35</td>
+<td style="text-align: right;">0.36</td>
+<td style="text-align: right;">0.36</td>
+<td style="text-align: right;">+0.27</td>
+</tr>
+<tr>
+<td>KV cache 写入 <code>SET_ROWS</code></td>
+<td style="text-align: right;">0.17</td>
+<td style="text-align: right;">0.17</td>
+<td style="text-align: right;">0.18</td>
+<td style="text-align: right;">0.18</td>
+<td style="text-align: right;">0.19</td>
+<td style="text-align: right;">0.19</td>
+<td style="text-align: right;">+0.01</td>
+</tr>
+<tr>
+<td>MoE 专家计算</td>
+<td style="text-align: right;">15.77</td>
+<td style="text-align: right;">15.11</td>
+<td style="text-align: right;">15.64</td>
+<td style="text-align: right;">15.71</td>
+<td style="text-align: right;">15.55</td>
+<td style="text-align: right;">15.50</td>
+<td style="text-align: right;">−0.27</td>
+</tr>
+<tr>
+<td>GDN 线性注意力</td>
+<td style="text-align: right;">5.04</td>
+<td style="text-align: right;">4.95</td>
+<td style="text-align: right;">4.92</td>
+<td style="text-align: right;">4.92</td>
+<td style="text-align: right;">4.95</td>
+<td style="text-align: right;">4.96</td>
+<td style="text-align: right;">−0.09</td>
+</tr>
+<tr>
+<td>Dense / HC / Norm / 输出头</td>
+<td style="text-align: right;">24.77</td>
+<td style="text-align: right;">24.48</td>
+<td style="text-align: right;">24.76</td>
+<td style="text-align: right;">24.69</td>
+<td style="text-align: right;">24.40</td>
+<td style="text-align: right;">24.54</td>
+<td style="text-align: right;">−0.24</td>
+</tr>
+<tr>
+<td>DFlash2 草稿模型（含 5 层 128 维 FA，滑窗 2304）</td>
+<td style="text-align: right;">4.25</td>
+<td style="text-align: right;">4.55</td>
+<td style="text-align: right;">4.52</td>
+<td style="text-align: right;">4.50</td>
+<td style="text-align: right;">4.54</td>
+<td style="text-align: right;">4.52</td>
+<td style="text-align: right;">+0.27</td>
+</tr>
+<tr>
+<td><strong>DSP 合计</strong></td>
+<td style="text-align: right;"><strong>51.37</strong></td>
+<td style="text-align: right;"><strong>52.21</strong></td>
+<td style="text-align: right;"><strong>54.91</strong></td>
+<td style="text-align: right;"><strong>56.48</strong></td>
+<td style="text-align: right;"><strong>58.38</strong></td>
+<td style="text-align: right;"><strong>67.27</strong></td>
+<td style="text-align: right;"><strong>+15.90</strong></td>
+</tr>
+</tbody>
+</table>
+<p>图：<a href="../results/figures/fig7_context_scaling.png"><code>fig7_context_scaling.png</code></a>。左图是各增长项相对 1K 的堆叠，并把 FA 拆成“稀疏份额”和“稠密回退带来的额外开销”；右图是 FA 每次层调用的双峰。</p>
+<h2>结论 2：目标 FA 是双峰的，32K 时一半调用回退为稠密</h2>
+<p><code>fa_sparse_fallback.csv</code>：</p>
+<table>
+<thead>
+<tr>
+<th>档位</th>
+<th style="text-align: right;">稀疏 ms/次</th>
+<th style="text-align: right;">稠密回退 ms/次</th>
+<th style="text-align: right;">回退比例</th>
+<th style="text-align: right;">FA ms/步</th>
+<th style="text-align: right;">若不回退</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>8K</td>
+<td style="text-align: right;">0.389</td>
+<td style="text-align: right;">0.474</td>
+<td style="text-align: right;">7.4%</td>
+<td style="text-align: right;">3.96</td>
+<td style="text-align: right;">3.89</td>
+</tr>
+<tr>
+<td>16K</td>
+<td style="text-align: right;">0.448</td>
+<td style="text-align: right;">1.024</td>
+<td style="text-align: right;">20.7%</td>
+<td style="text-align: right;">5.67</td>
+<td style="text-align: right;">4.48</td>
+</tr>
+<tr>
+<td>32K</td>
+<td style="text-align: right;">0.490</td>
+<td style="text-align: right;">2.159</td>
+<td style="text-align: right;">52.1%</td>
+<td style="text-align: right;">13.60</td>
+<td style="text-align: right;">4.90</td>
+</tr>
+</tbody>
+</table>
+<p>32K 时回退集中在 l27/l31/l35（79–84%），l11 只有 9%（<code>fa_fallback_by_layer.csv</code>）。根因是 HTP 块稀疏路径的压缩 mask 缓冲按 <code>Br</code> 分配：decode 的 6 行被拆成 4+2，4 行块只有 4 个 chunk（≤320 个 run），所以经常放不下。代码分析与改法见方向文档第三节。</p>
+<h2>结论 3：主机侧没有随上下文变长；32K 首字延迟混入了降温暂停</h2>
+<ul>
+<li>不带 profile 的实测步耗（<code>fresh_baseline.jsonl</code>，每档 2 次）：1K 70.9/98.7、2K 72.4/71.5、4K 71.0/92.1、
+  8K 73.2/92.5、16K 82.6/83.8、32K 79.5/82.3 ms/步。取较快一次减去 DSP 合计，主机空隙约 12–24 ms，不随上下文增长。
+  本次 32K 稳态约 80 ms/步，低于旧 baseline_v2 记录的 109.5 ms 中位数（同设备、同配置），旧记录应是在负载或温度更差时采集的。</li>
+<li>simpleperf 在 32K decode 期间对 llama-server 采样 40 s（32,746 samples）：</li>
+<li><code>llama-srv-infer</code> 主线程占 81.6%，其中 <code>dspqueue_read_noblock</code> 17.2%、<code>pthread_mutex_*</code> 33.5%、<code>fastrpc_get_sched_enforce</code> 8.9%、
+    <code>flush_pending</code> 5.2%，绝大部分时间在等 HTP；</li>
+<li>8 个 <code>moe-io</code> 线程合计 17.8%，其中 <code>__memcpy_aarch64_nt</code> 占 11.8%（bounce buffer 拷贝），<code>pread</code>/f2fs 读盘占 6.7%。</li>
+<li>32K 预填充日志中有 <code>[thermal-guard] … paused=…ms</code>：每个 32K 请求被主动暂停 0–28 s。扣除暂停后，纯计算速度为 673–705 tok/s
+  （<code>prefill_thermal_guard.csv</code>）。</li>
+</ul>
+<h2>文件</h2>
+<table>
+<thead>
+<tr>
+<th>文件</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>prof_p2_&lt;tag&gt;.txt.gz</code></td>
+<td>六档逐算子 trace</td>
+</tr>
+<tr>
+<td><code>sw_p2_&lt;tag&gt;.log.gz</code></td>
+<td>六档 profile 请求的服务端日志（含逐步 MoE 行、thermal-guard 行）</td>
+</tr>
+<tr>
+<td><code>sw_fb_&lt;tag&gt;.log.gz</code> / <code>sw_spot_*.log.gz</code></td>
+<td>不带 profile 的六档日志与 1K/32K 交替复测日志</td>
+</tr>
+<tr>
+<td><code>capture.jsonl</code> / <code>fresh_baseline.jsonl</code> / <code>spot_check.jsonl</code></td>
+<td>各请求的 timings</td>
+</tr>
+<tr>
+<td><code>scaling_buckets.csv</code></td>
+<td>14 个功能桶 × 6 档的 ms/步（v2：全部 decode 图，草稿模型单列）</td>
+</tr>
+<tr>
+<td><code>scaling_by_op.csv</code></td>
+<td>按（算子, 维度）的明细</td>
+</tr>
+<tr>
+<td><code>scaling_summary.csv</code></td>
+<td>每档 DSP 合计、各分项、实测步耗与主机空隙估计</td>
+</tr>
+<tr>
+<td><code>fa_sparse_fallback.csv</code> / <code>fa_fallback_by_layer.csv</code></td>
+<td>目标 FA 稀疏/回退分类统计（按档、按层）</td>
+</tr>
+<tr>
+<td><code>prefill_thermal_guard.csv</code></td>
+<td>16K/32K 每次预填充的暂停时长与纯计算速度</td>
+</tr>
+<tr>
+<td><code>analyze_scaling.py</code> / <code>make_fig7.py</code> / <code>make_fig8.py</code></td>
+<td>分析与作图（生成 <code>../figures/fig7_*.png</code>、<code>fig8_*.png</code>）</td>
+</tr>
+<tr>
+<td><code>capture.py</code> / <code>fresh_baseline.py</code> / <code>spot_check.py</code> / <code>prof_host.py</code></td>
+<td>真机采集脚本</td>
+</tr>
+</tbody>
+</table>
+<p>复现：</p>
+<pre><code class="language-bash">python3 capture.py 4k 8192            # 抓一档（手机端需已有 req2_&lt;tag&gt;_128.json 与 stock lib）
+python3 analyze_scaling.py &amp;&amp; python3 make_fig7.py &amp;&amp; python3 make_fig8.py
+</code></pre><div class="foot">返回：<a href="index.html">首页</a> · <a href="sessions.html">实验记录</a> · <a href="outcomes.html">最终成果</a></div></body></html>

@@ -1,6 +1,6 @@
 # 实验记录（按次总结）
 
-本文件按 QDC 真机实验的 5 次会话（2026-12-22 ~ 2026-12-23）记录：每次做了什么、关键数据、结论，以及对应的数据与脚本链接。所有原始数据都在本仓库的 `results/` 下（相对路径以 `reports/` 为基准）。
+本文件按 7 次记录（6 次 QDC 真机实验 + 1 次离线复盘，2026-12-22 ~ 2026-12-24）逐次整理：每次做了什么、关键数据、结论，以及对应的数据与脚本链接。所有原始数据都在本仓库的 `results/` 下（相对路径以 `reports/` 为基准）。
 
 | 会话 | 时间 | QDC 会话 | 主题 |
 |---|---|---|---|
@@ -10,6 +10,7 @@
 | [第 4 次](#s4) | 2026-12-23 15:40–19:00 | sa1145106（第 3 次会话续） | MoE 槽位读盘深挖、decode-split 与 lookahead 自适应的发现 |
 | [第 5 次](#s5) | 2026-12-23 19:42–21:00 | sa1146107（第 4 次会话，新设备） | 修复 lookahead 判据并完成最终真机 A/B（PR 改动） |
 | [第 6 次](#s6) | 2026-12-23 22:36–23:30 | sa1146107（第 4 次会话续） | 六档细粒度性能监控——把随上下文变长的操作找全 |
+| [第 7 次](#s7) | 2026-12-24 00:40–02:00 | 无（离线分析，未连真机） | 离线复盘——FA 稀疏回退、块级 top-k 失效与降温暂停 |
 
 <a id="s1"></a>
 
@@ -353,27 +354,27 @@
 ### 做了什么
 1. 恢复 stock v0.5.7 库（md5 ab877b11…），对六档用 v2 提示重抓 `GGML_HEXAGON_PROFILE=1` 逐算子 trace（1 次预热 + 1 次 profile 请求），同时开 `LLAMA_MOE_LOG_EVERY_STEP=1` 记逐步 MoE 日志。
 2. 另抓不带 profile 的六档基线（每档 2 次）作对照，并交替复测 1K/32K 各 2 轮。
-3. 写 `analyze_scaling.py` 把算子按功能分 12 个桶（FA 256 维层 / FA 128 维层 / QSA top-k / mask 构造 / score / indexer K 写入 / KV 写入 / MoE / GDN / Dense 等），输出每档 ms/步 与 (算子, 维度) 明细。
+3. 写 `analyze_scaling.py` 把算子按功能分桶，输出每档 ms/步与（算子, 维度）明细。
 4. 在 32K decode 期间用 simpleperf 对 llama-server 采样 40 s（32,746 samples），看主机线程时间分布。
+5. （12-24 修订）初版只取每档最后 15 张 decode 图、并把草稿模型的 5 层 128 维 FA 误认作“被 QSA 压缩的目标层”；已改为全部 decode 图、草稿模型单列重算，下表为修订后数据。
 
 ### 关键数据
 
-**DSP 侧每 verify 步耗时（六档同构建、n_max=5；最后 15 张 decode 图均值，ms/步）**
+**DSP 侧每 verify 步耗时（六档同构建、n_max=5；全部 decode 图均值，ms/步；12-24 修订）**
 
 | 分桶 | 1K | 2K | 4K | 8K | 16K | 32K | 32K−1K |
 |---|---|---|---|---|---|---|---|
-| FA 256 维层（10 层，扫全长 KV） | 1.32 | 1.80 | 2.63 | 3.90 | 6.39 | **9.67** | **+8.35** |
-| QSA TOP_K+CONT（10 层） | 0.08 | 0.99 | 1.57 | 1.72 | 2.06 | **2.63** | **+2.55** |
-| QSA mask 构造 ADD+GET_ROWS… | 0.00 | 0.15 | 0.17 | 0.22 | 0.35 | 0.46 | +0.46 |
-| QSA indexer score（q·k→RELU） | 0.00 | 0.11 | 0.13 | 0.20 | 0.26 | 0.42 | +0.42 |
-| QSA TOP_K_MASK | 0.00 | 0.10 | 0.11 | 0.12 | 0.13 | 0.18 | +0.18 |
-| indexer K 归一/ROPE/写 cache_idx | 0.00 | 0.18 | 0.19 | 0.18 | 0.18 | 0.19 | +0.19 |
-| FA 128 维层（5 层，钉在 2304） | 0.47 | 0.64 | 0.64 | 0.64 | 0.66 | 0.63 | +0.17 |
-| KV 写入 SET_ROWS（stride 34048） | 0.20 | 0.20 | 0.21 | 0.21 | 0.21 | 0.21 | +0.01 |
-| MoE 专家计算 | 15.71 | 14.69 | 15.71 | 15.93 | 15.34 | 15.47 | −0.23 |
-| GDN 线性注意力 | 5.05 | 4.92 | 4.93 | 4.90 | 4.94 | 4.94 | −0.11 |
-| Dense / HC / Norm / 输出头 | 28.13 | 28.15 | 28.21 | 28.21 | 27.88 | 27.97 | −0.17 |
-| **DSP 合计** | **51.05** | **52.11** | **54.67** | **56.39** | **58.57** | **62.94** | **+11.89** |
+| 目标 FA（10 层，QSA mask + 块稀疏） | 1.28 | 1.88 | 2.63 | 3.96 | 5.67 | **13.60** | **+12.32** |
+| QSA TOP_K+CONT | 0 | 0.53 | 1.50 | 1.63 | 1.98 | **2.57** | **+2.57** |
+| QSA mask 构造 ADD+GET_ROWS… | 0 | 0.10 | 0.17 | 0.22 | 0.35 | 0.46 | +0.46 |
+| QSA indexer 打分 | 0 | 0.07 | 0.13 | 0.20 | 0.26 | 0.42 | +0.42 |
+| QSA TOP_K_MASK + indexer K 写入/归一 | 0.10 | 0.37 | 0.47 | 0.47 | 0.50 | 0.54 | +0.44 |
+| KV 写入 SET_ROWS | 0.17 | 0.17 | 0.18 | 0.18 | 0.19 | 0.19 | +0.01 |
+| MoE 专家计算 | 15.77 | 15.11 | 15.64 | 15.71 | 15.55 | 15.50 | −0.27 |
+| GDN 线性注意力 | 5.04 | 4.95 | 4.92 | 4.92 | 4.95 | 4.96 | −0.09 |
+| Dense / HC / Norm / 输出头 | 24.77 | 24.48 | 24.76 | 24.69 | 24.40 | 24.54 | −0.24 |
+| DFlash2 草稿模型（含 5 层 128 维 FA，滑窗 2304） | 4.25 | 4.55 | 4.52 | 4.50 | 4.54 | 4.52 | +0.27 |
+| **DSP 合计** | **51.37** | **52.21** | **54.91** | **56.48** | **58.38** | **67.27** | **+15.90** |
 
 
 **不带 profile 的实测步耗（ms/步，同会话、同配置，与旧 baseline_v2 对照）**
@@ -388,21 +389,75 @@
 | 32K | 82.3 / 79.5 | 82.0 / 82.3 | 109.5 |
 
 ### 结论
-- 增长全在 DSP 上：DSP 合计 51.05 → 62.94 ms/步（+11.89 ms），其中 FA 256 维层占 +8.35 ms、QSA top-k 占 +2.55 ms，两者占全部增量的 92%。MoE、GDN、Dense、KV 写入、FA 128 维层都不随上下文变长。
-- 本次 32K 稳态步耗约 80 ms/步，明显低于旧 baseline_v2 记录的 109.5 ms 中位数（同设备同配置），说明旧记录混入了设备负载/温度更差的时段；以本次为准，主机侧空隙（实测 − DSP）32K 约 17 ms、1K 约 20–34 ms，**没有随上下文增长**。
-- 新发现的两个结构事实：① QSA 的 top-k 稀疏压缩只对 5 个 128 维全注意力层生效（KV 钉在 2304，32K 时 FA 仅 0.63 ms），另外 10 个 256 维全注意力层仍扫完整 34048（FA 9.67 ms）——这是剩余最大的优化空间；② 128 维层在 1K 时 KV 长度 1280（n_kv 1024+256），2K 起钉在 2304 并从此走 top-k 路径，所以 QSA 相关算子从 2K 才出现。
-- simpleperf（32K decode 40 s，32,746 samples）：llama-srv-infer 主线程 81.6% 在等 HTP（dspqueue_read_noblock 17.2% + pthread_mutex 33.5% + fastrpc_get_sched_enforce 8.9% + flush_pending 5.2%）；8 个 moe-io 线程合计 17.8%，其中 __memcpy_aarch64_nt 占 11.8%（bounce buffer 拷贝）、pread/f2fs 读盘 6.7%。
+- 增长全在 DSP 上：DSP 合计 51.37 → 67.27 ms/步（+15.90 ms），其中目标 FA +12.32 ms（77%），QSA 各项合计约 +3.9 ms。MoE、GDN、Dense、KV 写入、草稿模型都不随上下文变长。
+- 本次 32K 稳态步耗约 80 ms/步，低于旧 baseline_v2 的 109.5 ms 中位数（同设备同配置），旧记录应是在设备负载或温度更差时采集的；以本次为准，主机侧空隙（实测 − DSP）为 12–24 ms，**没有随上下文增长**。
+- （12-24 修订）初版说“QSA 稀疏只对 5 个 128 维层生效，另 10 层扫全长”，这是误读：那 5 层是 DFlash2 草稿模型。目标 10 层都走块稀疏路径，但在 32K 有 52% 的层调用因压缩缓冲容量不足回退为稠密，详见第 7 次。
+- simpleperf（32K decode 40 s，32,746 samples）：llama-srv-infer 主线程 81.6% 在等 HTP（dspqueue_read_noblock 17.2% + pthread_mutex 33.5% + fastrpc_get_sched_enforce 8.9% + flush_pending 5.2%）；8 个 moe-io 线程合计 17.8%，其中 __memcpy_aarch64_nt 占 11.8%（bounce buffer 拷贝），pread/f2fs 读盘占 6.7%。
 
 ### 数据
 - [全部数据目录（README + 原始 trace/日志/CSV）](../results/context_scaling_2026-12-23/)
 - [功能桶汇总表](../results/context_scaling_2026-12-23/scaling_buckets.csv)
-- [按 (算子, 维度) 明细](../results/context_scaling_2026-12-23/scaling_by_op.csv)
+- [按（算子, 维度）明细](../results/context_scaling_2026-12-23/scaling_by_op.csv)
 - [每档汇总表](../results/context_scaling_2026-12-23/scaling_summary.csv)
-- [分析脚本 analyze_scaling.py / 作图 make_fig7.py](../results/context_scaling_2026-12-23/analyze_scaling.py)
-- [抓取脚本 capture.py / fresh_baseline.py / prof_host.py](../results/context_scaling_2026-12-23/capture.py)
+- [分析脚本 analyze_scaling.py](../results/context_scaling_2026-12-23/analyze_scaling.py)
+- [抓取脚本 capture.py](../results/context_scaling_2026-12-23/capture.py)
 
 ### 图
-- [fig7_context_scaling.png](../results/figures/fig7_context_scaling.png) — 随上下文增长的算子贡献（左）与两条 FA 路径（右）
+- [fig7_context_scaling.png](../results/figures/fig7_context_scaling.png) — 随上下文的 DSP 增长（左）与目标 FA 稀疏/稠密双峰（右）
 
 ### 相关报告
-- [复现与该轮说明（README）](../results/context_scaling_2026-12-23/README.md)
+- [该轮说明（README，含勘误）](../results/context_scaling_2026-12-23/README.md)
+
+<a id="s7"></a>
+
+## 第 7 次：离线复盘——FA 稀疏回退、块级 top-k 失效与降温暂停
+
+- **时间**：2026-12-24 00:40–02:00
+- **会话**：无（离线分析，未连真机）
+- **目标**：不新增实验，重新分析第 6 次的六档 trace 与服务端日志，找出可以落地的下一步改进方向，并核对相关代码。
+
+### 做了什么
+1. 把每次目标 FA 层调用单独拿出来，发现耗时呈双峰：稀疏路径 32K 时 0.49 ms，稠密回退 2.16 ms；32K 回退率 52%，16K 21%，8K 7%。
+2. 从 1/4/6 行验证图的对比与 `flash-attn-ops.c` 代码定位根因：decode 的 Br=4 把 6 行拆成 4+2；压缩 mask 缓冲按 `4 × Br / sub_rows` 分 chunk，4 行块只有 4 个 chunk（≤320 run），并集分散时就放不下而回退。
+3. 发现 trace 中 QSA 一直是 token 级 top-k（34048 → 2051），据此查到 `qwen4exp.cpp` 已有的块级 top-k 被 `ubatch.is_pos_2d()` 挡住；Qwen4 为 IMROPE，每个 ubatch 的 n_pos=4，因此这条路径从未运行。
+4. 在服务端日志中发现 `[thermal-guard]` 主动暂停：32K 预填充每次被暂停 0–28 s，扣除后纯计算速度为 673–705 tok/s；旧 baseline_v2 的 32K 日志也累计有 26 s 暂停。
+5. 按新口径重写 `analyze_scaling.py`、fig7，新增 `make_fig8.py`、`fa_sparse_fallback.csv`、`fa_fallback_by_layer.csv`、`prefill_thermal_guard.csv`，并更正第 6 次的两处错误。
+
+### 关键数据
+
+**目标 FA 层调用：稀疏 vs 稠密回退**
+
+| 档位 | 稀疏 ms/次 | 稠密回退 ms/次 | 回退比例 | FA ms/步 | 若不回退 | 可省 |
+|---|---|---|---|---|---|---|
+| 8K | 0.389 | 0.474 | 7.4% | 3.96 | 3.89 | 0.06 |
+| 16K | 0.448 | 1.024 | 20.7% | 5.67 | 4.48 | 1.19 |
+| **32K** | 0.490 | 2.159 | **52.1%** | 13.60 | 4.90 | **8.70** |
+
+
+**32K 预填充：降温暂停 vs 纯计算**
+
+| 请求 | 预填充总时长 | 降温暂停 | 纯计算 | 纯计算速度 |
+|---|---|---|---|---|
+| profile #0 | 49.7 s | 0 | 49.7 s | 679 tok/s |
+| profile #1 | 68.9 s | 20.0 s | 48.9 s | 690 tok/s |
+| 无 profile #0 | 69.2 s | 19.0 s | 50.1 s | 673 tok/s |
+| 无 profile #1 | 73.9 s | 26.0 s | 47.9 s | 704 tok/s |
+| 无 profile #2 | 75.9 s | 28.1 s | 47.9 s | 705 tok/s |
+
+### 结论
+- 第一优先：修复 FA 稀疏路径的容量回退（失败时对半重试，或为小 Br 放大压缩缓冲）。32K decode 每步最多省 8.7 ms（79.5 → 70.8 ms，约 +12% tok/s），16K 省 1.2 ms，只改变浮点累加顺序。
+- 第二优先：把块级 top-k 的入口判断改成“确实是图像位置”，约 10 行改动；估计 decode 每步省 1–2 ms，32K 预填充省 1.5–2.5 s，设计上无损，需真机核对 md5。
+- 测量口径：32K 首字延迟中有 28–37% 是 thermal-guard 主动暂停；之后应同时报告 `LLAMA_THERMAL_GUARD=0` 的结果。暂停策略本身属于安全和速度之间的取舍，需要真机温度实验。
+- 这三项都还没有真机验证；下一轮的验证计划（约 60–90 分钟）见方向文档第八节。
+
+### 数据
+- [FA 稀疏/回退统计](../results/context_scaling_2026-12-23/fa_sparse_fallback.csv)
+- [按层回退率](../results/context_scaling_2026-12-23/fa_fallback_by_layer.csv)
+- [预填充降温暂停](../results/context_scaling_2026-12-23/prefill_thermal_guard.csv)
+- [作图脚本 make_fig8.py](../results/context_scaling_2026-12-23/make_fig8.py)
+
+### 图
+- [fig8_directions.png](../results/figures/fig8_directions.png) — FA 回退逐步分布、32K 每步预算与 32K 首字延迟中的降温暂停
+
+### 相关报告
+- [数据复盘与改进方向](directions-2026-12-24.html)
