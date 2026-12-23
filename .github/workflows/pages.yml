@@ -27,6 +27,7 @@ jobs:
           enablement: true
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: reports
+          # deploy the repo root so pages can link to ../results/ raw data
+          path: .
       - id: deployment
         uses: actions/deploy-pages@v4
