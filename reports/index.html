@@ -41,6 +41,7 @@ code{background:#f1f5f9;padding:1px 4px;font-size:13px}
 <h2>下一步改进方向</h2>
 <p>基于六档逐算子 trace 的离线复盘：<b>FA 稀疏路径在 32K 有 52% 的层调用回退为稠密</b>（压缩缓冲按 Br 分配，4 行块只有 4 个 chunk），修复后 32K decode 每步最多省 8.7 ms（约 +12%）；<b>QSA 块级 top-k 被 <code>is_pos_2d()</code> 误挡</b>，在 Qwen4 上从未运行；<b>32K 首字延迟中有 19–28 s 是 thermal-guard 降温暂停</b>，纯计算预填充约 680–700 tok/s。</p>
 <p><a href="directions-2026-12-24.html"><b>数据复盘与改进方向 →</b></a> · <a href="directions-2026-12-24.md">Markdown</a> · <a href="context-scaling-2026-12-23.html">第 6 次六档数据说明</a></p>
+<p><b>验证结果（12-24 下午，SM8850 / HTP v81，第 8 次）：</b>FA 对半重试在 32K 把稠密回退从 81.8% 降到 0（FA 12.22 → 8.90 ms/步），端到端 103.43 → 101.67 ms/步（−1.70%），输出 md5 一致；16K 因浮点顺序改变导致输出分叉与 IO 变差（92.0 → 111.0 ms/步）。块级 top-k 修通后 4K/32K 都更慢（+33/+47 ms/步）且输出不同，否决。详见 <a href="fa-retry-2026-12-24.html">本轮记录</a> 与 <a href="sessions.html#s8">第 8 次</a>。</p>
 
 <h2>实验记录</h2>
 <p>按 7 次记录（6 次 QDC 真机实验 + 1 次离线复盘）逐次整理做了什么、关键数据与结论，每节都附原始数据与脚本链接：</p>
@@ -53,6 +54,7 @@ code{background:#f1f5f9;padding:1px 4px;font-size:13px}
   <li><a class="report-title" href="sessions.html#s5">第 5 次（12-23 晚）lookahead 判据修复与最终真机 A/B</a><p class="report-desc">saved-share 判据（3% 阈值）；32K/4K 各 3 组配对全胜，输出一致。</p></li>
   <li><a class="report-title" href="sessions.html#s6">第 6 次（12-23 夜）六档细粒度性能监控：随上下文变长的操作</a><p class="report-desc">1K–32K 同构建复抓；DSP +15.9 ms 中目标 FA +12.3、QSA 约 +3.9；主机侧不随上下文变长。</p></li>
   <li><a class="report-title" href="sessions.html#s7">第 7 次（12-24 离线）复盘：FA 稀疏回退、块级 top-k 失效、降温暂停</a><p class="report-desc">32K 有 52% 的 FA 层调用回退为稠密（最多可省 8.7 ms/步）；块级 top-k 在 Qwen4 上从未启用；32K 首字延迟有 19–28 s 是降温暂停。</p></li>
+  <li><a class="report-title" href="sessions.html#s8">第 8 次（12-24 下午，SM8850）真机验证：FA 对半重试 −1.7%/步，块级 top-k 否决</a><p class="report-desc">32K profile 稠密回退 81.8%→0，FA 12.22→8.90 ms/步，端到端 −1.76 ms/步、输出一致；16K 因数值分叉降速，块级 top-k 更慢且非无损。</p></li>
 </ul>
 
 <h2>报告</h2>

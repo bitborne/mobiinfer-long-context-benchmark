@@ -396,6 +396,9 @@ pre code{background:none;padding:0}
 <li>2K–8K 档的 QSA 本身是净开销：indexer + top-k 每步 1.1–2.5 ms，而 FA 从稀疏中得到的收益在 2K–4K 约为 0（2K 时 KV 只有 2304，低于稀疏路径的 4096 门槛），8K 约 0.8 ms，都小于 QSA 自身的开销，收支平衡点约在 10–12K。把稠密阈值调高是有损选项（注意力的 token 集合会变），需要质量评测；更稳妥的是先做第四节的块级 top-k，把这笔开销压下来。</li>
 </ul>
 <h2>八、下一轮真机验证计划（约 60–90 分钟）</h2>
+<blockquote>
+<p>已完成：结果见第九节（2026-12-24 下午）。</p>
+</blockquote>
 <ol>
 <li>用 v0.8 镜像构建两个补丁：A = FA 对半重试（只改 HTP skel）；B = 块级 top-k 入口修正（只改 <code>libllama</code>）。两者可独立 A/B。</li>
 <li>32K / 16K / 4K 各做 3 组交错 A/B（stock、A、B、A+B），固定 <code>n_max=5</code>、<code>LLAMA_THERMAL_GUARD=0</code>，记录 ms/步、接受率和输出 md5。</li>
@@ -405,4 +408,11 @@ pre code{background:none;padding:0}
 </ol>
 <p>与已有成果的关系：DDTree（+38%）提高每步产出的 token 数，lookahead 判据修复（+3.3%）减少专家缺失；FA 回退修复减少 32K 每步的 DSP 时间。三者机制正交，可以叠加。</p>
 <hr />
-<p>数据与脚本：<a href="../results/context_scaling_2026-12-23/"><code>context_scaling_2026-12-23/</code></a>（<code>fa_sparse_fallback.csv</code>、<code>fa_fallback_by_layer.csv</code>、<code>prefill_thermal_guard.csv</code>、<code>scaling_buckets.csv</code>、<code>scaling_by_op.csv</code>、<code>scaling_summary.csv</code>，以及 <code>analyze_scaling.py</code>、<code>make_fig7.py</code>、<code>make_fig8.py</code>）。</p><div class="foot">返回：<a href="index.html">首页</a> · <a href="sessions.html">实验记录</a> · <a href="outcomes.html">最终成果</a></div></body></html>
+<p>数据与脚本：<a href="../results/context_scaling_2026-12-23/"><code>context_scaling_2026-12-23/</code></a>（<code>fa_sparse_fallback.csv</code>、<code>fa_fallback_by_layer.csv</code>、<code>prefill_thermal_guard.csv</code>、<code>scaling_buckets.csv</code>、<code>scaling_by_op.csv</code>、<code>scaling_summary.csv</code>，以及 <code>analyze_scaling.py</code>、<code>make_fig7.py</code>、<code>make_fig8.py</code>）。</p>
+<h2>九、真机验证结果（2026-12-24 下午，SM8850 / HTP v81）</h2>
+<p>设备换成 SM8850（HTP v81；前文 trace 来自 SM8975/v85），32K 交错 A/B 与 profile 结果：</p>
+<ul>
+<li><strong>方向 1（FA 对半重试）</strong>：32K 下 stock 的 256 维 FA 层调用 81.8% 走稠密回退（0.59 vs 1.36 ms/次、8.18 层/步），补丁后回退 0%、FA 12.22 → 8.90 ms/步；端到端 5 轮配对 103.43 → 101.67 ms/步（−1.76 ms，−1.70%，4/5 轮更快），输出 md5 一致。16K 本身 0 回退（FA 5.43 vs 5.42 ms/步），但重试改变浮点求和顺序导致贪心输出分叉（564 → 617 字），新文本专家 IO 变差（2.2 → 0.45 GB/s），步耗 92.0 → 111.0 ms。4K 输出也分叉、步耗噪声内。</li>
+<li><strong>方向 2（块级 top-k）</strong>：需先修两个上游缺陷（<code>is_pos_2d()</code> 对 M-RoPE 文本恒真；<code>run_block_topk</code> 在 s_len&gt;1 时 <code>ggml_get_rows</code> 断言），修通后 4K 82.9 → 116.1 ms/步、32K 103.3 → 150.4 ms/步，且单 token decode 输出也与 stock 不同（块级选块 ≠ token 级 top-k）→ <strong>否决</strong>。</li>
+<li>详细数据：<a href="../results/fa_retry_2026-12-24/"><code>results/fa_retry_2026-12-24/</code></a>；报告：<a href="fa-retry-2026-12-24.html">fa-retry-2026-12-24.html</a>。</li>
+</ul><div class="foot">返回：<a href="index.html">首页</a> · <a href="sessions.html">实验记录</a> · <a href="outcomes.html">最终成果</a></div></body></html>

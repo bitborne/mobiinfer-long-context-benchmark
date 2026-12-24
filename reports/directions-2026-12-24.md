@@ -150,6 +150,8 @@ if (n_blocks < k_blk || ubatch.is_pos_2d()) { return false; }
 
 ## 八、下一轮真机验证计划（约 60–90 分钟）
 
+> 已完成：结果见第九节（2026-12-24 下午）。
+
 1. 用 v0.8 镜像构建两个补丁：A = FA 对半重试（只改 HTP skel）；B = 块级 top-k 入口修正（只改 `libllama`）。两者可独立 A/B。
 2. 32K / 16K / 4K 各做 3 组交错 A/B（stock、A、B、A+B），固定 `n_max=5`、`LLAMA_THERMAL_GUARD=0`，记录 ms/步、接受率和输出 md5。
 3. 每个配置在 32K 抓一次 profile，核对两点：FA 回退率从 52% 降到 0；`TOP_K` 维度变为 `8512 → 514`。
@@ -161,3 +163,11 @@ if (n_blocks < k_blk || ubatch.is_pos_2d()) { return false; }
 ---
 
 数据与脚本：[`context_scaling_2026-12-23/`](../results/context_scaling_2026-12-23/)（`fa_sparse_fallback.csv`、`fa_fallback_by_layer.csv`、`prefill_thermal_guard.csv`、`scaling_buckets.csv`、`scaling_by_op.csv`、`scaling_summary.csv`，以及 `analyze_scaling.py`、`make_fig7.py`、`make_fig8.py`）。
+
+## 九、真机验证结果（2026-12-24 下午，SM8850 / HTP v81）
+
+设备换成 SM8850（HTP v81；前文 trace 来自 SM8975/v85），32K 交错 A/B 与 profile 结果：
+
+- **方向 1（FA 对半重试）**：32K 下 stock 的 256 维 FA 层调用 81.8% 走稠密回退（0.59 vs 1.36 ms/次、8.18 层/步），补丁后回退 0%、FA 12.22 → 8.90 ms/步；端到端 5 轮配对 103.43 → 101.67 ms/步（−1.76 ms，−1.70%，4/5 轮更快），输出 md5 一致。16K 本身 0 回退（FA 5.43 vs 5.42 ms/步），但重试改变浮点求和顺序导致贪心输出分叉（564 → 617 字），新文本专家 IO 变差（2.2 → 0.45 GB/s），步耗 92.0 → 111.0 ms。4K 输出也分叉、步耗噪声内。
+- **方向 2（块级 top-k）**：需先修两个上游缺陷（`is_pos_2d()` 对 M-RoPE 文本恒真；`run_block_topk` 在 s_len>1 时 `ggml_get_rows` 断言），修通后 4K 82.9 → 116.1 ms/步、32K 103.3 → 150.4 ms/步，且单 token decode 输出也与 stock 不同（块级选块 ≠ token 级 top-k）→ **否决**。
+- 详细数据：[`results/fa_retry_2026-12-24/`](../results/fa_retry_2026-12-24/)；报告：[fa-retry-2026-12-24.html](fa-retry-2026-12-24.html)。

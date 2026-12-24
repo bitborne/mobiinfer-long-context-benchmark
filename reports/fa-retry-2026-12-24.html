@@ -1,0 +1,112 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FA 稀疏对半重试真机验证（SM8850，2026-12-24）</title><style>body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans CJK SC','Noto Serif CJK SC',sans-serif;max-width:1000px;margin:32px auto;padding:0 28px;line-height:1.7;color:#111827;background:#fff}
+h1{font-size:27px;border-bottom:3px solid #2563eb;padding-bottom:10px;margin:0 0 6px}
+.sub{color:#64748b;font-size:14px;margin-bottom:22px}
+h2{margin-top:36px;font-size:21px;color:#1e3a8a;border-bottom:1px solid #e5e7eb;padding-bottom:6px}
+h3{margin-top:22px;font-size:16.5px;color:#1d4ed8;margin-bottom:8px}
+table{border-collapse:collapse;width:100%;margin:12px 0 18px;font-size:14px}
+th,td{border:1px solid #d1d5db;padding:7px 9px;text-align:left;vertical-align:top}
+th{background:#f3f4f6;font-weight:600}tr:nth-child(even){background:#f9fafb}
+code{background:#f1f5f9;padding:1px 5px;border-radius:4px;font-size:13px}
+a{color:#1d4ed8;text-decoration:none}a:hover{text-decoration:underline}
+.toc a{display:inline-block;margin:3px 14px 3px 0;font-size:14px}
+.meta{background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:10px 14px;margin:12px 0;font-size:14px}
+.meta div{margin:3px 0}
+img{max-width:100%;height:auto;border:1px solid #e5e7eb;margin:8px 0 16px}
+ul,ol{margin:8px 0 12px}li{margin:4px 0}
+.foot{margin-top:36px;padding-top:14px;border-top:1px solid #e5e7eb;font-size:13px;color:#64748b}
+@media(max-width:700px){body{padding:0 16px}h1{font-size:23px}}
+
+blockquote{border-left:4px solid #93c5fd;margin:12px 0;padding:6px 14px;color:#334155;background:#f8fafc}
+pre{background:#f1f5f9;padding:10px 12px;border-radius:6px;overflow-x:auto;font-size:13px}
+pre code{background:none;padding:0}
+</style></head><body><h1>FA 稀疏对半重试补丁的真机验证（2026-12-24，SM8850 / HTP v81）</h1>
+<p>目标：验证离线复盘方向 1（<code>ggml/src/ggml-hexagon/htp/flash-attn-ops.c</code> 的“对半重试”）是否真的能消掉 32K 下目标 FA 层的稠密回退、并带来端到端收益；同时验证方向 2（QSA 块级 top-k）。</p>
+<h2>设备与配置</h2>
+<ul>
+<li>设备：Qualcomm <strong>SM8850</strong>（16 GB），Hexagon <strong>v81</strong> skel（与上一台 SM8975/v85 不同）</li>
+<li>服务：MobiInfer Android v0.5.7，<code>libllama.so</code> md5 <code>ab877b11…</code>（stock）、HTP v81 stock md5 <code>72faebe5…</code></li>
+<li>配置同基线：HTP0、<code>-ngl 99</code>、<code>-fa on</code>、<code>n_max=5</code>、DFlash2 草稿、v2 提示 <code>req2_{4k,16k,32k}_128.json</code>、<code>LLAMA_MOE_LOG_EVERY_STEP=1</code></li>
+<li>验证库：<code>libggml-htp-v81-fa-halve.so</code>（md5 <code>01fae3ee…</code>，由 <code>fa-sparse-halve-retry.patch</code> 编出，源码基 <code>9e44f47</code>；同一流水线编出的干净 v81 md5 与 stock 完全一致 <code>72faebe5…</code>，说明差异只来自补丁）</li>
+<li>历史记录：上一台 SM8975 的 trace 在 <code>results/context_scaling_2026-12-23/</code></li>
+</ul>
+<h2>方法</h2>
+<p><code>ab_fa.py</code>：每一轮交错跑 <code>stock</code>（stock htp）与 <code>fa</code>（补丁 htp），每次重启服务（同库、同提示），先 warmup 一次再测 128 输出 token。32K 共 5 轮，16K 3 轮，4K 2 轮。<code>prof.py</code>：加 <code>GGML_HEXAGON_PROFILE=1</code> 抓逐算子 trace（<code>prof_prof_{32k,16k}_{stock_stock,stock_fa}.txt.gz</code>），<code>ana_fa.py</code>/<code>ana_fa2.py</code> 统计 10 个 256 维 FA 层的每次调用耗时。</p>
+<h2>结果 1：补丁机制有效（32K profile）</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th style="text-align: right;">stock</th>
+<th style="text-align: right;">fa 补丁</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>256 维 FA 调用 ms/次：快簇 / 慢簇（稠密回退）</td>
+<td style="text-align: right;">0.587 / 1.363（81.8% 回退）</td>
+<td style="text-align: right;">全部 &lt;1.14（0% 回退）；均值 0.89</td>
+</tr>
+<tr>
+<td>每步回退层数（共 10 层）</td>
+<td style="text-align: right;">8.18</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>目标 FA 合计 ms/步</td>
+<td style="text-align: right;">12.22</td>
+<td style="text-align: right;"><strong>8.90</strong>（−3.32，−27%）</td>
+</tr>
+</tbody>
+</table>
+<p>16K 档：stock 本身 0 回退（FA 5.43 ms/步），补丁后 5.42 ms/步——16K 不需要该修复。</p>
+<h2>结果 2：端到端（32K，5 轮交错）</h2>
+<table>
+<thead>
+<tr>
+<th>模式</th>
+<th>ms/步（各轮）</th>
+<th style="text-align: right;">均值</th>
+<th style="text-align: right;">predicted_ms（128 tok）</th>
+<th style="text-align: right;">每步 token</th>
+<th>输出 md5</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>stock</td>
+<td>103.4 / 103.0 / 103.4 / 104.0 / 103.3</td>
+<td style="text-align: right;">103.43</td>
+<td style="text-align: right;">3309.7</td>
+<td style="text-align: right;">4.00</td>
+<td><code>c59a5a0c…</code>（5/5）</td>
+</tr>
+<tr>
+<td>fa 补丁</td>
+<td>101.8 / 103.1 / 99.6 / 100.9 / 102.9</td>
+<td style="text-align: right;"><strong>101.67</strong></td>
+<td style="text-align: right;"><strong>3151.8</strong></td>
+<td style="text-align: right;">4.13</td>
+<td><code>c59a5a0c…</code>（5/5）</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>每步平均 <strong>−1.76 ms（−1.70%）</strong>，4/5 轮更快；<code>predicted_ms</code> 平均 −158 ms（−4.8%，其中含多接受 1 个草稿 token、少 1 步）。</li>
+<li>输出 md5 与 stock 完全一致（5/5）。</li>
+<li>逐步日志 <code>interval_ms</code> 中位数：stock 100.4/100.7/103.0/103.4/102.3，fa 99.9/100.2/97.9/98.8/100.9。</li>
+</ul>
+<h2>结果 3：16K 与 4K 出现副作用</h2>
+<ul>
+<li>16K：<code>fa</code> 与 stock 的 FA 算子耗时相同，但补丁在对半重试时改变浮点求和顺序，贪心输出分叉（stock <code>a7527f…</code> 564 字符；fa <code>aeffdc…</code> 617 字符）。新文本的专家访问模式不同，IO 吞吐下降（<code>io</code> 约 2.2 GB/s → 0.45 GB/s，<code>pmgmt</code> 12 → 33–37 ms），每步 92.0 → 111.0 ms（3 轮稳定）。属于<strong>文本变化带来的副作用</strong>，不是 FA 算子变慢。</li>
+<li>4K：输出同样分叉（<code>f6fc06…</code> vs <code>999597…/1683f9…</code>），步耗在噪声内（93.3 vs 91.6 ms）。</li>
+</ul>
+<h2>结果 4：方向 2（块级 top-k）否决</h2>
+<ul>
+<li>先修了两个上游缺陷才跑通：<code>is_pos_2d()</code> 对所有 M-RoPE 文本为真（改为逐 token 比较 pos 分量）；<code>run_block_topk</code> 的 <code>ggml_get_rows(blk_cells_2d, top_blk_sorted)</code> 在 <code>s_len&gt;1</code> 断言失败（改为 1-D gather）。</li>
+<li>跑通后：4K 每步 82.9 → 116.1 ms、32K 103 → 150 ms（都更慢）；且关投机单 token decode 下输出也与 stock 不同（非无损，块级打分与 token 级 top-k 选出的 cell 不同）。<strong>不值得继续</strong>。</li>
+</ul>
+<h2>判定</h2>
+<ul>
+<li>方向 1：机制成立、32K 有小幅正收益（−1.7%），但会因浮点顺序改变在部分档位改变输出轨迹；上线前应做质量评估，或仅在确实有回退的形状（如 32K，≥4 行 verify）启用。</li>
+<li>方向 2：否决。</li>
+</ul><div class="foot">返回：<a href="index.html">首页</a> · <a href="sessions.html">实验记录</a> · <a href="outcomes.html">最终成果</a></div></body></html>

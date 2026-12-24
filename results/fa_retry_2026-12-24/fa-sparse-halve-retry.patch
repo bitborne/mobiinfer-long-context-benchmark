@@ -1,0 +1,79 @@
+From 20a95b7dd58585232ca23a14941047961f632205 Mon Sep 17 00:00:00 2001
+From: bitborne <177341921+bitborne@users.noreply.github.com>
+Date: Thu, 24 Dec 2026 16:16:44 +0800
+Subject: [PATCH] hexagon: retry failed multi-row sparse FA blocks in halves
+
+On decode/verify the 6 query rows are processed as a 4-row macro block plus a
+2-row one (Br=4).  The compacted-mask chunk size is proportional to the row
+count, so the 4-row block only gets 4 chunks (<=320 block-4 runs); when the
+union of its rows' top-k masks is scattered the compaction bails out and the
+whole block falls back to the dense path (2.16 ms vs 0.49 ms per layer call on
+device; 52% of 32K layer calls, 21% at 16K).
+
+Retry a failed sub-block in halves (4 -> 2+2, then single rows) so each piece
+gets a proportionally larger chunk/run budget and still runs the same block-4
+sparse kernel.  If even a single row fails, fall through to the dense path,
+which recomputes and overwrites the whole sub-block.
+---
+ ggml/src/ggml-hexagon/htp/flash-attn-ops.c | 45 ++++++++++++++++++++++
+ 1 file changed, 45 insertions(+)
+
+diff --git a/ggml/src/ggml-hexagon/htp/flash-attn-ops.c b/ggml/src/ggml-hexagon/htp/flash-attn-ops.c
+index 9906960..a67a000 100644
+--- a/ggml/src/ggml-hexagon/htp/flash-attn-ops.c
++++ b/ggml/src/ggml-hexagon/htp/flash-attn-ops.c
+@@ -3870,6 +3870,51 @@ int hmx_flash_attn_ext(struct htp_ops_context * octx) {
+                         q_start += sub_rows_q;
+                         continue;
+                     }
++                    if (sub_rows_q > 1u && sub_rows_q <= 8u) {
++                        // The compacted-mask chunk size is proportional to the sub-block's row
++                        // count, so a multi-row verify block gets few chunks (a 4-row block only
++                        // 4 -> <= 320 runs) and bails out to the dense path when the union of its
++                        // rows is scattered.  Retry a failed sub-block in halves (4 -> 2+2, ...,
++                        // down to single rows): a smaller group gets a proportionally larger
++                        // run/chunk budget and still runs the same block-4 sparse kernel.  This
++                        // code is reached only after the full-width attempt above has failed.
++                        uint32_t g        = (sub_rows_q + 1u) / 2u;
++                        uint32_t rr       = 0u;
++                        bool     retry_ok = true;
++                        while (rr < sub_rows_q) {
++                            g = hex_smin(g, sub_rows_q - rr);
++                            size_t         chunk_mask_elems_g = 0u;
++                            const uint32_t n_chunks_g         = fa_scan_compact_sparse_runs(
++                                ctx->hvx_queue, n_hvx, dma_q, mask, q_start + rr, g, im3, nek1, Bc,
++                                sparse_max_runs_per_chk, max_active_budget, gap_bridge_blk4,
++                                factx.vtcm_k_tiles[0], scan_scratch_bytes,
++                                factx.vtcm_mask_buf, mask_buf_total_bytes, factx.mask_buf_row_stride,
++                                ddr->sparse_runs, ddr->sparse_chunk_run_begin, ddr->sparse_chunk_kv_rows,
++                                &chunk_mask_elems_g);
++                            if (n_chunks_g > 0u) {
++                                mask_buf_dirty = true;
++                                fa_hmx_run_sparse_subblock(
++                                    &factx, ddr, dma_q, q, k, v, mask, dst, kparams,
++                                    ib3, q_start + rr, g, kv_head_min, kv_head_max,
++                                    n_chunks_g, chunk_mask_elems_g,
++                                    size_k_row, size_k_row_padded, size_v_row, size_v_row_padded,
++                                    q_transposed, q_src_stride, q_row_bytes_untransposed, q_row_bytes_trans_factor);
++                                rr += g;
++                                continue;
++                            }
++                            if (g == 1u) {
++                                retry_ok = false;
++                                break;
++                            }
++                            g = (g + 1u) / 2u;
++                        }
++                        if (retry_ok) {
++                            q_start += sub_rows_q;
++                            continue;
++                        }
++                        // Fall through to the dense path: it recomputes and overwrites every row
++                        // of this sub-block, so rows already written above are discarded.
++                    }
+                     if (q_start > q_macro) {
+                         n_rows_q = sub_rows_q;
+                     }
+-- 
+2.43.0
+

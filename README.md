@@ -61,8 +61,9 @@
 | [完整实验报告](reports/report.md) · [HTML](reports/report.html) · [PDF](reports/pdf/report.pdf) | 全部数据表、分解结果、改进评估与局限性 |
 | [实验方法与原理](reports/experiment-method.md) · [HTML](reports/experiment-method.html) · [PDF](reports/pdf/experiment-method.pdf) | 按 E1–E10 步骤记录实验过程、计时埋点原理、数据来源与复现细节 |
 | [最终成果](reports/outcomes.md) · [HTML](reports/outcomes.html) | DDTree 与 lookahead 判据修复的结论、图、改动行数与数据链接 |
-| [实验记录（按次）](reports/sessions.md) · [HTML](reports/sessions.html) | 7 次记录逐次总结（6 次 QDC 真机 + 1 次离线复盘，12-22 ~ 12-24），含每次的数据与脚本 |
+| [实验记录（按次）](reports/sessions.md) · [HTML](reports/sessions.html) | 8 次记录逐次总结（7 次 QDC 真机 + 1 次离线复盘，12-22 ~ 12-24），含每次的数据与脚本 |
 | [数据复盘与改进方向](reports/directions-2026-12-24.md) · [HTML](reports/directions-2026-12-24.html) | FA 稀疏回退、块级 top-k 失效、降温暂停三项发现，含代码定位、收益估算与验证计划 |
+| [FA 对半重试真机验证](reports/fa-retry-2026-12-24.md) · [HTML](reports/fa-retry-2026-12-24.html) | 2026-12-24 SM8850/v81 验证：32K 回退 81.8%→0、端到端 −1.70%；块级 top-k 否决 |
 
 > GitHub Pages 部署后会提供在线预览入口：`https://<your-username>.github.io/mobiinfer-long-context-benchmark/`。HTML 报告本身已内嵌图片，下载到本地也能直接打开。
 >
@@ -99,6 +100,7 @@
     ├── followup_2026-12-23/           # DDTree、稀疏 FA 严格 A/B、宽度自适应；lookahead_ab/、io_probe/ 子目录
     ├── lookahead_pr_2026-12-23/       # lookahead 判据修复的最终 A/B、补丁与 PR 说明
     ├── context_scaling_2026-12-23/    # 1K–32K 六档逐算子 trace、FA 稀疏回退/降温暂停统计与分析脚本
+    ├── fa_retry_2026-12-24/          # SM8850 真机验证：FA 对半重试 A/B、profile、补丁、日志
     ├── figures/                       # fig1–fig8（含 fig7 增长分解、fig8 改进方向证据）
     └── integrity/                     # 44 个模型文件 SHA256 校验记录
 ```

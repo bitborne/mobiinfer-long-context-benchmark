@@ -1,0 +1,110 @@
+From db1ba7fc75dba51b5fdaa90b82c5c1ab68fc681d Mon Sep 17 00:00:00 2001
+From: bitborne <177341921+bitborne@users.noreply.github.com>
+Date: Thu, 24 Dec 2026 16:23:21 +0800
+Subject: [PATCH 1/2] qwen4: enable QSA block-level top-k for 1-D (text)
+ positions
+
+qsa_can_use_block_topk() rejected every ubatch for which ubatch.is_pos_2d()
+was true.  That helper only tests n_pos >= 3, so it is true for any M-RoPE
+model even when every token is plain text (all position sections hold the
+same sequential position); the 4x-smaller block-level top-k path therefore
+never ran on Qwen4 and every step used token-level top-k over n_kv cells.
+
+Replace the check with qsa_ubatch_pos_is_1d(), which compares the n_pos
+position sections of each token and only rejects ubatches that really carry
+distinct 2-D (t, y, x) positions, such as image embeddings.
+---
+ src/models/qwen4exp.cpp | 23 +++++++++++++++++++++--
+ 1 file changed, 21 insertions(+), 2 deletions(-)
+
+diff --git a/src/models/qwen4exp.cpp b/src/models/qwen4exp.cpp
+index cf6d13a..bc112e7 100644
+--- a/src/models/qwen4exp.cpp
++++ b/src/models/qwen4exp.cpp
+@@ -823,12 +823,31 @@ static bool qsa_block_topk_env_enabled() {
+     return env[0] != '0';
+ }
+ 
++// M-RoPE text ubatches replicate the same sequential position into every section, while image
++// embeddings carry distinct (t, y, x) components.  Block-level top-k addresses cells by the
++// sequential position ubatch.pos[i] only, so it is valid when every token of the ubatch is 1-D
++// (all n_pos sections equal).  ubatch.is_pos_2d() is not usable here: it only tests n_pos >= 3,
++// which is true for any M-RoPE model even on pure text, disabling the path for Qwen4 entirely.
++static bool qsa_ubatch_pos_is_1d(const llama_ubatch & ubatch) {
++    if (ubatch.n_pos <= 1u || ubatch.pos == nullptr) {
++        return true; // no 2-D positions; a missing pos array is rejected by the caller
++    }
++    for (uint32_t j = 1u; j < ubatch.n_pos; ++j) {
++        for (uint32_t i = 0u; i < ubatch.n_tokens; ++i) {
++            if (ubatch.pos[(size_t) j * ubatch.n_tokens + i] != ubatch.pos[i]) {
++                return false;
++            }
++        }
++    }
++    return true;
++}
++
+ // Block-level QSA top-k selects k_blk = ceil(width / r) + 1 blocks directly on [n_blocks, s_len]
+ // (4x smaller than [n_kv, s_len]), sorts those k_blk block IDs descending, expands them through
+ // blk_cells [r, n_blocks], and picks exact `width` cells via pick_idx — 100% lossless across all
+ // t_rem in [0, r-1] whenever all cells in [0, n_kv) belong to seq0 with unique synced attn/idx
+ // positions, at least k_blk complete blocks precede b_min, and each query's partial tail block
+-// has no missing slots.
++// has no missing slots.  Requires 1-D positions for every query token (see qsa_ubatch_pos_is_1d).
+ static bool qsa_can_use_block_topk(
+         const llama_memory_hybrid_idx_context * mctx_hyb,
+         const llama_ubatch &                    ubatch,
+@@ -847,7 +866,7 @@ static bool qsa_can_use_block_topk(
+     }
+     const int64_t n_blocks = (n_kv + r - 1) / r;
+     const int64_t k_blk    = (width + r - 1) / r + 1;
+-    if (n_blocks < k_blk || ubatch.is_pos_2d()) {
++    if (n_blocks < k_blk || !qsa_ubatch_pos_is_1d(ubatch)) {
+         return false;
+     }
+ 
+-- 
+2.43.0
+
+
+From f058cd1d7c98c490c13acd74df104a99b50d275a Mon Sep 17 00:00:00 2001
+From: bitborne <177341921+bitborne@users.noreply.github.com>
+Date: Thu, 24 Dec 2026 16:32:29 +0800
+Subject: [PATCH 2/2] qwen4: fix block-level QSA top-k gather for multi-token
+ ubatches
+
+run_block_topk gathered the candidate cells with
+ggml_get_rows(blk_cells_2d [r, n_blocks], top_blk_sorted [k_blk, s_len]).
+ggml_get_rows requires a->ne[2] == b->ne[1], so this only works for s_len == 1
+(single-token decode) and hits GGML_ASSERT(a->ne[2] == b->ne[1]) for any
+multi-token ubatch: speculative verify (6 rows) or prefill slices (up to
+512 queries).  Flatten the [k_blk, s_len] block ids to 1-D so one gather
+serves all queries; the [r, k_blk*s_len] result keeps the [r, k_blk, s_len]
+element order expected by the reshape to [1, k_blk*r, s_len].
+---
+ src/models/qwen4exp.cpp | 8 +++++++-
+ 1 file changed, 7 insertions(+), 1 deletion(-)
+
+diff --git a/src/models/qwen4exp.cpp b/src/models/qwen4exp.cpp
+index bc112e7..57cd013 100644
+--- a/src/models/qwen4exp.cpp
++++ b/src/models/qwen4exp.cpp
+@@ -1839,8 +1839,14 @@ ggml_tensor * llama_model_qwen4exp::graph::build_qsa_top_k(
+         top_blk_sorted = ggml_reshape_2d(ctx0, top_blk_sorted, k_blk, s_len);
+ 
+         // Step 3: Expand k_blk blocks -> k_blk*r candidate cell IDs and pick exact `width` cells.
++        // Flatten the [k_blk, s_len] block ids so one 1-D gather serves all queries: ggml_get_rows
++        // requires a->ne[2] == b->ne[1], so a direct 2-D gather needs a [r, n_blocks, s_len]
++        // broadcast of blk_cells (r*n_blocks*s_len elements) and asserts for s_len > 1.  The
++        // [r, k_blk*s_len] result has the same element order as [r, k_blk, s_len] (query index is
++        // the slowest), i.e. the layout reshaped to [1, k_blk*r, s_len] below.
+         ggml_tensor * blk_cells_2d = ggml_reshape_2d(ctx0, inp->blk_cells, r, n_blocks);
+-        ggml_tensor * cand_cells   = ggml_get_rows(ctx0, blk_cells_2d, top_blk_sorted);
++        ggml_tensor * top_blk_flat = ggml_reshape_1d(ctx0, top_blk_sorted, k_blk * s_len);
++        ggml_tensor * cand_cells   = ggml_get_rows(ctx0, blk_cells_2d, top_blk_flat);
+         cand_cells = ggml_reshape_3d(ctx0, cand_cells, 1, k_blk * r, s_len);
+ 
+         ggml_tensor * pick_s = (t0 == 0 && s_len == n_tps)
+-- 
+2.43.0
+
