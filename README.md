@@ -1,8 +1,6 @@
 # MobiInfer 长上下文解码实验（Qwen4-35B-A3B / SM8975 + SM8850）
 
-> **在线成果网站（GitHub Pages）**：
-> - 汇报首选入口（含逐页路线、讲稿、开关矩阵、代码 diff 与老师追问 FAQ）：**[汇报导航与讲稿 `guide.html`](https://bitborne.github.io/mobiinfer-long-context-benchmark/reports/guide.html)**
-> - 网站首页：<https://bitborne.github.io/mobiinfer-long-context-benchmark/>（自动跳转到 `reports/index.html`）
+> **在线成果网站（GitHub Pages）**：<https://bitborne.github.io/mobiinfer-long-context-benchmark/>（自动跳转到 `reports/index.html`）。网站页面仅展示实验数据、场景、开关与代码改动说明。
 
 在 QDC 真机（第 1–7 次为 Qualcomm **SM8975**，16 GB RAM，Hexagon v85；第 8 次为 **SM8850**，16 GB RAM，Hexagon **v81**）上，以 **MobiInfer Android v0.5.7**（versionCode 25，commit `9e44f47`）为基线，固定模型量化、推理后端和运行配置，测量 Qwen4-35B-A3B Q2_K 在约 1K–32K 输入长度下的首字延迟、Prefill 与 Decode 性能，定位长上下文 Decode 掉速原因，并评估改进方向。共完成 **8 次记录**（7 次 QDC 真机记录，跨 5 个 QDC 会话与 2 种 SoC；1 次离线复盘）。
 
@@ -61,12 +59,11 @@
 
 | 文档 | 说明 |
 |---|---|
-| **[汇报导航与讲稿](reports/guide.md) · [HTML](https://bitborne.github.io/mobiinfer-long-context-benchmark/reports/guide.html)** | **汇报首选入口**：7 站页面路线（含 10 分钟精简版）、逐页话术、基线开关默认值、C0–C5 代码 diff、全实验“场景×开关×代码”矩阵、逐图讲法与 12 条 FAQ |
 | [简版报告](reports/plain-report.md) · [HTML](reports/plain-report.html) · [PDF](reports/pdf/plain-report.pdf) | 面向非工程读者，只讲实验过程与原理（第 1 次基线口径的历史报告） |
 | [完整实验报告](reports/report.md) · [HTML](reports/report.html) · [PDF](reports/pdf/report.pdf) | 全部基线数据表、分解结果、改进评估与局限性（第 1 次基线与第 3 次跟进） |
 | [实验方法与原理](reports/experiment-method.md) · [HTML](reports/experiment-method.html) · [PDF](reports/pdf/experiment-method.pdf) | 任务要求对照、E1–E14 实验步骤、计时埋点原理、数据来源与复现细节 |
 | [最终成果](reports/outcomes.md) · [HTML](reports/outcomes.html) | DDTree 与 lookahead 判据修复的开关清单、diff、图、逐轮数据与口径表注 |
-| [实验记录（按次）](reports/sessions.md) · [HTML](reports/sessions.html) | 8 次记录逐次详解（场景、开关、换库 md5、代码改动、逐表表注、逐图图注与汇报串词） |
+| [实验记录（按次）](reports/sessions.md) · [HTML](reports/sessions.html) | 8 次记录逐次详解（场景、开关、换库 md5、代码改动、逐表表注、逐图图注） |
 | [数据复盘与改进方向](reports/directions-2026-12-24.md) · [HTML](reports/directions-2026-12-24.html) | 第一至八节为离线复盘（含验证前预估上限），顶部与第九节给出真机验证后的修正结论 |
 | [FA 对半重试与块级 top-k 真机验证](reports/fa-retry-2026-12-24.md) · [HTML](reports/fa-retry-2026-12-24.html) | 第 8 次（SM8850/v81）专页：32K 慢簇 81.8%→0、端到端 −1.70%/步；16K/4K 输出分叉副作用；块级 top-k 修两个上游 bug 后更慢且非无损（否决） |
 | [六档逐算子 trace 专页](reports/context-scaling-2026-12-23.md) · [HTML](reports/context-scaling-2026-12-23.html) | 第 6 次同构建六档 trace 分桶、FA 稀疏/回退双峰、热暂停剥离与全部原始文件下载链接 |

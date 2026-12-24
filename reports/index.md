@@ -1,83 +1,24 @@
 # MobiInfer 长上下文解码性能实验
 
-Qwen4-35B-A3B Q2_K · 输入 1K–32K · Qualcomm SM8975（16 GB，Hexagon v85，第 1–7 次）与 SM8850（Hexagon v81，第 8 次）· MobiInfer Android v0.5.7（`9e44f47`）· 2026-12-22 ~ 12-24
+Qwen4-35B-A3B Q2_K · 1K–32K 输入 · 第 1–7 次在 SM8975（Hexagon v85），第 8 次在 SM8850（Hexagon v81）· MobiInfer Android v0.5.7（commit `9e44f47`）
 
-<div class="note" markdown="1">
-**给老师汇报 / 快速看懂这个网站从这里进**：
+- **最终成果**：[outcomes.html](outcomes.html) —— DDTree 32K +38%（仅调开关、输出轨迹改变）与 lookahead 判据修复 C3 32K +3.3%（源码补丁、输出 md5 完全一致）。
+- **改进方向与第 8 次验证**：[directions-2026-12-24.html](directions-2026-12-24.html)（离线复盘）与 [fa-retry-2026-12-24.html](fa-retry-2026-12-24.html)（SM8850 真机验证：C4 32K 每步 −1.70% 但 16K/4K 分叉；C5 块级 top-k 慢 37.5%/38.5% 且非无损，否决）。
+- **实验记录**：[sessions.html](sessions.html) —— 第 1–8 次逐次记录（对比场景、开关与换库、代码改动、逐表表注与图注）。
+- **六档细粒度数据**：[context-scaling-2026-12-23.html](context-scaling-2026-12-23.html)。
+- **长报告**：[完整实验报告](report.html) · [简版报告](plain-report.html) · [实验方法与原理](experiment-method.html)。
 
-- **[汇报导航与讲稿（`guide.html`）](guide.html)** —— **首选入口**。包含按页面顺序点鼠标的 7 站汇报路线（含 10 分钟精简路线）、开场 30 秒话术、基线开关总表（每个 env 默认值与改动记录）、全部源码补丁与真实 diff 片段、所有实验“场景×开关×代码”矩阵、逐图讲解，以及 12 个老师高频追问的标准答案。
-- **[最终成果（`outcomes.html`）](outcomes.html)** —— 两个可复现的正向结果：**DDTree（32K +38%，不改代码）** 与 **lookahead 预取判据修复（32K +3.3%，输出完全不变，PR 补丁）**。
-- **[实验记录（第 1–8 次，`sessions.html`）](sessions.html)** —— 每次实验的场景、开关、换库 md5、代码改动、逐表表注、逐图图注与汇报串词。
-</div>
+## 六档基线（第 1 次，SM8975）
 
-输入从约 1K 增长到 32K 后，初始基线里预填充吞吐从 783 降到 521 tok/s，解码每步耗时从 74.7 涨到约 109.5 ms（同批稳态窗口约 89 ms）。逐算子拆解显示，新增开销几乎全部来自**全注意力扫描历史 KV**以及 **QSA 稀疏注意力挑选位置**，MoE 专家计算、GDN 线性注意力和常规投影几乎不随上下文变化。根因不是 KV 放不下内存（32K Q8_0 KV+indexer 仅 394.5 MiB，占 16 GB 内存 2.5%），而是 **QSA 每步只选 2048 个位置，注意力算子仍扫描全部 KV**（32K 约 33792 格、每步读约 350.6 MiB，触及内存带宽上限）；此外块稀疏压缩容量有限，一部分层调用还会回退成稠密扫描。
+| 输入 | 实测 tokens | 首字延迟 | Prefill | Decode | 每 verify 步 |
+|---|---|---|---|---|---|
+| ~1K | 945 | 2.10 s | 783 tok/s | 30.6 tok/s | 74.7 ms |
+| ~2K | 1991 | 3.34 s | 831 tok/s | 32.0 tok/s | 77.0 ms |
+| ~4K | 4090 | 5.97 s | 846 tok/s | 27.5 tok/s | 80.3 ms |
+| ~8K | 7937 | — | 804 tok/s | 29.6 tok/s | 79.0 ms |
+| ~16K | 15983 | — | 714 tok/s | 24.6 tok/s | 88.2 ms |
+| ~32K | 33727 | — | 521 tok/s | 24.4 tok/s | 109.5 ms（稳态约 89） |
 
-## 最终成果（两个可复现正收益）
+表注：1K–8K 为 `CTK/CTV=f16`、16K/32K 为 `q8_0`；32K Prefill 含 thermal-guard 降温暂停约 26 s。
 
-| 成果 | 怎么做到的（改代码还是开关） | 32K 收益 | 是否无损 / 代价 |
-|---|---|---:|---|
-| **① DDTree 树状验证**（`--spec-ddtree`，`n_max=8`） | 引擎原生命令行开关，**不改代码、不换库** | Decode **29.7 → 41.0 tok/s（+38%）**；保留默认 io-adaptive 时 28.7→40.8（+42%） | 输出文本与链式不同（策略变化）；16K 该提示持平 |
-| **② lookahead 预取判据修复**（PR 补丁） | 改 `llama-moe-adaptive-prefetch.h` 等 3 文件（净逻辑约 10 行），换 `libllama.so` 与 `libllama-common.so` | **81.94 → 79.32 ms/步**（32.55 → 33.62 tok/s，**+3.3%**）；4K +2.4% | **输出 md5、接受率、步数与 stock 完全一致**；单测通过，尚未提上游 PR |
-
-<a id="directions-anchor"></a>
-<a href="outcomes.html"><b>打开最终成果专页（含开关清单、diff、图 5/图 6 逐面板说明）→</b></a>
-
-<a id="directions"></a>
-## 下一步改进方向：从离线假设到真机验证（含否定结论）
-
-基于第 6 次六档 trace 的离线复盘曾提出三个候选方向（详见 [改进方向页](directions-2026-12-24.html)）：
-
-1. **FA 稀疏容量回退修复**：离线发现 SM8975 32K 有 52.1% 的目标 FA 层调用耗时落在稠密慢簇，估算理论上限每步最多省 8.7 ms。
-2. **QSA 块级 top-k 启用**：发现上游现成的块级 top-k 被 `is_pos_2d()` 挡住，在 Qwen4 上从未运行；离线估计“设计上无损、每步省 1–2 ms”。
-3. **剥离 thermal-guard 降温暂停**：发现 32K 首字延迟中有 19–28 s 是手机热保护主动暂停，扣除后纯计算预填为 673–705 tok/s（而非 521 tok/s）。
-
-**真机验证结论（第 8 次，2026-12-24 下午，SM8850 / HTP v81）——两个代码方向的结论都修正了离线预期：**
-
-- **FA 对半重试（补丁 A）**：机制成立——32K 慢簇（>1.2 ms）占比从 **81.8% 降到 0%**，目标 FA 合计 **12.22 → 8.90 ms/步**（−3.32 ms）；端到端每步 **103.43 → 101.67 ms（−1.76 ms，−1.70%，5 轮 4 胜）**，32K 输出 md5 一致。但整请求墙钟反而 **89.15 → 96.28 s**（预填热暂停均值多了 7.0 s 且固定先跑 stock 后跑 fa）；且补丁改变 fp16 归约顺序，**16K/4K 贪心输出发生分叉**（16K 每步 92.02 → 111.03 ms，因新文本专家 IO 变差 + 步数变多）。结论：可作特定形状下的实验开关，**不建议默认启用**。
-- **块级 top-k（补丁 B）**：先修了两个上游缺陷才跑通——`is_pos_2d()` 对 M-RoPE 纯文本恒真，以及 `run_block_topk` 在 `s_len>1`（多行验证/预填充）时 `ggml_get_rows` 必触发形状断言。修通后按 `predicted_ms/步数` **4K 每步 84.99 → 116.86 ms（+37.5%）、32K 103.41 → 143.28 ms（+38.5%）**，且关投机单 token decode 下输出也与 stock 不同（块级选块与 token 级 top-k 选出的 cell 集合不同，非无损）→ **否决当前实现**（其中多 token 形状 bug 的修复本身是独立成立的 bugfix）。
-
-<a href="fa-retry-2026-12-24.html"><b>查看第 8 次真机验证专页（图 9 三面板与完整表注）→</b></a> · <a href="sessions.html#s8">或直接跳到实验记录第 8 次</a>
-
-## 实验记录（第 1–8 次，逐次详解）
-
-全部 8 次记录（7 次 QDC 真机记录，跨 5 个 QDC 会话、2 种 SoC；1 次离线复盘）的完整内容都在 **[实验记录页 `sessions.html`](sessions.html)**，每节均含“场景、开关、代码、做了什么、关键数据与表注、图注、汇报串词”。
-
-- [第 1 次（12-22）基线、首字延迟、逐算子拆解](sessions.html#s1)：1K–32K 六档基线；拆解定位 KV 扫描与 QSA；纸面评估 QSA 稀疏 KV（测算 +16%）并否决 KV 卸载到 UFS。
-- [第 2 次（12-22 夜）稀疏 FA 落地：图级按行拆与内核逐行回退](sessions.html#s2)：改代码加 `LLAMA_Q4_QSA_ROW_FA` 与 v85 内核重试；FA 15.5→8.6 ms/步，但图级多 50 次 HTP 调用吃掉收益，负载 48 下端到端噪声大。
-- [第 3 次（12-23 午）稀疏 FA 严格 A/B、草稿宽度扫描、DDTree](sessions.html#s3)：固定 `n_max=5` 关自适应后稀疏内核端到端不显著且 1 token 翻转；发现验证 >6 行步耗翻倍；**DDTree 32K +38%**；接受率宽度自适应（`LLAMA_SPEC_ADAPTIVE=1`）较弱。
-- [第 4 次（12-23 下午）MoE 槽位读盘深挖与 lookahead 自适应发现](sessions.html#s4)：逐步日志证明 `pmgmt ≈ pread_wall`；调窗口/IO 线程/O_DIRECT/decode-split 均无效；关 `LLAMA_MOE_LOOKAHEAD_ADAPTIVE`（恒深 4）32K +4.4%、4K 最高 +17%，定位到判据分母错误。
-- [第 5 次（12-23 晚）lookahead 判据修复与最终 PR A/B](sessions.html#s5)：源码补丁 C3（3% `pf_saved` 阈值），32K +3.3%、4K +2.4%，3 轮配对全胜且输出 md5 一致；主机单测通过。
-- [第 6 次（12-23 夜）六档细粒度监控（同构建复抓）](sessions.html#s6)：分离目标 10 层与草稿 FA 后，DSP 增量 +15.90 ms 中目标 FA +12.32 ms（77%）、QSA ~+3.9 ms；发现 32K FA 52.1% 回退；simpleperf 证明主机不随长度变慢；32K 稳态步耗实际约 80 ms。
-- [第 7 次（12-24 凌晨，离线复盘）FA 回退容量根因、块级 top-k 误挡、降温暂停](sessions.html#s7)：从 `Br=4` 拆 4+2、`max_chunks = 4×Br/sub_rows` 解释 4 行块仅 4 chunk（≤320 run）；发现 `is_pos_2d()` 挡住块级 top-k；剥离热暂停。
-- [第 8 次（12-24 下午，SM8850 / v81）FA 对半重试与块级 top-k 真机验证](sessions.html#s8)：换设备实测，机制成功但 32K 收益仅 −1.7%/步且 16K/4K 输出分叉；块级 top-k 修通后更慢且非无损，否决。
-
-## 历史完整报告与方法文档
-
-下面三份是项目早期（第 1 次基线及第 3 次跟进）写成的详细报告，已加上全站导航栏并保留原始 PDF/Markdown。若需要看后续全部 8 次实验，请以上方的“实验记录”和各专页为准。
-
-- **[简版报告](plain-report.html)**（[PDF](pdf/plain-report.pdf) · [Markdown](plain-report.md)）：不用代码变量名，按实验顺序讲清过程与原理，适合快速了解故事线。
-- **[完整实验报告](report.html)**（[PDF](pdf/report.pdf) · [Markdown](report.md)）：基线数据、每步拆解、KV/QSA 机制分析、QSA 块稀疏收益测算（16K/32K/64K/128K）、KV 卸载与投机成本对比，以及 §7 稀疏 FA 与投机策略跟进。
-- **[实验方法与原理](experiment-method.html)**（[PDF](pdf/experiment-method.pdf) · [Markdown](experiment-method.md)）：任务要求对照、E1–E14 每步实验过程、计时埋点原理、KV 精度与 `CTX_SIZE` 设置、数据文件来源和复现命令。
-
-## 关键结果（第 1 次六档基线）
-
-| 输入长度档 | 实测 tokens | 首字延迟（TTFT） | Prefill tok/s | Decode（128 token 均值） | 每 verify 步耗时 |
-|---|---:|---:|---:|---:|---:|
-| ~1K | 945 | 2.10 s | 783 | 30.6 tok/s | 74.7 ms |
-| ~2K | 1991 | 3.34 s | 831 | 32.0 tok/s | 77.0 ms |
-| ~4K | 4090 | 5.97 s | 846 | 27.5 tok/s | 80.3 ms |
-| ~8K | 7937 | — | 804 | 29.6 tok/s | 79.0 ms |
-| ~16K | 15983 | — | 714 | 24.6 tok/s | 88.2 ms |
-| ~32K | 33727 | — | 521 | 24.4 tok/s | 109.5 ms（同批稳态窗口约 89） |
-
-> **表注（首页这张表最容易被追问，口径一次说清）**：
-> - **运行配置**：MobiInfer v0.5.7 stock，`HTP0`、`-ngl 99`、`-fa on`、贪心 `temp=0`、DFlash2 `n_max=5` 链式；MoE 外置专家窗口 `W≈236`、lookahead 预取开。请求 `req2_*_128.json`（`n_predict=128, cache_prompt=false, ignore_eos=true`），每档 1 次预热 + 3 次重复取中位数。
-> - **KV 精度不完全相同**：1K/2K/4K/8K 在 `CTX_SIZE=8192` 下用 **F16 KV**；16K（`CTX_SIZE=32768`）和 32K（`CTX_SIZE=34048`）用 **Q8_0 KV**（控制 KV 内存占用）。
-> - **32K 的 521 tok/s 含热保护暂停**：`run_qwen4_server.sh` 与 Android 默认的 thermal-guard 在热状态 ≥SEVERE 时主动暂停降温，这批日志里 32K 累计暂停约 26 s；扣除后纯计算预填约 **680–700 tok/s**。
-> - **32K 的 109.5 ms/步也受当时负载影响**：第 1 次 QDC 机架负载高；同会话稳态约 89 ms/步，第 6 次在同型号 SM8975 另一会话复测同配置 32K 稳态约 **80 ms/步**。因此**跨会话不要直接比绝对值**，所有优化结论都来自同会话交错 A/B。
-
-![基线速度随上下文长度变化](../results/figures/fig1_baseline.png)
-
-> **图注（首页这张图怎么看）**：左图横轴为输入档位，蓝圆实线（左轴）是 Prefill 速度（1K–4K 约 780–846 tok/s，16K 降到 714，32K 降到 521），紫方块虚线（右轴秒）是流式实测首字延迟（仅测 1K/2K/4K：2.10 / 3.34 / 5.97 s）。右图绿圆实线（左轴）是 Decode tok/s（总体从 30.6 降到 24.4），红三角虚线（右轴 ms/步）是每 verify 步耗时（从 74.7 抬到 109.5）。一句话：**Decode 变慢主要由红线的每步耗时上升驱动。**
-
-<div class="foot">数据来源：Qualcomm QDC 远程真机多会话实验；模型 44 个文件 SHA256 全部校验一致。原始 trace、A/B jsonl、服务端逐步日志、补丁 <code>.patch</code>、PR 说明与测试脚本均在仓库 <code>results/</code> 与 <code>experiments/</code> 下，每个实验节末尾都有可点击链接。</div>
+![六档基线](../results/figures/fig1_baseline.png)

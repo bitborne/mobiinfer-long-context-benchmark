@@ -1,62 +1,15 @@
-<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MobiInfer 手机端长上下文解码性能实验（简版报告） · MobiInfer 长上下文实验</title><style>
-*{box-sizing:border-box}
-body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans CJK SC','PingFang SC','Microsoft YaHei',sans-serif;max-width:1120px;margin:0 auto;padding:0 28px 48px;line-height:1.75;color:#111827;background:#fff;font-size:15.5px}
-.topnav{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.97);border-bottom:1px solid #e2e8f0;margin:0 -28px 24px;padding:10px 28px;display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;font-size:14px;backdrop-filter:blur(4px)}
-.topnav .brand{font-weight:700;color:#0f172a;margin-right:8px}
-.topnav a{color:#1d4ed8;text-decoration:none;padding:3px 8px;border-radius:6px}
-.topnav a:hover{background:#eff6ff;text-decoration:none}
-.topnav a.guide-link{background:#1d4ed8;color:#fff;font-weight:600}
-h1{font-size:28px;border-bottom:3px solid #2563eb;padding-bottom:10px;margin:18px 0 8px;line-height:1.35;color:#0f172a}
-.sub{color:#64748b;font-size:14px;margin-bottom:20px}
-h2{margin-top:40px;font-size:22px;color:#1e3a8a;border-bottom:1px solid #e5e7eb;padding-bottom:6px;scroll-margin-top:64px}
-h3{margin-top:26px;font-size:17.5px;color:#1d4ed8;margin-bottom:8px;scroll-margin-top:64px}
-h4{margin-top:18px;font-size:15.5px;color:#111827;margin-bottom:6px}
-p{margin:10px 0}
-ul,ol{margin:8px 0 14px;padding-left:26px}li{margin:5px 0}
-a{color:#1d4ed8;text-decoration:none}a:hover{text-decoration:underline}
-code{background:#f1f5f9;padding:1px 5px;border-radius:4px;font-size:13px;color:#0f172a;word-break:break-word}
-pre{background:#f8fafc;color:#0f172a;padding:12px 14px;border-radius:8px;overflow-x:auto;font-size:12.5px;line-height:1.55;border:1px solid #e2e8f0}
-pre code{background:none;padding:0;color:inherit;font-size:12.5px;word-break:normal}
-blockquote{border-left:4px solid #2563eb;margin:14px 0;padding:8px 16px;color:#1e293b;background:#f0f6ff;border-radius:0 6px 6px 0}
-blockquote p{margin:4px 0}
-.tw{overflow-x:auto;margin:10px 0 6px;border-radius:4px}
-table{border-collapse:collapse;width:100%;margin:0;font-size:13.5px}
-th,td{border:1px solid #d1d5db;padding:7px 10px;text-align:left;vertical-align:top}
-th{background:#f3f4f6;font-weight:600;color:#111827;white-space:normal}
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><title>MobiInfer 手机端长上下文解码性能实验（简版）</title><style>
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans CJK SC','Noto Serif CJK SC',sans-serif;max-width:860px;margin:36px auto;padding:0 26px;line-height:1.85;color:#1f2937;background:#fff;font-size:16px}
+h1{font-size:26px;line-height:1.4;color:#0f172a;border-bottom:1px solid #cbd5e1;padding-bottom:12px;margin-bottom:22px}
+h2{margin-top:32px;font-size:19px;color:#0f172a}
+p{margin:12px 0}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:15px}
+th,td{border:1px solid #d1d5db;padding:8px 10px;text-align:left}
+th{background:#f3f4f6;font-weight:600}
 tr:nth-child(even){background:#f9fafb}
-.tbl-cap{font-weight:700;color:#0f172a;margin:16px 0 4px}
-.tbl-note{font-size:13.5px;color:#475569;background:#f8fafc;border-left:3px solid #94a3b8;padding:7px 12px;margin:4px 0 16px;border-radius:0 5px 5px 0}
-.tbl-note p{margin:4px 0}
-.note{background:#eff6ff;border-left:4px solid #2563eb;padding:10px 14px;margin:14px 0;border-radius:0 6px 6px 0}
-.warn{background:#fffbeb;border-left:4px solid #d97706;padding:10px 14px;margin:14px 0;border-radius:0 6px 6px 0}
-.talk{background:#ecfdf5;border-left:4px solid #059669;padding:10px 16px;margin:14px 0;border-radius:0 6px 6px 0}
-.talk .lbl{font-weight:700;color:#065f46;font-size:14px}
-.switchbox{background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:10px 14px;margin:12px 0}
-.meta{background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:12px 16px;margin:14px 0;font-size:14.5px}
-.meta div{margin:4px 0}
-img{display:block;max-width:100%;height:auto;margin:10px auto 4px;border:1px solid #e5e7eb;border-radius:4px}
-.figcap{font-size:14px;color:#334155;background:#f8fafc;border-left:3px solid #2563eb;padding:8px 12px;margin:2px 0 18px;border-radius:0 5px 5px 0}
-.toc{background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:10px 18px;margin:16px 0;font-size:14.5px}
-.toc a{display:inline-block;margin:2px 12px 2px 0}
-.session-nav{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:14px 0 6px;font-size:13.5px;color:#475569}
-.badge{display:inline-block;background:#eff6ff;color:#1e40af;border:1px solid #bfdbfe;border-radius:10px;padding:0 8px;font-size:12.5px;margin-left:4px}
-.foot{margin-top:44px;padding-top:14px;border-top:1px solid #e5e7eb;font-size:13.5px;color:#64748b}
-hr{border:none;border-top:1px solid #e5e7eb;margin:28px 0}
-@media(max-width:760px){body{padding:0 14px 32px}.topnav{margin:0 -14px 16px;padding:8px 14px}h1{font-size:23px}h2{font-size:19px}}
-@media print{.topnav{display:none}body{max-width:none;padding:0;font-size:12px}}
-</style></head><body><div class="topnav">
-<span class="brand">MobiInfer 长上下文实验</span>
-<a href="index.html">首页</a>
-<a class="guide-link" href="guide.html">汇报导航与讲稿</a>
-<a href="outcomes.html">最终成果</a>
-<a href="sessions.html">实验记录(s1–s8)</a>
-<a href="directions-2026-12-24.html">改进方向</a>
-<a href="fa-retry-2026-12-24.html">FA/块级top-k验证</a>
-<a href="context-scaling-2026-12-23.html">六档扩展</a>
-</div><div class="note">
-<p>这是项目的专题长报告，已加上顶部全站导航栏。查看更新后的<strong>汇报路线、开关矩阵与第 4–8 次实验结果</strong>，请使用上方导航或直接打开 <a href="guide.html">汇报导航与讲稿</a> 与 <a href="sessions.html">实验记录</a>。</p>
-</div>
-<h1>MobiInfer 手机端长上下文解码性能实验（简版）</h1>
+strong{color:#b91c1c;font-weight:600}
+@page{size:A4;margin:18mm 16mm}
+</style></head><body><h1>MobiInfer 手机端长上下文解码性能实验（简版）</h1>
 <h2>背景与目标</h2>
 <p>同一台手机上，固定 Qwen4-35B-A3B 模型、量化和推理后端，输入从 1K 逐步加长到 32K。我想知道三件事：</p>
 <ol>
@@ -81,7 +34,7 @@ hr{border:none;border-top:1px solid #e5e7eb;margin:28px 0}
 <p><strong>首字延迟</strong>用“流式输出”来测：从发出请求开始计时，到客户端收到第一段文字为止。1K、2K、4K 分别约 2.1 秒、3.3 秒、6.0 秒，基本就是预填充时间再加约 1 秒的“第一次解码准备时间”。</p>
 <p><strong>预填充速度</strong>在 1K 到 8K 之间稳定在每秒 780 到 846 个字，16K 降到 714，32K 降到 521——输入越长，读完并建立缓存越吃力。</p>
 <p><strong>解码速度</strong>却不是单调下降的：</p>
-<div class="tw"><table>
+<table>
 <thead>
 <tr>
 <th>上下文</th>
@@ -104,7 +57,7 @@ hr{border:none;border-top:1px solid #e5e7eb;margin:28px 0}
 <td style="text-align: right;">24.4</td>
 </tr>
 </tbody>
-</table></div>
+</table>
 <p>为什么 2K 反而比 1K 快、4K 又掉下去？因为解码用了投机采样：小模型先连猜 5 个词，大模型一次验证，猜中的多就能一次多吐出几个字。不同长度的文章让“猜中率”在 24% 到 35% 之间波动，掩盖了真实成本。</p>
 <p>为了排除猜中率的干扰，我换了一个更公平的指标：<strong>大模型每验证一次要花多少毫秒</strong>。把解码总时间除以验证次数，得到约 75、77、80、79、88、110 毫秒；32K 的请求平均偏大是因为开头要预热专家缓存，进入稳态后约 89 毫秒——可见每步成本确实随上下文上升了。</p>
 <hr />
@@ -113,7 +66,7 @@ hr{border:none;border-top:1px solid #e5e7eb;margin:28px 0}
 <p>一次请求包含“读完整段输入”和“后面逐个出字”两部分。我用服务端报告的预填充耗时作分界线，把记录切成两段，再把解码段的所有小计算按功能归类、除以验证次数，就得到“每个解码步里，每类计算花多少毫秒”。</p>
 <p>同时，MoE（混合专家）模型的专家权重有 10 GB 多，放不进内存，需要从手机闪存按需读入。这部分发生在 CPU 和存储侧，不在 NPU 的计时里，所以另外用引擎的运行时日志看每秒读了多少数据、花了多少时间整理专家槽位。</p>
 <p>结果非常清楚：</p>
-<div class="tw"><table>
+<table>
 <thead>
 <tr>
 <th>每解码一步的耗时</th>
@@ -154,7 +107,7 @@ hr{border:none;border-top:1px solid #e5e7eb;margin:28px 0}
 <td style="text-align: right;"><strong>增加约 3.9 ms</strong></td>
 </tr>
 </tbody>
-</table></div>
+</table>
 <p>也就是说，<strong>MoE 专家计算、线性注意力、常规计算都不随上下文变长；所有新增开销几乎都集中在“全注意力扫描 KV”和“稀疏注意力挑选位置”上</strong>。</p>
 <p>进一步看发现一个反直觉的地方：QSA 稀疏注意力本来只挑出最相关的约 2048 个历史位置（像只标记 2048 页资料），但后面的注意力计算并没有只读这 2048 页，而是仍然把全部 33792 个位置从头扫到尾，只用掩码把没选中的位置乘成零。32K 时，每一步相当于读了约 350 MB 的 KV 数据，花 15.5 毫秒，折算带宽约 24 GB/s，已经接近这类内存访问的带宽上限。与此同时，32K 的 KV 缓存总共只有约 395 MB，占 16 GB 内存的 2.5%——所以问题不是“存不下”，而是“每步读得太多”。</p>
 <p>至于 MoE 专家部分，日志显示每步只从闪存补读几 MB，槽位管理约 10 到 15 毫秒，同样不随上下文增长。每次请求的第一次解码还要花约 1 秒把专家从预填充模式切换到解码模式，这是固定开销，解释了首字延迟比预填充多出的那一秒。</p>
@@ -176,5 +129,4 @@ hr{border:none;border-top:1px solid #e5e7eb;margin:28px 0}
 <li><strong>输入变长，预填充基本稳定，真正变慢的是解码的每一步</strong>；表面解码速度还受投机采样猜中率干扰，要看“每步毫秒数”才准确。</li>
 <li><strong>变慢的原因不是 MoE 专家计算，也不是 KV 缓存太大，而是稀疏注意力选了位置却没有少读数据</strong>：全注意力仍然扫描全部历史 KV，读写量随上下文线性增长，32K 时撞上带宽上限。</li>
 <li><strong>最值得做的改进是让稀疏注意力真正跳过未选中的 KV</strong>。预计 32K 解码提升约 16%，上下文越长收益越大；但这目前是按实测数据推算的收益，还需要改内核实现后再实测确认。</li>
-</ol><div class="foot">导航：<a href="index.html">首页</a> · <a href="guide.html">汇报导航与讲稿</a> · <a href="outcomes.html">最终成果</a> · <a href="sessions.html">实验记录（第 1–8 次）</a> · <a href="directions-2026-12-24.html">改进方向与验证</a> · <a href="fa-retry-2026-12-24.html">FA/块级 top-k 真机验证</a><br>
-代码基线：MobiInfer-Android v0.5.7（commit <code>9e44f47</code>）· 模型：Qwen4-35B-A3B Q2_K + 外置专家 + DFlash2 草稿 · 原始数据均在仓库 <code>results/</code> 与 <code>experiments/</code> 下。</div></body></html>
+</ol></body></html>

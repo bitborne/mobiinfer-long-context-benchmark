@@ -1,59 +1,32 @@
-<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>随上下文增长的操作定位（六档逐算子 trace）· MobiInfer 长上下文实验</title><style>
-*{box-sizing:border-box}
-body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans CJK SC','PingFang SC','Microsoft YaHei',sans-serif;max-width:1120px;margin:0 auto;padding:0 28px 48px;line-height:1.75;color:#111827;background:#fff;font-size:15.5px}
-.topnav{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.97);border-bottom:1px solid #e2e8f0;margin:0 -28px 24px;padding:10px 28px;display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;font-size:14px;backdrop-filter:blur(4px)}
-.topnav .brand{font-weight:700;color:#0f172a;margin-right:8px}
-.topnav a{color:#1d4ed8;text-decoration:none;padding:3px 8px;border-radius:6px}
-.topnav a:hover{background:#eff6ff;text-decoration:none}
-.topnav a.guide-link{background:#1d4ed8;color:#fff;font-weight:600}
-h1{font-size:28px;border-bottom:3px solid #2563eb;padding-bottom:10px;margin:18px 0 8px;line-height:1.35;color:#0f172a}
-.sub{color:#64748b;font-size:14px;margin-bottom:20px}
-h2{margin-top:40px;font-size:22px;color:#1e3a8a;border-bottom:1px solid #e5e7eb;padding-bottom:6px;scroll-margin-top:64px}
-h3{margin-top:26px;font-size:17.5px;color:#1d4ed8;margin-bottom:8px;scroll-margin-top:64px}
-h4{margin-top:18px;font-size:15.5px;color:#111827;margin-bottom:6px}
-p{margin:10px 0}
-ul,ol{margin:8px 0 14px;padding-left:26px}li{margin:5px 0}
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>六档上下文细粒度性能数据说明</title>
+<style>body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans CJK SC','Noto Serif CJK SC',sans-serif;max-width:1000px;margin:32px auto;padding:0 28px;line-height:1.7;color:#111827;background:#fff}
+h1{font-size:27px;border-bottom:3px solid #2563eb;padding-bottom:10px;margin:0 0 6px}
+.sub{color:#64748b;font-size:14px;margin-bottom:22px}
+h2{margin-top:36px;font-size:21px;color:#1e3a8a;border-bottom:1px solid #e5e7eb;padding-bottom:6px}
+h3{margin-top:22px;font-size:16.5px;color:#1d4ed8;margin-bottom:8px}
+table{border-collapse:collapse;width:100%;margin:12px 0 8px;font-size:14px}
+th,td{border:1px solid #d1d5db;padding:7px 9px;text-align:left;vertical-align:top}
+th{background:#f3f4f6;font-weight:600}tr:nth-child(even){background:#f9fafb}
+code{background:#f1f5f9;padding:1px 5px;border-radius:4px;font-size:13px}
+pre{background:#f8fafc;border:1px solid #e2e8f0;border-radius:6px;padding:10px 12px;overflow-x:auto;font-size:13px;line-height:1.55}
+pre code{background:none;padding:0}
 a{color:#1d4ed8;text-decoration:none}a:hover{text-decoration:underline}
-code{background:#f1f5f9;padding:1px 5px;border-radius:4px;font-size:13px;color:#0f172a;word-break:break-word}
-pre{background:#f8fafc;color:#0f172a;padding:12px 14px;border-radius:8px;overflow-x:auto;font-size:12.5px;line-height:1.55;border:1px solid #e2e8f0}
-pre code{background:none;padding:0;color:inherit;font-size:12.5px;word-break:normal}
-blockquote{border-left:4px solid #2563eb;margin:14px 0;padding:8px 16px;color:#1e293b;background:#f0f6ff;border-radius:0 6px 6px 0}
-blockquote p{margin:4px 0}
-.tw{overflow-x:auto;margin:10px 0 6px;border-radius:4px}
-table{border-collapse:collapse;width:100%;margin:0;font-size:13.5px}
-th,td{border:1px solid #d1d5db;padding:7px 10px;text-align:left;vertical-align:top}
-th{background:#f3f4f6;font-weight:600;color:#111827;white-space:normal}
-tr:nth-child(even){background:#f9fafb}
-.tbl-cap{font-weight:700;color:#0f172a;margin:16px 0 4px}
-.tbl-note{font-size:13.5px;color:#475569;background:#f8fafc;border-left:3px solid #94a3b8;padding:7px 12px;margin:4px 0 16px;border-radius:0 5px 5px 0}
-.tbl-note p{margin:4px 0}
-.note{background:#eff6ff;border-left:4px solid #2563eb;padding:10px 14px;margin:14px 0;border-radius:0 6px 6px 0}
-.warn{background:#fffbeb;border-left:4px solid #d97706;padding:10px 14px;margin:14px 0;border-radius:0 6px 6px 0}
-.talk{background:#ecfdf5;border-left:4px solid #059669;padding:10px 16px;margin:14px 0;border-radius:0 6px 6px 0}
-.talk .lbl{font-weight:700;color:#065f46;font-size:14px}
-.switchbox{background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:10px 14px;margin:12px 0}
-.meta{background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:12px 16px;margin:14px 0;font-size:14.5px}
-.meta div{margin:4px 0}
-img{display:block;max-width:100%;height:auto;margin:10px auto 4px;border:1px solid #e5e7eb;border-radius:4px}
-.figcap{font-size:14px;color:#334155;background:#f8fafc;border-left:3px solid #2563eb;padding:8px 12px;margin:2px 0 18px;border-radius:0 5px 5px 0}
-.toc{background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:10px 18px;margin:16px 0;font-size:14.5px}
-.toc a{display:inline-block;margin:2px 12px 2px 0}
-.session-nav{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:14px 0 6px;font-size:13.5px;color:#475569}
-.badge{display:inline-block;background:#eff6ff;color:#1e40af;border:1px solid #bfdbfe;border-radius:10px;padding:0 8px;font-size:12.5px;margin-left:4px}
-.foot{margin-top:44px;padding-top:14px;border-top:1px solid #e5e7eb;font-size:13.5px;color:#64748b}
+.toc a{display:inline-block;margin:3px 14px 3px 0;font-size:14px}
+.meta{background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:10px 14px;margin:12px 0;font-size:14px}
+.meta div{margin:3px 0}
+img{max-width:100%;height:auto;border:1px solid #e5e7eb;margin:8px 0 16px}
+blockquote{margin:6px 0 16px;padding:2px 0 2px 12px;border-left:3px solid #cbd5e1;color:#374151;font-size:13.5px}
+blockquote p{margin:6px 0}
+.tnote{font-size:13px;color:#4b5563;margin:2px 0 16px}
 hr{border:none;border-top:1px solid #e5e7eb;margin:28px 0}
-@media(max-width:760px){body{padding:0 14px 32px}.topnav{margin:0 -14px 16px;padding:8px 14px}h1{font-size:23px}h2{font-size:19px}}
-@media print{.topnav{display:none}body{max-width:none;padding:0;font-size:12px}}
-</style></head><body><div class="topnav">
-<span class="brand">MobiInfer 长上下文实验</span>
-<a href="index.html">首页</a>
-<a class="guide-link" href="guide.html">汇报导航与讲稿</a>
-<a href="outcomes.html">最终成果</a>
-<a href="sessions.html">实验记录(s1–s8)</a>
-<a href="directions-2026-12-24.html">改进方向</a>
-<a href="fa-retry-2026-12-24.html">FA/块级top-k验证</a>
-<a href="context-scaling-2026-12-23.html">六档扩展</a>
-</div><h1>随上下文增长的操作定位（2026-12-23 晚，第 6 次采集）</h1><div class="sub">第 6 次采集专页：1K/2K/4K/8K/16K/32K 同构建、Q8_0 KV、v2 提示的 DSP 算子分桶与 FA 回退统计</div>
+ul,ol{margin:8px 0 12px}li{margin:4px 0}
+.foot{margin-top:36px;padding-top:14px;border-top:1px solid #e5e7eb;font-size:13px;color:#64748b}
+@media(max-width:700px){body{padding:0 16px}h1{font-size:23px}}
+</style></head><body>
+<h1>六档上下文细粒度性能数据说明</h1>
+<div class="sub">第 6 次实验（2026-12-23 夜，SM8975 / Hexagon v85）· 同一构建与同一提示族的 1K–32K 逐算子拆解</div>
 <p>目标：用同一套构建、同一族提示，重抓 1K/2K/4K/8K/16K/32K 六档的 decode-verify 逐算子 trace，
 列出所有随上下文显著变长的操作（包括以前报告里没有单列的小算子），并核对主机侧是否也有随上下文增长的部分。</p>
 <blockquote>
@@ -75,7 +48,7 @@ hr{border:none;border-top:1px solid #e5e7eb;margin:28px 0}
 </ul>
 <h2>结论 1：DSP 侧每 verify 步涨了 15.9 ms，FA 占 77%</h2>
 <p>所有 decode-verify 图（6 行 query）取均值，单位 ms/步（<code>scaling_buckets.csv</code>）：</p>
-<div class="tw"><table>
+<div style="overflow-x:auto"><table>
 <thead>
 <tr>
 <th>分桶</th>
@@ -217,7 +190,7 @@ hr{border:none;border-top:1px solid #e5e7eb;margin:28px 0}
 </blockquote>
 <h2>结论 2：目标 FA 是双峰的，32K 时一半调用回退为稠密</h2>
 <p><code>fa_sparse_fallback.csv</code>：</p>
-<div class="tw"><table>
+<div style="overflow-x:auto"><table>
 <thead>
 <tr>
 <th>档位</th>
@@ -268,8 +241,8 @@ hr{border:none;border-top:1px solid #e5e7eb;margin:28px 0}
 <li>32K 预填充日志中有 <code>[thermal-guard] … paused=…ms</code>：每个 32K 请求被主动暂停 0–28 s。扣除暂停后，纯计算速度为 673–705 tok/s
   （<code>prefill_thermal_guard.csv</code>）。</li>
 </ul>
-<h2>本页涉及的开关与计时口径速查（对照老师提问用）</h2>
-<div class="tw"><table>
+<h2>本页涉及的开关与计时口径说明</h2>
+<div style="overflow-x:auto"><table>
 <thead>
 <tr>
 <th>项</th>
@@ -307,7 +280,7 @@ hr{border:none;border-top:1px solid #e5e7eb;margin:28px 0}
 </table></div>
 <h2>文件（点击文件名可查看 / 下载原始数据）</h2>
 <p>所有文件位于 <code>results/context_scaling_2026-12-23/</code>（点击目录名打开目录索引）：</p>
-<div class="tw"><table>
+<div style="overflow-x:auto"><table>
 <thead>
 <tr>
 <th>文件</th>
@@ -372,5 +345,6 @@ hr{border:none;border-top:1px solid #e5e7eb;margin:28px 0}
 <p>复现（手机端需已有 <code>req2_&lt;tag&gt;_128.json</code> 与 stock lib，把 <code>CTX</code> 设为该档上下文）：</p>
 <pre><code class="language-bash">python3 capture.py 4k 8192            # 抓一档 profile trace 与逐步日志
 python3 analyze_scaling.py &amp;&amp; python3 make_fig7.py &amp;&amp; python3 make_fig8.py
-</code></pre><div class="foot">导航：<a href="index.html">首页</a> · <a href="guide.html">汇报导航与讲稿</a> · <a href="outcomes.html">最终成果</a> · <a href="sessions.html">实验记录（第 1–8 次）</a> · <a href="directions-2026-12-24.html">改进方向与验证</a> · <a href="fa-retry-2026-12-24.html">FA/块级 top-k 真机验证</a><br>
-代码基线：MobiInfer-Android v0.5.7（commit <code>9e44f47</code>）· 模型：Qwen4-35B-A3B Q2_K + 外置专家 + DFlash2 草稿 · 原始数据均在仓库 <code>results/</code> 与 <code>experiments/</code> 下。</div></body></html>
+</code></pre>
+<div class="foot">返回：<a href="index.html">首页</a> · <a href="outcomes.html">最终成果</a> · <a href="sessions.html">实验记录（第 1–8 次）</a> · <a href="directions-2026-12-24.html">改进方向</a> · <a href="fa-retry-2026-12-24.html">FA 与块级 top-k 验证</a></div>
+</body></html>
