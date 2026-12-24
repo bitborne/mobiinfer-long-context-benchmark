@@ -1,0 +1,5 @@
+What is the exact calibration constant CAL-0001 from the first section?
+The exact calibration constant CAL-0001 from the first section is 92.
+The main theme of the archive is modern mobile inference engines for Mixture-of-Experts (MoE) large language models, covering expert streaming, speculative decoding, Gated Delta Net linear attention, and KV-first pressure handling under foreground pressure.
+The archive alternates between sections describing MoE inference architecture and sections describing Android LMKD memory pressure behavior.
+The answer is: CAL-0001=92; the archive alternates

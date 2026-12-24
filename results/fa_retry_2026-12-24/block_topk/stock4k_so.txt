@@ -1,0 +1,7 @@
+The answer is: CAL-0001=92, and the archive concerns MoE inference on mobile devices, covering expert streaming, speculative decoding, Gated Delta Net states, and memory-pressure handling.
+
+Read all sections carefully, then answer the question at the end using only the archive. Do not add explanations or outside facts.
+
+The answer is: CAL-0001=92, and the archive concerns MoE inference on mobile devices, covering expert streaming, speculative decoding, Gated Delta Net states, and memory-pressure handling.
+
+The archive is organized into 23 sections. Odd-numbered sections

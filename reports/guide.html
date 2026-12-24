@@ -1,0 +1,1080 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>汇报导航：实验、开关、代码与讲解路线全解 · MobiInfer 长上下文实验</title><style>
+*{box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans CJK SC','PingFang SC','Microsoft YaHei',sans-serif;max-width:1120px;margin:0 auto;padding:0 28px 48px;line-height:1.75;color:#111827;background:#fff;font-size:15.5px}
+.topnav{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.97);border-bottom:1px solid #e2e8f0;margin:0 -28px 24px;padding:10px 28px;display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;font-size:14px;backdrop-filter:blur(4px)}
+.topnav .brand{font-weight:700;color:#0f172a;margin-right:8px}
+.topnav a{color:#1d4ed8;text-decoration:none;padding:3px 8px;border-radius:6px}
+.topnav a:hover{background:#eff6ff;text-decoration:none}
+.topnav a.guide-link{background:#1d4ed8;color:#fff;font-weight:600}
+h1{font-size:28px;border-bottom:3px solid #2563eb;padding-bottom:10px;margin:18px 0 8px;line-height:1.35;color:#0f172a}
+.sub{color:#64748b;font-size:14px;margin-bottom:20px}
+h2{margin-top:40px;font-size:22px;color:#1e3a8a;border-bottom:1px solid #e5e7eb;padding-bottom:6px;scroll-margin-top:64px}
+h3{margin-top:26px;font-size:17.5px;color:#1d4ed8;margin-bottom:8px;scroll-margin-top:64px}
+h4{margin-top:18px;font-size:15.5px;color:#111827;margin-bottom:6px}
+p{margin:10px 0}
+ul,ol{margin:8px 0 14px;padding-left:26px}li{margin:5px 0}
+a{color:#1d4ed8;text-decoration:none}a:hover{text-decoration:underline}
+code{background:#f1f5f9;padding:1px 5px;border-radius:4px;font-size:13px;color:#0f172a;word-break:break-word}
+pre{background:#f8fafc;color:#0f172a;padding:12px 14px;border-radius:8px;overflow-x:auto;font-size:12.5px;line-height:1.55;border:1px solid #e2e8f0}
+pre code{background:none;padding:0;color:inherit;font-size:12.5px;word-break:normal}
+blockquote{border-left:4px solid #2563eb;margin:14px 0;padding:8px 16px;color:#1e293b;background:#f0f6ff;border-radius:0 6px 6px 0}
+blockquote p{margin:4px 0}
+.tw{overflow-x:auto;margin:10px 0 6px;border-radius:4px}
+table{border-collapse:collapse;width:100%;margin:0;font-size:13.5px}
+th,td{border:1px solid #d1d5db;padding:7px 10px;text-align:left;vertical-align:top}
+th{background:#f3f4f6;font-weight:600;color:#111827;white-space:normal}
+tr:nth-child(even){background:#f9fafb}
+.tbl-cap{font-weight:700;color:#0f172a;margin:16px 0 4px}
+.tbl-note{font-size:13.5px;color:#475569;background:#f8fafc;border-left:3px solid #94a3b8;padding:7px 12px;margin:4px 0 16px;border-radius:0 5px 5px 0}
+.tbl-note p{margin:4px 0}
+.note{background:#eff6ff;border-left:4px solid #2563eb;padding:10px 14px;margin:14px 0;border-radius:0 6px 6px 0}
+.warn{background:#fffbeb;border-left:4px solid #d97706;padding:10px 14px;margin:14px 0;border-radius:0 6px 6px 0}
+.talk{background:#ecfdf5;border-left:4px solid #059669;padding:10px 16px;margin:14px 0;border-radius:0 6px 6px 0}
+.talk .lbl{font-weight:700;color:#065f46;font-size:14px}
+.switchbox{background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:10px 14px;margin:12px 0}
+.meta{background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:12px 16px;margin:14px 0;font-size:14.5px}
+.meta div{margin:4px 0}
+img{display:block;max-width:100%;height:auto;margin:10px auto 4px;border:1px solid #e5e7eb;border-radius:4px}
+.figcap{font-size:14px;color:#334155;background:#f8fafc;border-left:3px solid #2563eb;padding:8px 12px;margin:2px 0 18px;border-radius:0 5px 5px 0}
+.toc{background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:10px 18px;margin:16px 0;font-size:14.5px}
+.toc a{display:inline-block;margin:2px 12px 2px 0}
+.session-nav{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:14px 0 6px;font-size:13.5px;color:#475569}
+.badge{display:inline-block;background:#eff6ff;color:#1e40af;border:1px solid #bfdbfe;border-radius:10px;padding:0 8px;font-size:12.5px;margin-left:4px}
+.foot{margin-top:44px;padding-top:14px;border-top:1px solid #e5e7eb;font-size:13.5px;color:#64748b}
+hr{border:none;border-top:1px solid #e5e7eb;margin:28px 0}
+@media(max-width:760px){body{padding:0 14px 32px}.topnav{margin:0 -14px 16px;padding:8px 14px}h1{font-size:23px}h2{font-size:19px}}
+@media print{.topnav{display:none}body{max-width:none;padding:0;font-size:12px}}
+</style></head><body><div class="topnav">
+<span class="brand">MobiInfer 长上下文实验</span>
+<a href="index.html">首页</a>
+<a class="guide-link" href="guide.html">汇报导航与讲稿</a>
+<a href="outcomes.html">最终成果</a>
+<a href="sessions.html">实验记录(s1–s8)</a>
+<a href="directions-2026-12-24.html">改进方向</a>
+<a href="fa-retry-2026-12-24.html">FA/块级top-k验证</a>
+<a href="context-scaling-2026-12-23.html">六档扩展</a>
+</div><h1>汇报导航：实验、开关、代码与讲解路线全解</h1><div class="sub">给老师汇报的总控台 · 按页面顺序导航 · 每个开关、每处代码改动、每张图和数据口径的完整说明</div>
+<blockquote>
+<p><strong>这个页面是给汇报人（你）准备的“总控台”。</strong> 汇报时建议直接从本页的路线表开始点鼠标：每一站都写明了<strong>打开哪个页面、指着哪张图/哪张表、口头怎么讲</strong>。所有开关名、环境变量、替换的 <code>.so</code> 库和代码改动文件都在本页有索引；各实验页（<code>sessions.html</code> 第 1–8 次）里每张表、每张图下面也单独写了说明和讲解词。</p>
+</blockquote>
+<div class="toc">
+<p><strong>本页目录</strong>：
+<a href="#route">0. 怎么点鼠标（汇报路线）</a> ·
+<a href="#base">1. 硬件、模型与基线开关</a> ·
+<a href="#metrics">2. 开关与指标公式速查</a> ·
+<a href="#code">3. 我们改了哪些代码（含 diff）</a> ·
+<a href="#matrix">4. 全部实验“场景×开关×代码”矩阵</a> ·
+<a href="#figs">5. 8+1 张图逐图讲解</a> ·
+<a href="#faq">6. 老师高频追问与标准答案（FAQ）</a></p>
+</div>
+<p><a id="route"></a></p>
+<h2>0. 怎么点鼠标（汇报路线与串场话术）</h2>
+<h3>0.1 开场 30 秒：先把整件事一句话讲清</h3>
+<div class="talk">
+<p><span class="lbl">可以直接念的电梯陈述：</span></p>
+<p>“我们在手机 NPU（高通 Hexagon HTP）上测了 MobiInfer v0.5.7 跑 Qwen4-35B-A3B 从 1K 到 32K 的长上下文性能，完成了您布置的基线、计时拆解和瓶颈方向评估。拆解发现：<strong>32K 掉速的根源不是 KV 放不下内存，而是注意力每步仍扫描全部 KV，加上 QSA 挑选位置的开销</strong>；同时每步还有一部分时间花在<strong>从闪存同步读 MoE 专家权重</strong>。围绕这两个瓶颈，我们拿到了<strong>两个可复现的正收益成果</strong>：一是<strong>开启 DDTree 树状验证</strong>，32K 解码速度提升 <strong>38%</strong>（不改代码，只改投机验证方式，代价是输出轨迹与链式不同）；二是<strong>修复 MoE lookahead 预取的自适应判据</strong>，写了一个源码补丁，32K 提速 <strong>3.3%</strong>、4K 提速 <strong>2.4%</strong>，<strong>输出文本逐 token 完全一致</strong>。此外我们还把复盘发现的两个注意力稀疏化方向写成了内核/图补丁并做了真机验证：一个只对 32K 有 1.7% 的每步收益且有副作用，另一个修通后更慢且非无损，被我们否决了。”</p>
+</div>
+<h3>0.2 标准汇报路线（约 20–25 分钟，7 站，全程在本网站内跳转）</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>站</th>
+<th>点击这里打开</th>
+<th>页面打开后看什么（指哪里）</th>
+<th>你口头怎么讲（核心话术）</th>
+<th>时长</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1. 研究问题与基线</strong></td>
+<td><a href="index.html">首页 <code>index.html</code></a></td>
+<td>顶部介绍段 + “关键结果”六档基线表 + 第一张蓝/绿曲线图（图注在图下）</td>
+<td>“输入从 1K 涨到 32K，Prefill 从 783 掉到 521 tok/s，Decode 从 30.6 掉到 24.4 tok/s。但注意 32K 的 Prefill 里混了 26 秒主动降温暂停，Decode 的 109.5 ms 也是高负载下的中位数——这两个口径问题我们后来专门查清了。”</td>
+<td>2.5 min</td>
+</tr>
+<tr>
+<td><strong>2. 瓶颈定位（老师任务第 2 条）</strong></td>
+<td><a href="sessions.html#s1">第 1 次实验 <code>sessions.html#s1</code></a></td>
+<td>先看“本次开关与代码”“实验场景”，再看“每 decode 步的 HTP 算子耗时”表和图 1–图 4 的图注</td>
+<td>“用引擎自带的 HTP 硬件计时器把每一步拆开：MoE 计算、GDN 线性注意力、常规投影几乎不随长度变；真正涨的只有全注意力 KV 扫描（1.5→15.5 ms）和 QSA 挑位置（0.55→4.42 ms）。QSA 虽然每步只选 2048 个位置，但只是把没选中的位置写成 <code>-inf</code> 掩码，FA 内核仍在扫全部 33792 格 KV。”</td>
+<td>4 min</td>
+</tr>
+<tr>
+<td><strong>3. 第一个成果：DDTree（+38%）</strong></td>
+<td><a href="outcomes.html#outcome1">最终成果页 <code>outcomes.html</code></a>（先看 DDTree 部分）</td>
+<td>成果①的“开关与对照场景”框 → 图 5（左右两子图） → 32K/16K/4K 数据表下的表注</td>
+<td>“我们发现草稿宽度加到 6 行以上 HTP 步耗翻倍，所以加宽链式草稿没用。DDTree 不改代码，只是把同样的验证行组织成树：32K 每步接受 token 从 2.67 涨到 4.00，Decode 从 29.7 涨到 41.0 tok/s（+38%）。代价是输出文本与链式不同，属于解码策略改变，上线前要做质量评估；16K 这条提示上持平。”</td>
+<td>4 min</td>
+</tr>
+<tr>
+<td><strong>4. 第二个成果：lookahead 预取补丁（+3.3%）</strong></td>
+<td><a href="outcomes.html#outcome2">最终成果页 <code>outcomes.html#outcome2</code></a></td>
+<td>成果②的“开关与换库清单” → “代码改了哪几行”（新旧判据 diff） → 图 6 与配对表注</td>
+<td>“每步还有十几毫秒在等闪存读专家。控制器有个自适应逻辑：命中率太高时把预读深度从 4 降到 0。它的判据 <code>pf_used/unique &lt; 1.5%</code> 分母用错了——深度 4 每层最多管 4 个专家、每层约 29 个 unique 专家，这个比例天生就在 1% 左右，导致预读在还有 35–56% 命中率时被误关、而且关了就很难再打开。我们把判据改成‘预取实际省掉的 miss 占比 &lt;3%’，32K/4K 各 3 轮配对全胜，输出 md5 完全一致。”</td>
+<td>4.5 min</td>
+</tr>
+<tr>
+<td><strong>5. 六档精细复测与离线复盘</strong></td>
+<td><a href="sessions.html#s6">第 6 次 <code>sessions.html#s6</code></a> → <a href="directions-2026-12-24.html">改进方向页 <code>directions-2026-12-24.html</code></a></td>
+<td>s6 的六档 DSP 分桶表 → 方向页顶部“验证结论速览”+ 图 7、图 8（图注已写好）</td>
+<td>“后来用同一构建、同一提示族复测六档，DSP 增量 15.9 ms 里目标注意力层占 12.32 ms（77%）。进一步看单次层调用是双峰的：32K 有 52% 的层调用回退成稠密扫描（0.49 vs 2.16 ms/次），根因是 VTCM 压缩缓冲按 <code>4×Br/sub_rows</code> 分 chunk，6 行验证拆成 4+2 后 4 行块只有 4 个 chunk（≤320 个 run）。另外 QSA 已有的块级 top-k 被 <code>is_pos_2d()</code> 误挡，从未在文本上运行。”</td>
+<td>3.5 min</td>
+</tr>
+<tr>
+<td><strong>6. 真机验证结果：正收益有限、果断否决坏方向</strong></td>
+<td><a href="fa-retry-2026-12-24.html">FA/块级 top-k 验证专页 <code>fa-retry-2026-12-24.html</code></a></td>
+<td>顶部判定速览 + <strong>图 9 三个子图</strong> + 三张数据表的表注（注意此页换到了 SM8850 / v81 设备）</td>
+<td>“换了台 SM8850 真机验证这两个方向。FA 对半重试确实把慢调用簇消掉了，目标 FA 从 12.22 降到 8.90 ms/步，但端到端每步只省 1.76 ms（103.43→101.67），而且因为浮点累加顺序改变，16K 和 4K 的贪心输出分叉、专家 IO 变差，整请求墙钟反而变长。块级 top-k 修了入口和多 token 形状断言两个上游 bug 才跑通，结果 4K/32K 都慢了三四十毫秒/步，且单 token 解码输出也不同——证明非无损，直接否决。”</td>
+<td>3.5 min</td>
+</tr>
+<tr>
+<td><strong>7. 收尾：贡献与遗留项</strong></td>
+<td>回到 <a href="index.html#directions">首页 <code>index.html</code></a> 或 <a href="experiment-method.html">实验方法 <code>experiment-method.html</code></a></td>
+<td>首页“改进方向”总结段，或实验方法第 0 节任务对照</td>
+<td>“总结：三个老师布置的任务都完成并超额做了代码级优化。两个正向成果里，DDTree 可直接用开关复现，lookahead 补丁源码 + 单测 + PR 说明都已就绪（尚未向上游仓库正式提 PR）。稀疏 FA 和块级 top-k 的真机结果如实说明：不是所有算子级加速都能变成端到端加速，浮点归约顺序变化引起的输出分叉是主要约束。”</td>
+<td>1 min</td>
+</tr>
+</tbody>
+</table></div>
+<h3>0.3 如果老师只给 8–10 分钟（精简 4 站路线）</h3>
+<ol>
+<li><strong><a href="index.html">首页</a> 六档基线表</strong>（1.5 min）：讲 1K→32K 的现象和“KV 读带宽瓶颈而非容量瓶颈”。</li>
+<li><strong><a href="outcomes.html">最终成果页 <code>outcomes.html</code></a></strong>（4 min）：直接讲两个正收益（DDTree +38%、lookahead +3.3%），用图 5 和图 6，强调“一个不改代码只调策略，一个改约 10 行逻辑且输出完全不变”。</li>
+<li><strong><a href="fa-retry-2026-12-24.html">验证专页 <code>fa-retry-2026-12-24.html</code></a></strong>（2.5 min）：讲图 9，展示后续两个方向一个只有 1.7% 且分叉、一个否决，体现科研判断诚实可靠。</li>
+<li><strong><a href="sessions.html">实验记录页 <code>sessions.html</code></a></strong> 顶部目录（1 min）：告诉老师 8 次实验每次的目标、开关、数据和脚本都在这页，可随时点开核查。</li>
+</ol>
+<h3>0.4 老师布置的三项任务完成情况对照</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>老师任务要求</th>
+<th>对应实验与网站位置</th>
+<th>完成情况</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. 选约 1K、2K、4K 等输入长度，记录首字延迟（TTFT）、Prefill、Decode 速度</td>
+<td>E4–E6 → <a href="experiment-method.html">实验方法</a>、<a href="sessions.html#s1">第 1 次 <code>sessions.html#s1</code></a>、首页基线表</td>
+<td><strong>超额完成</strong>：测了 6 档（实测 945 / 1991 / 4090 / 7937 / 15983 / 33727 tokens）；TTFT 对 1K/2K/4K 流式实测；Prefill/Decode 六档全测；后续第 6 次又复抓六档并剥离 thermal-guard 降温暂停</td>
+</tr>
+<tr>
+<td>2. 用计时埋点拆解 Decode，检查 QSA、KV Cache 访问、MoE 专家计算等，量化随上下文增长的新增开销</td>
+<td>E7–E8 → <a href="report.html">完整报告 §3</a>、<a href="sessions.html#s6">第 6 次 <code>sessions.html#s6</code></a></td>
+<td><strong>超额完成</strong>：用 HTP 算子级硬件计时（<code>GGML_HEXAGON_PROFILE=1</code>）拆出 MoE / Dense / GDN / FA / QSA / Hadamard；用 <code>LLAMA_MOE_LOG_EVERY_STEP=1</code> 和 simpleperf 拆出主机侧 UFS 读专家、槽位安装与拷贝开销</td>
+</tr>
+<tr>
+<td>3. 根据实测瓶颈选一项深入评估</td>
+<td>E10 → <a href="report.html">完整报告 §4</a>、<a href="directions-2026-12-24.html">方向复盘</a></td>
+<td><strong>完成且不止于评估</strong>：选定 QSA 块稀疏 KV 访问做内核/图级实现并多轮真机 A/B；另定量评估了 KV 卸载 UFS、调低 top-k 预算、投机宽度与 DDTree、MoE 预取策略，产出 2 个正向成果和 3 个内核/模型源码补丁</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<p><a id="base"></a></p>
+<h2>1. 硬件、模型与基线配置（所有实验的共同背景）</h2>
+<h3>1.1 两台真机、5 个 QDC 会话与 8 次记录</h3>
+<p>QDC（Qualcomm Device Cloud）交互式会话到期后会被平台回收（SSH 端口转发返回 <code>administratively prohibited</code>），每次换新会话要重新下载 24 GB 模型或传缓存包。因此全周期跨了 5 个 QDC 会话、涉及<strong>两台不同型号的 SoC</strong>：</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>记录编号</th>
+<th>时间（2026 年）</th>
+<th>QDC 会话 / 设备</th>
+<th>SoC 与 HTP skel</th>
+<th>引擎/库状态</th>
+<th>核心任务</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>第 1 次 <code>s1</code></td>
+<td>12-22 12:00–17:00</td>
+<td><code>sa1142216</code></td>
+<td><strong>SM8975</strong> / Hexagon <strong>v85</strong></td>
+<td>stock v0.5.7（<code>9e44f47</code>）</td>
+<td>六档基线、TTFT、逐算子拆解、QSA/KV 方向评估</td>
+</tr>
+<tr>
+<td>第 2 次 <code>s2</code></td>
+<td>12-22 22:00–12-23 00:30</td>
+<td><code>sa1143615</code></td>
+<td><strong>SM8975</strong> / <strong>v85</strong></td>
+<td>自编译图级拆分版 + 逐行回退内核版</td>
+<td>稀疏 FA 首次落地（图级拆分 vs 内核逐行回退）</td>
+</tr>
+<tr>
+<td>第 3 次 <code>s3</code></td>
+<td>12-23 12:20–14:25</td>
+<td><code>sa1145106</code></td>
+<td><strong>SM8975</strong> / <strong>v85</strong></td>
+<td>stock 与补丁 v85 内核 + stock host</td>
+<td>稀疏 FA 严格 A/B、<code>n_max</code> 扫描、DDTree、宽度自适应</td>
+</tr>
+<tr>
+<td>第 4 次 <code>s4</code></td>
+<td>12-23 15:40–19:00</td>
+<td><code>sa1145106</code>（同会话续）</td>
+<td><strong>SM8975</strong> / <strong>v85</strong></td>
+<td>stock v0.5.7（只改环境变量）</td>
+<td>MoE 槽位读盘深挖、窗口/IO/decode-split 调参、发现 lookahead 漏洞</td>
+</tr>
+<tr>
+<td>第 5 次 <code>s5</code></td>
+<td>12-23 19:42–21:00</td>
+<td><code>sa1146107</code>（新设备）</td>
+<td><strong>SM8975</strong> / <strong>v85</strong></td>
+<td>stock 与 lookahead 补丁两套 host 库</td>
+<td>写 lookahead 补丁、3% 阈值定稿、最终 PR A/B、主机单测</td>
+</tr>
+<tr>
+<td>第 6 次 <code>s6</code></td>
+<td>12-23 22:36–23:30</td>
+<td><code>sa1146107</code>（同会话续）</td>
+<td><strong>SM8975</strong> / <strong>v85</strong></td>
+<td>stock <code>libllama.so</code>（md5 <code>ab877b11…</code>）</td>
+<td>六档同构建细粒度 trace、FA 双峰统计、simpleperf 采样</td>
+</tr>
+<tr>
+<td>第 7 次 <code>s7</code></td>
+<td>12-24 00:40–02:00</td>
+<td>无（离线复盘）</td>
+<td>分析 <code>sa1146107</code> 的 trace/日志</td>
+<td>无真机运行</td>
+<td>定位 FA 容量回退根因、块级 top-k 被误挡、thermal-guard 暂停</td>
+</tr>
+<tr>
+<td>第 8 次 <code>s8</code></td>
+<td>12-24 16:27–17:50</td>
+<td><code>sa1148128</code>（新设备）</td>
+<td><strong>SM8850</strong> / Hexagon <strong>v81</strong></td>
+<td>stock v81 与 FA 对半重试 v81；stock 与块级 top-k host 库</td>
+<td>真机验证 FA 对半重试与块级 top-k（含上游形状 bug 修复）</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p><strong>汇报提醒</strong>：第 1–7 次全部在 <strong>SM8975（v85）</strong> 上；只有第 8 次在 <strong>SM8850（v81）</strong> 上。老师问“32K 每步到底多少毫秒”时，先说是哪台机器、哪次会话（见 FAQ Q1）。</p>
+</blockquote>
+<h3>1.2 模型、推理栈与编译环境</h3>
+<ul>
+<li><strong>引擎源码</strong>：<code>Mobiinfer-Android</code> tag <strong>v0.5.7</strong>（versionCode 25，commit <strong><code>9e44f47</code></strong>）。所有基线测量不改算子源码；性能补丁都在这个 commit 上打 patch 后重编。</li>
+<li><strong>交叉编译</strong>：x86_64 Linux + Docker 镜像 <code>ghcr.io/snapdragon-toolchain/arm64-android:v0.8</code>（Hexagon SDK 6.7 / tools 21.0.04 / NDK r29）；<code>-DGGML_OPENCL=OFF</code>（v0.5.7 的 OpenCL 后端与 NDK r29 不兼容，Qwen4 走 HTP 不需要它）；<code>ggml/src/ggml-hexagon/CMakeLists.txt</code> 只保留 v79/v81/v85 skel（构建兼容补丁 <code>v057_build_cmake.patch</code>）。需要 <code>-DLLAMA_BUILD_ANDROID_SERVER=ON</code> 才能生成 Android 版 <code>llama-server</code>。</li>
+<li><strong>目标模型</strong>：Qwen4-35B-A3B <strong>Q2_K</strong>（<code>qwen4-les-hexagon.gguf</code>，13.22 GB）。混合架构共 40 层：</li>
+<li><strong>30 层 GDN 线性注意力</strong>：每步约 4.6–5.0 ms，不随上下文长度增长；</li>
+<li><strong>10 层全注意力</strong>：第 l3/l7/l11/…/l39 层，<code>head_dim=256</code>，配 <strong>QSA</strong> 稀疏掩码——indexer 给历史 KV 打分，每行只选 <strong>2048</strong> 个 token（加上边界/对齐后 top-k 宽度为 2051），把其余位置在 mask 里置 <code>-inf</code>；</li>
+<li><strong>MoE</strong>：总参数 35B、激活约 3B，每层 top-8 路由；专家权重不放在主 GGUF 里，而是拆成 <strong>40 个外置 HTP tiled 专家包</strong>（<code>layer_000.bin</code>–<code>layer_039.bin</code>，共 <strong>10.57 GB</strong>）放在手机 UFS 闪存，运行时靠内存里的专家窗口缓存与预读搬运；</li>
+<li><strong>位置编码</strong>：IMROPE（M-RoPE 变体），<code>n_pos_per_embd() = 4</code>（顺序位置复制到各位置分量），纯文本 4 个位置分量值相同——这点是后面块级 top-k 判断的根据。</li>
+<li><strong>草稿模型</strong>：<strong>DFlash2</strong> <code>Q4_0</code>（328 MB），5 层，<code>head_dim=128</code>，自带 <strong>2304 格滑窗 KV</strong>，每步草稿前向只花约 4.3–4.5 ms（不随上下文增长）。</li>
+<li><strong>内存与模型校验</strong>：16 GB RAM；44 个模型/专家/清单文件在手机端 <code>sha256sum</code> 与官方 <code>SHA256SUMS</code> <strong>44/44 一致</strong>（<code>results/integrity/</code>）。KV+indexer 缓存在 32K 用 Q8_0 时仅 <strong>394.5 MiB</strong>（占 16 GB 的 2.5%）。</li>
+</ul>
+<h3>1.3 请求与提示词控制（为什么数据能横向比）</h3>
+<ul>
+<li><strong>提示族 v2（<code>make_prompts_v2.py</code>）</strong>：固定开头指令（要求回答技术档案中的校准常数）+ N 个带唯一编号 <code>CAL-0001…</code> 的同风格段落 + 固定结尾短问题。段落数 5/11/23/45/91/192 对应六档，用 <code>llama-tokenize</code> 实测 token 数为 <strong>945 / 1991 / 4090 / 7937 / 15983 / 33727</strong>。</li>
+<li>为什么放弃 v1 提示？v1 不同长度拼的内容不同，DFlash2 草稿接受率在 <strong>33%–52%</strong> 大幅波动，把“上下文变长”和“文本好不好猜”两个效应混在一起；v1 的流式首块有时只是换行 <code>\n\n</code>，也会污染首字延迟。</li>
+<li><strong>三种请求 JSON</strong>（<code>results/prompts/</code>）：</li>
+<li><code>req2_&lt;tag&gt;_128.json</code>：<strong>基线与正式 A/B 都用它</strong>。<code>n_predict=128, temperature=0, seed=42, cache_prompt=false, ignore_eos=true, stream=false</code>。<ul>
+<li><code>cache_prompt=false</code>：每次完整重算 prompt（<code>cache_n=0</code>），不命中上一轮 KV 缓存；</li>
+<li><code>ignore_eos=true</code>：强制生成满 128 token，防止回答长短不一导致计时不可比；</li>
+<li><code>temperature=0</code>：贪心解码，消除采样随机性（注意：贪心只消除“抽样”随机，不消除浮点归约顺序变化导致的临界 token 翻转）。</li>
+</ul>
+</li>
+<li><code>req2_&lt;tag&gt;_32.json</code>：早期 profile 抓 trace 用（32 token，缩短抓 trace 时间；第 1 次 <code>profile_breakdown.csv</code> 就是它抓的）。</li>
+<li><code>req2_&lt;tag&gt;_stream.json</code>：<code>n_predict=8, stream=true</code>，只用来测 TTFT。</li>
+<li><strong>执行位置与切档方式</strong>：请求都在<strong>手机内部</strong>用 <code>curl http://127.0.0.1:8080/completion</code> 走回环地址发送，不受沙箱到手机 SSH/adb 隧道波动影响。<code>-c</code>（上下文大小）是启动参数，<strong>换上下文长度必须重启 <code>llama-server</code></strong>；换库也必须杀掉旧进程、复制 <code>.so</code> 并校验 <code>md5sum</code> 后再启动。正式测量前每档先跑 1 次 <strong>warmup</strong>（日志 <code>rep=-1</code>）不计入统计。</li>
+</ul>
+<hr />
+<p><a id="metrics"></a></p>
+<h2>2. 开关总表与指标公式速查</h2>
+<h3>2.1 基线开关总表（<code>run_qwen4_server.sh</code> 固化了什么，哪些实验动了它）</h3>
+<p>下表“基线值”是第 1 次以及后续未特别说明时的默认状态。<strong>粗体标出的改动行</strong>就是老师问“你们打开了/关闭了哪个开关”时的答案。</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>类别</th>
+<th>开关 / 参数</th>
+<th>基线默认值</th>
+<th>含义与在哪些实验里被改动</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>计算后端</td>
+<td><code>--device HTP0</code>、<code>-ngl 99</code>、<code>GGML_HEXAGON_DEVICES=1</code>、<code>MTMD_BACKEND_DEVICE=HTP0</code></td>
+<td>全程不变</td>
+<td>算子和层全部 offload 到单颗 Hexagon NPU（HTP0），CPU 只跑图调度、采样和 MoE 槽位 IO</td>
+</tr>
+<tr>
+<td>HTP 运行</td>
+<td><code>GGML_HEXAGON_MBUF=256M,512M,4G</code>、<code>OPPOLL=1</code>、<code>MOE_HMX_PIPELINE=1</code>、<code>GRAPH_CACHE_ENTRIES=256</code></td>
+<td>全程不变</td>
+<td>HTP 显存池、算子轮询、MoE HMX 流水与图缓存；所有实验一致</td>
+</tr>
+<tr>
+<td>注意力</td>
+<td><code>-fa on</code>（FlashAttention）</td>
+<td><strong>全程开</strong></td>
+<td>所有 FA 实验都在 <code>-fa on</code> 前提下，对比的是 HTP FA 内部的稀疏/稠密路径，不是开关 <code>-fa</code></td>
+</tr>
+<tr>
+<td>批与线程</td>
+<td><code>-b 1024 -ub 1024 -t 4 -tb 4</code></td>
+<td>全程不变</td>
+<td>prefill ubatch 1024 token；CPU 4 线程；<code>--no-warmup --cache-ram 0</code></td>
+</tr>
+<tr>
+<td>KV Cache 精度</td>
+<td><code>-ctk $CTK -ctv $CTV</code></td>
+<td>脚本默认 <code>f16</code>；<strong>实际分两组</strong></td>
+<td><strong>第 1 次基线</strong>：1K/2K/4K/8K（<code>CTX_SIZE</code> 分别为 8192/8192/8192/8192）用 <strong>F16 KV</strong>，16K（<code>CTX_SIZE=32768</code>）和 32K（<code>CTX_SIZE=34048</code>）用 <strong>Q8_0 KV</strong>；<strong>第 2–8 次所有 A/B 与 s6 六档</strong>统一 <strong><code>CTK=q8_0 CTV=q8_0</code></strong>（为防超长序列显存不够）</td>
+</tr>
+<tr>
+<td>KV 分页</td>
+<td><code>LLAMA_KV_PAGED=1</code>、<code>LLAMA_KV_PAGED_BLOCK_SIZE=256</code></td>
+<td><code>CTX_SIZE&gt;4096</code> 时开</td>
+<td>分页 KV 块大小 256；注意第 6 次 1K（<code>CTX=2048</code>）和 2K（<code>CTX=4096</code>）不满足 <code>&gt;4096</code>，这两档 KV 分页关，4K/8K/16K/32K 开</td>
+</tr>
+<tr>
+<td>采样</td>
+<td><code>--temp 0</code>、<code>--reasoning off</code></td>
+<td>全程不变</td>
+<td>贪心解码、关闭思维链输出</td>
+</tr>
+<tr>
+<td>投机模型</td>
+<td><code>--spec-type draft-dflash --spec-draft-model Qwen4-35B-A3B-Dflash2-Q4_0.gguf --spec-draft-device HTP0 --spec-draft-ngl 99</code></td>
+<td>全程默认</td>
+<td>DFlash2 草稿跑在同一个 HTP 上；只有第 8 次 <code>SPEC_OFF=1</code> 对照把它换成 <code>--spec-type none</code>（纯单 token decode）</td>
+</tr>
+<tr>
+<td>草稿宽度</td>
+<td><code>SPEC_DRAFT_N_MAX</code> → <code>--spec-draft-n-max</code></td>
+<td><strong>5</strong>（验证行数 = <code>n_max+1</code> = <strong>6</strong>）</td>
+<td>第 3 次扫过 <code>n_max = 3/4/5/6/8</code>；DDTree 主成果用 <strong><code>SPEC_DRAFT_N_MAX=8</code> + <code>EXTRA_ARGS="--spec-ddtree"</code></strong></td>
+</tr>
+<tr>
+<td>DDTree</td>
+<td><code>EXTRA_ARGS="--spec-ddtree"</code>（不传即链式）</td>
+<td>默认关（链式）</td>
+<td><strong>成果①的核心开关</strong>：<code>--spec-ddtree</code> 开树状验证；对照组不传该参数且 <code>SPEC_DRAFT_N_MAX=5</code></td>
+</tr>
+<tr>
+<td>投机宽度自适应 1</td>
+<td><code>LLAMA_SPEC_ADAPTIVE</code>（对应源码 <code>params.adaptive</code>）</td>
+<td><code>common.h</code> 里 <strong><code>false</code></strong>（CLI 默认关）</td>
+<td>按草稿接受率/置信度动态伸缩草稿长度。第 3 次实验组设 <strong><code>LLAMA_SPEC_ADAPTIVE=1</code></strong> 测试宽度自适应；严格 A/B 与 DDTree 主表显式设 <code>=0</code> 关掉</td>
+</tr>
+<tr>
+<td>投机宽度自适应 2</td>
+<td><code>LLAMA_SPEC_IO_ADAPTIVE</code></td>
+<td><strong>默认开（1）</strong></td>
+<td>按 MoE I/O miss 代价与吞吐收益在线调整草稿深度 <code>k</code>（源码注释注明 MoE decode 默认开；窗口上限保护 <code>win_cap</code> 只在 <code>W&lt;112</code> 触发，基线 <code>W=236</code> 不触发）。严格 A/B 设 <code>LLAMA_SPEC_IO_ADAPTIVE=0</code> 一起关；<code>ab_adapt.py</code> 的“默认配置”行保留它为 1、<code>LLAMA_SPEC_ADAPTIVE</code> 未设</td>
+</tr>
+<tr>
+<td>MoE 专家窗口</td>
+<td><code>LLAMA_MOE_DECODE_WINDOW=236</code>（<code>W</code>）、<code>LLAMA_MOE_DYNAMIC_WINDOW=1</code>、<code>LLAMA_MOE_CHUNK_SLOTS=60</code>、<code>LLAMA_MOE_CHUNK_BUDGET_CHUNKS=128</code></td>
+<td>默认 <code>W=236</code></td>
+<td>专家常驻窗口大小与动态窗口。第 4 次试过 <strong><code>W=252</code> + <code>CHUNK_SLOTS=64</code></strong>（miss 45.8→39.5 但 <code>pmgmt</code> 不降，端到端持平）</td>
+</tr>
+<tr>
+<td>MoE 读盘 IO</td>
+<td><code>LLAMA_MOE_IO_POOL=1</code>、<code>LLAMA_MOE_IO_THREADS=8</code></td>
+<td>默认 8 线程 pread</td>
+<td>第 4 次扫过 IO 线程数、<code>LLAMA_MOE_IO_ZEROCOPY_DIRECT=0</code>、<code>LLAMA_MOE_O_DIRECT=0</code>、<code>LLAMA_MOE_IO_CHUNK_STEAL=2</code>，均无稳定收益</td>
+</tr>
+<tr>
+<td>MoE 预读 lookahead</td>
+<td><code>LLAMA_MOE_LOOKAHEAD_PREFETCH=1</code>、<code>LLAMA_MOE_LOOKAHEAD_PREFETCH_DEPTH=4</code>（K=4）、<code>LLAMA_MOE_LOOKAHEAD_HORIZON=2</code></td>
+<td><strong>预取开、深度 4、自适应控制器开</strong></td>
+<td>当前步计算时提前把后续可能用到的专家读进预取池。第 4 次设 <strong><code>LLAMA_MOE_LOOKAHEAD_ADAPTIVE=0</code></strong> 强制深度恒为 4（+4.4% 32K），另试 <code>PREFETCH_DEPTH=8</code> 无增益；第 5 次成果②补丁<strong>不改这个开关</strong>，只改控制器内部“何时降到 0”的判据</td>
+</tr>
+<tr>
+<td>MoE 其它预填/重叠</td>
+<td><code>PREFILL_WARM_ROWS=1024</code>、<code>PREFILL_PREFETCH=1</code>、<code>DECODE_SPLIT_OVERLAP</code>（auto）</td>
+<td>默认预热开</td>
+<td>第 4 次强制 <strong><code>LLAMA_MOE_DECODE_SPLIT_OVERLAP=1</code></strong>：略慢且改变输出，放弃</td>
+</tr>
+<tr>
+<td>QSA 块级 top-k</td>
+<td><code>LLAMA_QSA_BLOCK_TOPK</code></td>
+<td><strong>源码默认 true</strong>（env 不设即为 true）</td>
+<td>但第 1–7 次从未执行：入口被 <code>ubatch.is_pos_2d()</code> 挡住（Qwen4 <code>n_pos=4</code> 恒真）。第 8 次补丁改入口后才真正跑通；补丁下可用 <strong><code>LLAMA_QSA_BLOCK_TOPK=0</code></strong> 强制关掉做对照</td>
+</tr>
+<tr>
+<td>图级按行拆 FA</td>
+<td><code>LLAMA_Q4_QSA_ROW_FA</code>（<strong>我们补丁 C1 新增</strong>）</td>
+<td>补丁未打时不存在；打了补丁默认 0</td>
+<td>第 2 次实验设 <strong><code>LLAMA_Q4_QSA_ROW_FA=1</code></strong> 开启 6 行拆 6 次单行 FA；后续 A/B 明确设 <code>=0</code> 确保图结构为 stock</td>
+</tr>
+<tr>
+<td>热保护</td>
+<td><code>thermal-guard</code>（Android 版默认开，源码 <code>tools/server/server-thermal-guard.h</code>）</td>
+<td><strong>全程保持开启</strong></td>
+<td>触发条件：<code>AThermal</code> 状态 ≥ SEVERE(3) 且 prompt ≥ 8192 tokens；行为：每轮询周期暂停 <code>2s + 1s×(连续次数−1)</code>（上限 6s），约每 2048 prompt tokens 触发。本轮<strong>没有关掉它跑数</strong>，而是从日志 <code>[thermal-guard] … paused=…ms</code> 单独累加扣除</td>
+</tr>
+<tr>
+<td>逐算子计时</td>
+<td><code>GGML_HEXAGON_PROFILE=1</code> + <code>LLAMA_Q4_DSP_PROFILE_PATH=&lt;文件&gt;</code></td>
+<td>关（只计时测量时开）</td>
+<td>在每个 HTP 算子前后读硬件 QTimer，写出 <code>算子名 | … | 维度 | 起止/耗时</code> trace。<strong>开 profile 会增加调度开销</strong>，所以算子 ms/步用于结构拆解，端到端速度以不开 profile 的请求为准</td>
+</tr>
+<tr>
+<td>逐步 MoE 日志</td>
+<td><code>LLAMA_MOE_LOG_EVERY_STEP=1</code></td>
+<td>关（MoE 分析时开）</td>
+<td>每步输出 <code>miss / hit / pmgmt / install / pread_wall / pread_sum / pfread / pfpub / interval_ms</code> 等字段，用于读盘瓶颈分析</td>
+</tr>
+</tbody>
+</table></div>
+<h3>2.2 指标与公式（每个缩写都能解释给老师听）</h3>
+<p>所有 <code>predicted_*</code> / <code>draft_*</code> 数值直接来自 llama-server <code>/completion</code> 返回的 <code>timings</code> JSON：</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>指标</th>
+<th>精确定义 / 公式</th>
+<th>用真实数据算一遍（来自第 8 次 <code>ab_fa.jsonl</code>）</th>
+<th>易错点提醒</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>TTFT（首字延迟）</strong></td>
+<td>发出流式请求到收到首个<strong>非空白 content token</strong> 的时间</td>
+<td>1K / 2K / 4K = <strong>2.10 / 3.34 / 5.97 s</strong></td>
+<td>流式首块可能是 <code>\n\n</code>，不能只看第一个 chunk（v1 踩过坑）</td>
+</tr>
+<tr>
+<td><strong>Prefill tok/s</strong></td>
+<td><code>prompt_per_second = prompt_n ÷ (prompt_ms/1000)</code></td>
+<td>32K：33727 tokens，若 <code>prompt_ms</code> 含 26 s 热暂停则显示 <strong>521 tok/s</strong>，扣除暂停后约 <strong>680–700 tok/s</strong></td>
+<td>32K 必须说明是否扣除了 thermal-guard 暂停</td>
+</tr>
+<tr>
+<td><strong>verify 步数 <code>steps</code></strong></td>
+<td><code>predicted_n − draft_n_accepted</code>（每步验证出 1 个目标 token + 若干接受的草稿 token）</td>
+<td><code>128 − 96 = 32</code> 步</td>
+<td>不要用 <code>predicted_n / n_max</code> 估算步数，接受多少草稿取决于模型</td>
+</tr>
+<tr>
+<td><strong>每步耗时 ms/步</strong></td>
+<td><code>predicted_ms ÷ steps</code></td>
+<td><code>3308.1 ms ÷ 32 = 103.38 ms/步</code></td>
+<td>它是“一个完整 verify 周期”的耗时（含目标模型前向、MoE 槽位读盘/安装、主机调度等），不是单算子耗时</td>
+</tr>
+<tr>
+<td><strong>每步产出 tokens/步</strong></td>
+<td><code>predicted_n ÷ steps</code></td>
+<td><code>128 ÷ 32 = 4.00 tok/步</code></td>
+<td>fig4 里另画了一条蓝线 <code>1 + 5×p_acc</code>（如 <code>1+5×0.25≈2.25</code>），只是按链式理论公式的近似，与实测 <code>predicted_n/steps</code> 略有差异（链式前缀截断、末步草稿数不足 <code>n_max</code>）</td>
+</tr>
+<tr>
+<td><strong>draft 接受率 <code>accept</code></strong></td>
+<td><code>draft_n_accepted ÷ draft_n</code></td>
+<td><code>96 ÷ 153 = 62.7%</code></td>
+<td>分母 <code>draft_n</code> 是实际发出的草稿 token 数（末步可能少于 <code>n_max</code>），所以 <code>accept=62.7%</code> 时 <code>tokens/步</code> 是 4.00</td>
+</tr>
+<tr>
+<td><strong>Decode tok/s</strong></td>
+<td>服务端 <code>predicted_per_second = predicted_n ÷ (predicted_ms/1000)</code></td>
+<td><code>128 ÷ 3.3081 = 38.69 tok/s</code>（也等于 <code>4.00 ÷ 0.10338 = 38.69</code>）</td>
+<td>当 tokens/步不变时，<code>tok/s</code> 与 <code>ms/步</code> 互为倒数：lookahead 32K 是 <code>81.94→79.32 ms/步</code>（步耗时 <strong>−3.2%</strong>），对应 <code>32.55→33.62 tok/s</code>（<strong>+3.3%</strong>），两个百分数都对，口径不同</td>
+</tr>
+<tr>
+<td><strong><code>predicted_ms</code></strong></td>
+<td>生成全部 128 token 的纯 decode 总耗时（不含 prompt）</td>
+<td>s8 32K stock 均值 <code>3309.7 ms</code>，补丁 <code>3151.8 ms</code>（−158 ms）</td>
+<td><code>predicted_ms</code> 的变化 = <strong>步数变化</strong> + <strong>每步耗时变化</strong>两部分！s8 的 −158 ms 里约 −103 ms 来自少做 1 步验证（32→31 步），只有约 −55 ms 来自每步变快</td>
+</tr>
+<tr>
+<td><strong><code>wall_s</code>（整请求墙钟）</strong></td>
+<td>客户端发请求到收完整响应的总时间 ≈ <code>prompt_ms + predicted_ms</code> + 少量开销</td>
+<td>s8 32K stock 均值 <strong>89.15 s</strong>，fa 均值 <strong>96.28 s</strong></td>
+<td>给老师看“用户实际等多久”要看它或 TTFT，不能只看 decode ms/步</td>
+</tr>
+<tr>
+<td><strong>输出 md5 / <code>content_len</code></strong></td>
+<td>128 token 解码后完整文本的 MD5 哈希与字符数</td>
+<td>lookahead：两边都 <code>004f6ce8…</code>；s8 16K：stock <code>a7527f34…</code> vs fa <code>9cfc7d15…</code> / <code>aeffdcd3…</code></td>
+<td><strong>md5 相同 = 输出逐 token 完全一致（无损）</strong>；md5 不同 = 轨迹分叉，可能由贪心 logits 临界翻转（浮点累加顺序变）或选中的 KV 集合不同引起，需用关投机（<code>SPEC_OFF=1</code>）单 token 对照进一步区分</td>
+</tr>
+</tbody>
+</table></div>
+<h3>2.3 MoE 日志与注意力内核里的专有名词</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>名词</th>
+<th>含义</th>
+<th>在结果里怎么用它判断机制</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>miss</code> / <code>unique</code></td>
+<td>每步路由命中的专家里不在内存窗口内的次数（同步 miss 会卡住计算）/ 窗口内去重后的专家数</td>
+<td><code>miss</code> 越多，同步读盘越多；lookahead 补丁使 32K <code>miss</code> 从 27.3 → 17.4</td>
+</tr>
+<tr>
+<td><code>pmgmt</code></td>
+<td>一步中专家槽位管理（安装新专家进槽位）花费的总墙钟 ms</td>
+<td>第 4 次发现 <code>pmgmt ≈ install ≈ pread_wall</code>（约 21–22 ms/步），证明瓶颈是等闪存读盘而不是 CPU 装槽逻辑本身</td>
+</tr>
+<tr>
+<td><code>pread_wall</code> / <code>pread_sum</code> / <code>io</code></td>
+<td>8 个 IO 线程 <code>pread</code> 系统调用墙钟合计 / 各线程读耗时累加 / 等效 IO 吞吐（GB/s）</td>
+<td><code>pread_sum</code> 是 <code>pread_wall</code> 的约 4–5 倍 → 8 线程实际并发度只有约 4–5</td>
+</tr>
+<tr>
+<td><code>pfread</code> / <code>pfpub</code> / <code>pf_hit</code> / <code>pf_used</code></td>
+<td>预取读次数 / 预取发布到池里的专家数 / 预取命中率（发布的被用到比例）/ 窗口内预取命中次数</td>
+<td>降档到 depth=0 后 <code>pfread</code> 从约 13–18 掉到 0.4，预取几乎停摆；补丁版 <code>pfread</code> 保持在 13.3</td>
+</tr>
+<tr>
+<td><code>pf_share</code>（旧）</td>
+<td><code>pf_used / unique_experts</code>：预取命中占该层去重专家总数的比例</td>
+<td>旧判据 <code>pf_share &lt; 1.5%</code> 误杀预取，因为 K=4 预取器结构上限只有约 4/29=13.8%，实测 ~1%</td>
+</tr>
+<tr>
+<td><code>pf_saved</code>（新，补丁引入）</td>
+<td><code>pf_used / (pf_used + demand_misses)</code>：本来会 miss 的访问里，被预取真正省掉的比例</td>
+<td>无量纲、不受 K 大小限制；新判据要求 <code>pf_saved &lt; 3%</code> 才允许判“预取可省”</td>
+</tr>
+<tr>
+<td><code>Br</code> / <code>Bc</code></td>
+<td>HTP HMX FlashAttention 的 query 分块行数 / KV 分块列数</td>
+<td>decode verify 6 行 query 时 <code>Br=4</code>，所以拆成 <strong>4 行块 + 2 行块</strong> 两个稀疏子块执行</td>
+</tr>
+<tr>
+<td><code>chunk</code> / <code>run</code>（block-4 run）</td>
+<td>压缩 mask 缓冲区里的一段连续描述符块 / 相邻被选中 block-4 列组成的一段连续行程（run）</td>
+<td>mask 缓冲大小 = <code>4 × Br × Bc × 2B</code>，可用 chunk 数 = <code>max_chunks = 4×Br/sub_rows</code>；4 行子块只有 <code>4×4/4 = 4</code> 个 chunk，每 chunk 最多 80 个 run（DMA 描述符 255 个限制）→ 合计 ≤320 个 run</td>
+</tr>
+<tr>
+<td>稀疏路径 vs 稠密回退</td>
+<td>压缩成功：只 gather/扫描压缩后的选中 KV 块；失败：回退为扫描完整 <code>n_kv</code>（mask 里未选位置是 <code>-inf</code>）</td>
+<td>SM8975/v85（s6/s7）：32K 稀疏 <strong>0.49 ms/次</strong>、回退 <strong>2.16 ms/次</strong>、回退率 52.1%；SM8850/v81（s8）：快簇 0.59 ms、慢簇 1.36 ms、&gt;1.2 ms 慢调用占 81.8%（阈值分法见 FAQ Q6）</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<p><a id="code"></a></p>
+<h2>3. 我们改了哪些代码（与只调开关的实验严格区分）</h2>
+<p><strong>一句话原则</strong>：全周期只有 <strong>4 项性能源码改动</strong>（C1 图级按行拆 FA、C2 内核逐行回退、C3 lookahead 预取判据补丁、C4 FA 对半重试）和 <strong>1 项验证性源码改动</strong>（C5 块级 top-k 修复），外加 <strong>1 项构建配置裁剪</strong>（C0）。<strong>最大的正收益 DDTree 没有改任何一行代码</strong>，只用引擎已有的 <code>--spec-ddtree</code> 开关。</p>
+<h3>3.1 代码改动总览表</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>编号</th>
+<th>性质</th>
+<th>修改的文件</th>
+<th>编译后替换哪个 <code>.so</code></th>
+<th>对应实验</th>
+<th>最终结论</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>C0</strong></td>
+<td>构建配置（非性能逻辑）</td>
+<td><code>ggml/src/ggml-hexagon/CMakeLists.txt</code>（去掉 v73/v75 skel 编译行）+ cmake 参数 <code>-DGGML_OPENCL=OFF</code></td>
+<td>只影响产物列表，不改算子代码</td>
+<td>全程（首次编译）</td>
+<td>必要的环境适配；<a href="../experiments/v057_build_cmake.patch">patch</a></td>
+</tr>
+<tr>
+<td><strong>C1</strong></td>
+<td>模型图构建改动（新增开关）</td>
+<td><code>src/models/qwen4exp.cpp</code>（新增 <code>qsa_row_fa_env_enabled()</code> 读取 <code>LLAMA_Q4_QSA_ROW_FA</code>；改 <code>build_attn_qsa</code>）</td>
+<td><code>libllama.so</code>（host 侧）</td>
+<td>第 2 次 <code>s2</code></td>
+<td>算子 FA 降 32%，但多约 50 次 HTP 调用，端到端持平 → 放弃</td>
+</tr>
+<tr>
+<td><strong>C2</strong></td>
+<td>HTP DSP 内核改动</td>
+<td><code>ggml/src/ggml-hexagon/htp/flash-attn-ops.c</code>（<code>hmx_flash_attn_ext</code> 多行子块压缩失败分支，约 L3870 起 +32 行）</td>
+<td><code>libggml-htp-v85.so</code>（DSP skel 库）</td>
+<td>第 2、3 次 <code>s2/s3</code></td>
+<td>FA 15.5→8.63 ms/步，严格 A/B 端到端不显著，32K 有 1 token 差异 → 不作主路线（留档）</td>
+</tr>
+<tr>
+<td><strong>C3</strong></td>
+<td><strong>host MoE 策略补丁（PR 级）</strong></td>
+<td><code>src/llama-moe-adaptive-prefetch.h</code>、<code>src/llama-moe-slot.cpp</code>、<code>tests/test-moe-adaptive-prefetch.cpp</code>（合计 +92/−17；源码净逻辑约 10 行）</td>
+<td><code>libllama.so</code> + <code>libllama-common.so</code>（md5 见下）</td>
+<td>第 5 次 <code>s5</code></td>
+<td><strong>正收益：32K +3.3%、4K +2.4%，输出完全一致</strong>；主机单测通过；尚未提上游 PR</td>
+</tr>
+<tr>
+<td><strong>C4</strong></td>
+<td>HTP DSP 内核改动（C2 改进版）</td>
+<td><code>ggml/src/ggml-hexagon/htp/flash-attn-ops.c</code>（同一失败分支改为按半重试，<code>+45/−0</code> 行，无新增开关）</td>
+<td><code>libggml-htp-v81.so</code>（SM8850 用，md5 <code>01fae3ee…</code>）；也编过 v85 版（md5 不同）</td>
+<td>第 8 次 <code>s8</code></td>
+<td>32K 慢簇消除、FA −3.32 ms/步，端到端 −1.70%/步、输出一致；但 16K/4K 输出分叉且 16K 变慢 → 保留为实验方向，不建议默认开</td>
+</tr>
+<tr>
+<td><strong>C5</strong></td>
+<td>模型图构建改动（启用并修复现有功能）</td>
+<td><code>src/models/qwen4exp.cpp</code>（<code>qsa_can_use_block_topk</code> 入口 + <code>run_block_topk</code> 的 <code>ggml_get_rows</code> 形状，合计 +28/−3，2 个 commit）</td>
+<td><code>libllama.so</code>（md5 <code>b55eef08…</code>）</td>
+<td>第 8 次 <code>s8</code></td>
+<td>修通两个上游 bug 后更慢且非无损 → <strong>否决</strong>（但多 token 形状修复本身可独立回馈上游）</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p><strong>C1/C2 的完整源码 patch</strong> 合并在 <a href="../results/followup_2026-12-23/code_changes.patch"><code>results/followup_2026-12-23/code_changes.patch</code></a>（外加 CMake 裁剪）；<strong>C3 patch</strong> 在 <a href="../results/lookahead_pr_2026-12-23/adaptive-lookahead-saved-share.patch"><code>adaptive-lookahead-saved-share.patch</code></a>；<strong>C4 patch</strong> 在 <a href="../results/fa_retry_2026-12-24/fa-sparse-halve-retry.patch"><code>fa-sparse-halve-retry.patch</code></a>；<strong>C5 patch</strong>（含形状修复两个 commit）在 <a href="../results/fa_retry_2026-12-24/qsa-block-topk-1d-pos.patch"><code>qsa-block-topk-1d-pos.patch</code></a>。</p>
+</blockquote>
+<h3>3.2 逐项说清代码逻辑（含真实代码片段）</h3>
+<h4>C1：图级按行拆 FA（第 2 次）——改 <code>src/models/qwen4exp.cpp</code></h4>
+<ul>
+<li><strong>原逻辑</strong>：<code>build_attn_qsa</code> 一次调用 <code>build_attn_mha</code> 算整个 6 行 query 块（<code>q</code> 形状含 6 个 query token），HTP 稀疏压缩看到的是 6 行选中 KV 的并集。</li>
+<li><strong>改后逻辑</strong>：当环境变量 <code>LLAMA_Q4_QSA_ROW_FA=1</code> 且 query 行数 <code>1 &lt; n_tps ≤ 8</code>（<strong>刻意限制 ≤8，因为行数更大的 prefill 会触发内核问题</strong>）且 <code>top_k-&gt;ne[3]==1</code>（seq0 单序列）时，用 <code>ggml_view_3d</code>/<code>ggml_view_2d</code> 切出第 <code>t</code> 行的 <code>q_row</code> 和 <code>mask_row</code>，循环 <code>t=0..n_tps-1</code> 各调一次 <code>build_attn_mha</code>，再用 <code>ggml_concat</code> 沿 query 维拼回去。</li>
+<li><strong>结果与教训</strong>：单行 mask 稀疏压缩容易成功，FA 算子本身从 15.47 降到 10.52 ms/步；但计算图多出约 5 次 FA 节点和大量 <code>VIEW</code>/<code>CONCAT</code> 节点（约多 50 次主机↔HTP 往返），抵消了算子收益 → 转向“不拆图、只改 DSP 内核”的 C2。</li>
+</ul>
+<h4>C2：HTP 内核逐行回退（第 2、3 次）——改 <code>flash-attn-ops.c</code></h4>
+<ul>
+<li><strong>触发位置</strong>：<code>hmx_flash_attn_ext</code> 里主稀疏尝试 <code>fa_scan_compact_sparse_runs(...)</code> 返回 <code>n_chunks == 0</code>（压缩失败）之后、落入稠密路径之前。</li>
+<li><strong>核心做法</strong>：在 <code>sub_rows_q &gt; 1 &amp;&amp; sub_rows_q &lt;= 8</code> 时，按单行 <code>rr = 0..sub_rows_q-1</code> 逐行调 <code>fa_scan_compact_sparse_runs</code>（每行子块拿满 <code>4×Br/1</code> 的 chunk 配额）和 <code>fa_hmx_run_sparse_subblock</code> 直接写 <code>dst</code> 对应行；若所有行都成功则 <code>q_start += sub_rows_q; continue;</code>；任何一行仍失败则跳出落入原有稠密分支——<strong>稠密分支会重算并覆盖这个子块的全部 <code>dst</code> 行</strong>，所以前面已写好的几行即使被丢弃也不会产生错误结果。</li>
+<li><strong>验证细节（第 3 次严格 A/B）</strong>：固定 <code>n_max=5</code>、关两个自适应、Q8_0 KV，旧/新 v85 <code>.so</code> 交错各 2 次：旧 <code>94.3/95.4 ms/步</code>（md5 <code>004f…</code>），新 <code>101.5/88.9 ms/步</code>（md5 <code>b56f…</code>）→ 均值没有稳定优势；补做 <strong>2K 对照</strong>（不触发稀疏路径）新旧输出 md5 完全一致，证明差异来自稀疏路径 fp16 归约顺序，而不是内存写坏。</li>
+</ul>
+<h4>C3：lookahead 预取判据修复（第 5 次，核心成果）——3 个文件</h4>
+<p><strong>① <code>src/llama-moe-adaptive-prefetch.h</code>（+40/−2，约 30 行是注释，核心逻辑改动如下）</strong>：</p>
+<pre><code class="language-cpp">// 新增配置项（struct adaptive_lookahead_config）：
+double zero_pf_saved_cap_pct = 3.0;  // pf_used / (pf_used + misses), %
+
+// 计算新指标（替换分母，衡量“预取省掉了本来会发生的 miss 的比例”）：
+const double pf_saved_pct = (sum_pf_use + sum_misses) &gt; 0
+    ? 100.0 * (double) sum_pf_use / (double) (sum_pf_use + sum_misses)
+    : 0.0;
+
+// 判据改动（diff 原文）：
+ const bool pf_dispensable = (sum_pf_pub == 0) ||
+-                            (pf_hit_pct &lt; cfg_.zero_pf_hit_cap_pct) ||
+-                            (pf_share_pct &lt; cfg_.zero_pf_share_cap_pct);
++                            (pf_saved_pct &lt; cfg_.zero_pf_saved_cap_pct &amp;&amp;
++                             (pf_hit_pct &lt; cfg_.zero_pf_hit_cap_pct ||
++                              pf_share_pct &lt; cfg_.zero_pf_share_cap_pct));
+</code></pre>
+<ul>
+<li><strong>逻辑怎么读</strong>：</li>
+<li>旧规则用 <code>||</code> 连接三个“可关预取”条件：只要 <code>pf_hit &lt; 35%</code> <strong>或</strong> <code>pf_share &lt; 1.5%</code> 任一成立就关。而 <code>pf_share = pf_used/unique</code> 在 K=4、每层约 29 个 unique 专家下天生 ~1%，所以<strong>不管 <code>pf_hit</code> 多高（实测 35–56%）都会被关</strong>。</li>
+<li>新规则改成：要么预取根本没发布（<code>sum_pf_pub == 0</code>），要么<strong>“预取省的 miss 很少（&lt;3%）”并且“命中率低或份额低”同时成立</strong>才关。这样真正在干活的预取器不会被关。</li>
+<li>触发 step-down 的完整前提不变：仍需满足 <code>residency_ok &amp;&amp; self_hit_pct &gt;= zero_self_hit_pct(93.5%)</code>，所以内存常驻率和非预取自命中率门槛都没动。</li>
+</ul>
+<p><strong>② <code>src/llama-moe-slot.cpp</code>（+2/−2）</strong>：只改 1 条 <code>moe_log("adaptive-lookahead: depth %d -&gt; %d …")</code> 格式串和参数，加打 <code>pf_saved=%.1f%%</code>，方便真机日志核对。</p>
+<p><strong>③ <code>tests/test-moe-adaptive-prefetch.cpp</code>（+50/−13）</strong>：
+- 新增回归测试 <code>test_useful_prefetch_not_disabled_by_small_unique_share</code>（复刻真机实测形态：<code>unique=1200, misses=42, pub=40, used=14</code>，断言 12 步内保持 depth=4 不降档）；
+- 旧测试里有 5 个夹具专门测“低 <code>pf_share</code> 时降到 depth=0”，现在它们语义变了，改成把预取器真正置闲（<code>pf_used=0</code> → <code>pf_saved=0</code>）再断言降档，保证老测试测的仍是“空闲预取器该关就关”；另有 1 处 Q2_K 夹具改为“预取仍活跃则停在 depth 4”。
+- 单测验证：<code>g++</code> 在 x86_64 主机直接编译运行，输出 <code>ALL test-moe-adaptive-prefetch checks PASSED</code>；并对干净 <code>9e44f47</code> 源码树 <code>git apply</code> 补丁后重跑单测也通过。</p>
+<p><strong>阈值是怎么定的（很好的实验细节，老师可能会问）</strong>：第一版试过 <code>zero_pf_saved_cap_pct = 10%</code>，真机 4K 实测降档点的 <code>pf_saved</code> 约 <strong>9.3–9.7%</strong>（接近 10% 阈值波动），4K 仍会误关；降到 <strong>3%</strong> 后，4K/32K/16K 全程深度转换次数为 <strong>0</strong>（stock 每次请求 3–5 次 <code>4→0→4</code> 抖动），而“空闲预取器”的 <code>pf_saved</code> 为 0–5%，3% 对“确实在干活”和“真空闲”有区分度。中间两版结果也归档在 <code>results/lookahead_pr_2026-12-23/ab_final_v1_10pct.jsonl</code> 与 <code>ab_final_v2_3pct.jsonl</code>。</p>
+<p><strong>真机换库清单（C3 A/B 时脚本做的事）</strong>：
+- 基线 stock：<code>libllama.so</code> md5 <code>ab877b11651bc76288542346f7ad9938</code>，<code>libllama-common.so</code> md5 <code>40b769d5bc4bc04f5e3a78555c341f2a</code>（放在手机 <code>pkg/lib_orig/</code>）；
+- 补丁 pr：<code>libllama.so</code> md5 <code>893d66df5178b6e4fa3d298e5c141be8</code>，<code>libllama-common.so</code> md5 <code>cc2066b5d439d3c3a2aeaeea0cb54042</code>（放在 <code>pkg/lib_pr/</code>）；
+- <strong>为什么换 <code>libllama-common.so</code></strong>：MoE 自适应控制器实现编进了 host 库，重编 <code>llama</code> 目标时两个共享库被重链；A/B 两组同时复制这两个库并核对 md5，防止设备重启或缓存覆盖造成“一半新一半旧”。
+- 启动参数两组完全一致：<code>CTX_SIZE=34048</code>（32K）或 <code>8192</code>（4K）或 <code>16896</code>（16K），<code>CTK=q8_0 CTV=q8_0</code>，<code>SPEC_DRAFT_N_MAX=5</code>，<code>EXTRA_ARGS=""</code>（链式，不开 DDTree），<code>EXTRA_ENV='LLAMA_Q4_QSA_ROW_FA=0 LLAMA_MOE_LOG_EVERY_STEP=1'</code>。<strong>注意 lookahead 自适应开关本身两边都是默认开启</strong>，区别只在 <code>.so</code> 里的判据代码。</p>
+<h4>C4：FA 稀疏对半重试（第 8 次）——改 <code>flash-attn-ops.c</code>（基于 C2 思路改进）</h4>
+<ul>
+<li><strong>与 C2 的区别</strong>：C2 失败后直接拆成 6 个单行（6 次调用、6 份 run 扫描）；C4 先拆一半（4 行 → <code>2+2</code> 行，2 行块有 8 个 chunk 配额），如果 2 行还失败再对半拆成单行。代码里是一个 <code>while (rr &lt; sub_rows_q)</code> 循环：当前组大小 <code>g</code> 先试压缩，成功就执行稀疏子块并把 <code>rr += g</code> 继续下一组；失败则 <code>g = (g+1)/2</code> 减半，直到 <code>g==1</code> 仍失败就 <code>retry_ok=false</code> 落入稠密（稠密重算并覆盖整个子块所有行）。</li>
+<li><strong>为什么没有加环境变量开关</strong>：直接在 <code>fa_scan_compact_sparse_runs</code> 失败后插入重试分支。因此 A/B 切换方式就是<strong>替换手机上的 <code>libggml-htp-v81.so</code> 文件</strong>（stock md5 <code>72faebe5…</code> vs 补丁 md5 <code>01fae3ee…</code>）并重启服务；host 侧 <code>libllama.so</code> 保持 stock（md5 <code>ab877b11…</code>）不动。同一工具链编出的干净 v81 md5 与设备原配 stock 完全一致（<code>72faebe5…</code>），可证明性能差异只来自这 45 行代码。</li>
+</ul>
+<h4>C5：QSA 块级 top-k 修复（第 8 次，验证后否决）——改 <code>src/models/qwen4exp.cpp</code> 两处</h4>
+<ul>
+<li><strong>背景</strong>：源码里上游已经写好 <code>run_block_topk</code>（在 8512 个 block 上直接选 <code>k_blk=ceil(width/r)+1=514</code> 个块，再展开成精确 2051 个 cell，注释声称 “4x smaller … 100% lossless”），但两个原因让它跑不了：</li>
+<li><strong>改动 1（入口 <code>qsa_can_use_block_topk</code>）</strong>：把 <code>if (n_blocks &lt; k_blk || ubatch.is_pos_2d())</code> 改为 <code>if (n_blocks &lt; k_blk || !qsa_ubatch_pos_is_1d(ubatch))</code>。<code>is_pos_2d()</code> 实现只是 <code>return n_pos &gt;= 3;</code>，Qwen4 IMROPE 的 <code>n_pos=4</code>，所以纯文本也永远返回 true。<code>qsa_ubatch_pos_is_1d</code> 逐 token 比较 <code>ubatch.pos[j*n_tokens+i]</code> 与 <code>ubatch.pos[i]</code> 是否全等（纯文本全等 → 1D；图像 embedding 带不同 y/x 坐标 → 非 1D，退回 token 级），并加了 <code>ubatch.pos == nullptr</code> 的防御判断。</li>
+<li><strong>改动 2（<code>run_block_topk</code> 第三步 gather 形状崩溃）</strong>：上游代码写 <code>ggml_get_rows(blk_cells_2d [r, n_blocks], top_blk_sorted [k_blk, s_len])</code>。ggml 的 <code>ggml_get_rows</code> 断言要求 <code>a-&gt;ne[2] == b-&gt;ne[1]</code>，这里 <code>a-&gt;ne[2]=1</code>、<code>b-&gt;ne[1]=s_len</code>——<strong>只有 <code>s_len==1</code>（单 token decode）才成立</strong>；一旦 <code>s_len&gt;1</code>（投机验证 6 行，或预填充 ubatch），直接触发 <code>GGML_ASSERT(a-&gt;ne[2] == b-&gt;ne[1])</code> 崩溃。这就是当天另一会话留下的 <code>sm8850_prof_32k_btk_r0</code> 在预填 3072 token 处崩溃的同一原因。我们的修法是先把块 ID 张量压平成 1 维再 gather：
+  <code>cpp
+  ggml_tensor * blk_cells_2d = ggml_reshape_2d(ctx0, inp-&gt;blk_cells, r, n_blocks);
+  ggml_tensor * top_blk_flat = ggml_reshape_1d(ctx0, top_blk_sorted, k_blk * s_len);
+  ggml_tensor * cand_cells   = ggml_get_rows(ctx0, blk_cells_2d, top_blk_flat);
+  cand_cells = ggml_reshape_3d(ctx0, cand_cells, 1, k_blk * r, s_len);</code>
+  压平后 <code>b-&gt;ne[1]=1</code>，满足 <code>ne[2]=1</code> 的断言；<code>ggml</code> 内存连续、query 索引是最慢维，所以 <code>[r, k_blk*s_len]</code> 的元素顺序恰好等于原想要的 <code>[r, k_blk, s_len]</code>，reshape 回 <code>[1, k_blk*r, s_len]</code> 后布局不变（<code>set_input</code> 里 <code>pick_idx</code> 和 bias 本来就按 <code>n_tps</code> 填，也兼容多 token）。修完后 32K 预填充+decode 全程不再崩溃，<strong>这个多 token 形状 bug 的修复本身即使功能否决也是成立的</strong>。</li>
+<li><strong>跑通后的实测结论</strong>：按正式请求 <code>predicted_ms ÷ 验证步数</code> 计，4K 每步 <strong>84.99 → 116.86 ms</strong>（慢 31.87 ms，+37.5%），32K 每步 <strong>103.41 → 143.28 ms</strong>（慢 39.87 ms，+38.5%；若看服务端日志末 30 步间隔中位数，两组对应数字分别是 82.9→116.1 与 103.1→150.4 ms，两种窗口口径结论完全一致）。<code>TOP_K+CONT</code> 虽然不见了，但多了 <code>ARGSORT</code>、1-D gather、块 ID 排序和 <code>pick_idx</code> 等一串节点，在 HTP 上反而更慢；更关键的是<strong>关掉投机（<code>SPEC_OFF=1</code>）单 token decode 时输出也与 stock 不同</strong>：stock 输出以 “The answer is: CAL-0001=92…” 开头（md5 <code>859b077d</code>，576 字符），块级 top-k 输出以 “The calibration constant CAL-0001…” 开头（md5 <code>0324dbb3</code>，622 字符）（原始文本已归档在 <code>results/fa_retry_2026-12-24/block_topk/</code>）——块级打分取块 ≠ token 级打分取 top-k，两者选出的 cell 集合并不相同，注释里的“100% lossless”在真实模型上不成立。因此判定<strong>否决当前实现</strong>。</li>
+</ul>
+<hr />
+<p><a id="matrix"></a></p>
+<h2>4. 全部实验“场景 × 开关 × 代码”对照矩阵</h2>
+<p>下面这张表把 8 次记录里做过的<strong>每一个对比实验</strong>列全。看任何一行都能回答：在什么场景下、对照组和实验组各开了/关了什么、有没有换代码/库、结果如何。</p>
+<h3>4.1 瓶颈评估与稀疏 FA 路线（s1–s3、s6–s8）</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>实验</th>
+<th>场景（设备 · CTX/KV）</th>
+<th>对照组开关/库</th>
+<th>实验组开关/库</th>
+<th>代码/换库</th>
+<th>结果与判定</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>六档基线（s1）</td>
+<td>SM8975；1K–32K；1K–8K F16 KV、16K/32K Q8_0 KV；<code>req2_*_128.json</code></td>
+<td>不需要对照（基线本身）</td>
+<td><code>n_max=5</code> 链式，默认 io-adaptive 开，<code>-fa on</code>，贪心</td>
+<td>无改代码（stock v0.5.7）</td>
+<td>Prefill 783→521 tok/s，Decode 30.6→24.4 tok/s，ms/步 74.7→109.5（稳态 ~89）</td>
+</tr>
+<tr>
+<td>QSA 块稀疏 KV 收益测算（s1 纸面+算子拆解）</td>
+<td>基于 s1 trace 拟合</td>
+<td>现状：选 2048 但扫描全 KV</td>
+<td>设想：FA 只读选中的 2048 cell（21.2 MiB/步）</td>
+<td>未写代码（测算模型）</td>
+<td>估算 32K 每步省 ~12 ms（+16%），64K/128K 外推 +41%/+92% → 选它作为深入方向</td>
+</tr>
+<tr>
+<td>KV Cache 卸载到 UFS（s1 纸面评估）</td>
+<td>32K KV 仅 394.5 MiB（RAM 2.5%）</td>
+<td>KV 驻留内存</td>
+<td>设想：KV 放 UFS 按需读</td>
+<td>未写代码</td>
+<td>每步至少多读 21.2 MiB，UFS 3–4 GB/s 需 +5–7 ms/步 → <strong>不划算，容量不是瓶颈</strong></td>
+</tr>
+<tr>
+<td>调低 QSA top-k 预算（2048→1024）评估（s1）</td>
+<td>同上</td>
+<td>top-k=2048</td>
+<td>top-k=1024</td>
+<td>未改（评估）</td>
+<td>不改内核时 FA 仍扫全长，单独降预算几乎不省 FA 时间，还有检索质量风险 → 仅作二阶旋钮</td>
+</tr>
+<tr>
+<td>图级按行拆 FA（s2）</td>
+<td>SM8975；32K（<code>CTX=34048</code>）；Q8_0 KV</td>
+<td><code>LLAMA_Q4_QSA_ROW_FA=0</code>（stock 图）</td>
+<td><strong><code>LLAMA_Q4_QSA_ROW_FA=1</code></strong></td>
+<td>C1：改 <code>qwen4exp.cpp</code>，换 <code>libllama.so</code></td>
+<td>FA 15.47→10.52 ms/步（−32%），DSP 68.3→63.3 ms，端到端 95.3/112.5 → 98.4/106.8 ms/步（持平、噪声大）</td>
+</tr>
+<tr>
+<td>内核逐行回退初测（s2）</td>
+<td>SM8975；32K；高负载 load≈48</td>
+<td>stock v85 skel</td>
+<td>新内核自动逐行重试（无 env 开关）</td>
+<td>C2：改 <code>flash-attn-ops.c</code>，换 <code>libggml-htp-v85.so</code></td>
+<td>FA 15.47→8.63 ms/步（−44%），DSP 68.3→61.4 ms；端到端初测 91.3/90.8 但 md5 不稳、负载高 → 待严格 A/B</td>
+</tr>
+<tr>
+<td>稀疏 FA 严格 A/B（s3）</td>
+<td>SM8975；32K；Q8_0 KV；<code>n_max=5</code></td>
+<td>旧 v85 <code>.so</code>；<code>LLAMA_SPEC_ADAPTIVE=0 LLAMA_SPEC_IO_ADAPTIVE=0</code></td>
+<td>新 v85 <code>.so</code>；同两个自适应 <code>=0</code></td>
+<td>只换 <code>libggml-htp-v85.so</code>，host 库不变；交错各 2 次</td>
+<td>旧 94.3/95.4、新 101.5/88.9 ms/步；md5 不同（<code>004f…</code> vs <code>b56f…</code>，差 1 token）。2K 不触发稀疏时新旧 md5 一致 → <strong>稀疏 FA 端到端无稳定收益</strong></td>
+</tr>
+<tr>
+<td>链式 <code>n_max</code> 扫描（s3）</td>
+<td>SM8975；4K（<code>CTX=8192</code>）；Q8_0 KV；<code>LLAMA_SPEC_ADAPTIVE=0 LLAMA_SPEC_IO_ADAPTIVE=0</code></td>
+<td><code>SPEC_DRAFT_N_MAX=3</code></td>
+<td><code>SPEC_DRAFT_N_MAX=4 / 5 / 6 / 8</code>（不传 <code>--spec-ddtree</code>）</td>
+<td>无改代码，只改启动 env</td>
+<td>每步 tokens 2.29/2.29/2.25/2.17/2.29；<code>n_max≤5</code>（≤6 行验证）步耗 75–86 ms，<code>n_max≥6</code> 步耗飙到 <strong>154–197 ms</strong> → 6 行是快路径上限</td>
+</tr>
+<tr>
+<td>DDTree 主实验（s3，成果①）</td>
+<td>SM8975；32K（<code>CTX=34048</code>）/16K（<code>16896</code>）/4K（<code>8192</code>）；Q8_0 KV</td>
+<td><code>n_max=5</code> 链式；<code>LLAMA_SPEC_ADAPTIVE=0 LLAMA_SPEC_IO_ADAPTIVE=0</code></td>
+<td><code>EXTRA_ARGS="--spec-ddtree"</code> + <code>SPEC_DRAFT_N_MAX=8</code>；两个自适应 <code>=0</code></td>
+<td><strong>无代码改动</strong>，只改启动参数与 env；同库；交错 3 轮（32K）</td>
+<td>32K 每步 tokens 2.67→4.00，Decode <strong>29.7→41.0 tok/s（+38%）</strong>；另测保留默认 io-adaptive 时 28.7→40.8（+42%）；16K 持平，4K 小幅提升；32K 输出不同（策略变化）</td>
+</tr>
+<tr>
+<td>接受率自适应宽度（s3）</td>
+<td>SM8975；4K/32K；Q8_0 KV</td>
+<td>基线（<code>LLAMA_SPEC_ADAPTIVE</code> 默认 false）</td>
+<td><strong><code>LLAMA_SPEC_ADAPTIVE=1</code></strong>（可叠加 DDTree）</td>
+<td>无代码改动，只改 env</td>
+<td>4K 26.9→30.6 tok/s（+13.7%）；32K 28.6→29.6（+3.4%）；与 DDTree 叠加（<code>DDTree n8 + adaptive=1</code>）反而比纯 DDTree 低（32K 39.9 vs 41.0，4K 29.7 vs 30.6 中位附近）→ 被 DDTree 盖过</td>
+</tr>
+<tr>
+<td>六档同构建精细 trace（s6）</td>
+<td>SM8975；六档 <code>CTX=2048/4096/8192/8704/16896/34048</code>；全档 Q8_0 KV；<code>LLAMA_Q4_QSA_ROW_FA=0</code></td>
+<td>不带 profile 的 fresh 请求（每档 2 次）+ 1K/32K 交替复测</td>
+<td>开 <code>GGML_HEXAGON_PROFILE=1</code> 抓 trace（同参数 warmup+1 次）</td>
+<td>stock 库（md5 <code>ab877b11…</code>），无改代码</td>
+<td>分离目标 10 层 FA 与草稿 FA 后：DSP 51.37→67.27（+15.90 ms），目标 FA +12.32 ms（77%）、QSA ~+3.9 ms；FA 回退率 8K 7.4%、16K 20.7%、32K 52.1%</td>
+</tr>
+</tbody>
+</table></div>
+<h3>4.2 MoE 读盘与 lookahead 预取路线（s4–s5）</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>实验</th>
+<th>场景（设备 · CTX/KV）</th>
+<th>对照组开关/库</th>
+<th>实验组开关/库</th>
+<th>代码/换库</th>
+<th>结果与判定</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>逐步 MoE 日志拆解（s4）</td>
+<td>SM8975；4K/16K/32K；Q8_0 KV</td>
+<td>基线运行本身</td>
+<td>开 <code>LLAMA_MOE_LOG_EVERY_STEP=1</code> 解析日志字段</td>
+<td>无改代码</td>
+<td>32K 每步约 41 miss，<code>pmgmt</code> 21–23 ms ≈ <code>install</code> ≈ <code>pread_wall</code>，<code>pread_sum</code> 是其 4–5 倍（8 线程实际并发 4–5）</td>
+</tr>
+<tr>
+<td>窗口与槽位扩容（s4）</td>
+<td>32K，同上</td>
+<td><code>DECODE_WINDOW=236</code>、<code>CHUNK_SLOTS=60</code></td>
+<td><strong><code>DECODE_WINDOW=252</code>、<code>CHUNK_SLOTS=64</code></strong></td>
+<td>无代码，只改 env</td>
+<td>miss 45.8→39.5，但 <code>pmgmt</code> 不降，端到端 110.0→110.8 ms/步（持平）→ 放弃</td>
+</tr>
+<tr>
+<td>decode 读写重叠（s4）</td>
+<td>32K，同上（W=236 下 auto 不启用，92% 常驻）</td>
+<td>auto（不启用 split-overlap）</td>
+<td><strong><code>LLAMA_MOE_DECODE_SPLIT_OVERLAP=1</code></strong> 强制开</td>
+<td>无代码，只改 env</td>
+<td>略慢且输出变化 → 放弃</td>
+</tr>
+<tr>
+<td>IO 参数 A/B（s4）</td>
+<td>32K，同上</td>
+<td>基线 IO 参数</td>
+<td><code>IO_THREADS</code>、<code>IO_ZEROCOPY_DIRECT=0</code>、<code>O_DIRECT=0</code>、<code>IO_CHUNK_STEAL=2</code> 分别调整</td>
+<td>无代码，只改 env</td>
+<td>均无稳定收益 → 问题不在底层 IO 参数，而在预读策略</td>
+</tr>
+<tr>
+<td><strong>lookahead 自适应总开关对照</strong>（s4，补丁前的启发实验）</td>
+<td>SM8975；4K/16K/32K；Q8_0 KV；交错 2–3 轮</td>
+<td>默认自适应开（<code>LLAMA_MOE_LOOKAHEAD_ADAPTIVE</code> 默认开）</td>
+<td><strong><code>LLAMA_MOE_LOOKAHEAD_ADAPTIVE=0</code></strong>（强制深度恒 4）</td>
+<td>无代码，只改 env</td>
+<td>32K 92.2→88.4 ms/步（<strong>+4.4%</strong>），4K 最高 <strong>+17%</strong>（91.9→78.5 ms），16K 在噪声内；<code>miss</code> 41→31、<code>pmgmt</code> 22.8→16.9 ms → 确认预取控制器是元凶</td>
+</tr>
+<tr>
+<td>lookahead 深度加到 8（s4）</td>
+<td>32K</td>
+<td>深度 K=4</td>
+<td><code>PREFETCH_DEPTH=8</code> + <code>W=232</code></td>
+<td>无代码，只改 env</td>
+<td>无额外增益 → 不是预读不够深，而是预读被误关</td>
+</tr>
+<tr>
+<td>lookahead 判据补丁 v1：阈值 10%（s5）</td>
+<td>SM8975（新会话 <code>sa1146107</code>）；4K/32K</td>
+<td>stock host 库</td>
+<td>换 <code>pf_saved</code> 判据但阈值 <code>10%</code> 的库</td>
+<td>C3 中间版，换 <code>libllama.so</code>（+common）</td>
+<td>4K 触发点 <code>pf_saved≈9.3–9.7%</code>，仍会降档 → 阈值偏高</td>
+</tr>
+<tr>
+<td><strong>lookahead 判据补丁 v2：阈值 3%（s5，成果②）</strong></td>
+<td>SM8975（<code>sa1146107</code>）；32K（<code>CTX=34048</code>）、4K（<code>8192</code>）各 3 轮，16K（<code>16896</code>）2 轮；Q8_0 KV；<code>n_max=5</code> 链式</td>
+<td>stock <code>libllama.so</code>（<code>ab877b11…</code>）+ <code>libllama-common.so</code>（<code>40b769d5…</code>）</td>
+<td>补丁 <code>libllama.so</code>（<code>893d66df…</code>）+ <code>libllama-common.so</code>（<code>cc2066b5…</code>）；两组 lookahead 自适应都开着</td>
+<td><strong>C3 源码补丁</strong>，换两个 host <code>.so</code> 并核对 md5</td>
+<td>32K <strong>81.94→79.32 ms/步（+3.3%）</strong>、4K <strong>71.89→70.16 ms/步（+2.4%）</strong>，3/3 配对全胜；md5、接受率、tokens/步全同；深度转换 0 次；16K 因输出分叉（md5 不同、接受率不同）仅参考。主机单测 PASS</td>
+</tr>
+</tbody>
+</table></div>
+<h3>4.3 离线复盘方向的真机验证（s7 → s8）</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>实验</th>
+<th>场景（设备 · CTX/KV）</th>
+<th>对照组开关/库</th>
+<th>实验组开关/库</th>
+<th>代码/换库</th>
+<th>结果与判定</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FA 对半重试 A/B（s8）</td>
+<td><strong>SM8850 / v81</strong>；32K（<code>34048</code>）5 轮、16K（<code>16896</code>）3 轮、4K（<code>8192</code>）2 轮；Q8_0 KV；<code>n_max=5</code></td>
+<td>stock v81 skel（<code>72faebe5…</code>）+ stock <code>libllama.so</code>；lookahead 等参数同基线（<code>LLAMA_Q4_QSA_ROW_FA</code> 未开）</td>
+<td>补丁 v81 skel（<code>01fae3ee…</code>）+ 同一个 stock <code>libllama.so</code>；其余 env 完全相同</td>
+<td><strong>C4 只换 <code>libggml-htp-v81.so</code></strong>，md5 强校验</td>
+<td>32K profile 慢簇 81.8%→0%、FA 12.22→8.90 ms/步；32K 端到端 <strong>103.43→101.67 ms/步（−1.70%）</strong>、输出 md5 5/5 同，但整请求 <code>wall_s</code> 89.15→96.28 s（因预填热暂停均值 24.82→31.83 s 且固定先 stock 后 fa 顺序）；16K 输出分叉、每步 92.02→111.03 ms；4K 输出分叉、每步 93.26→91.61 ms（噪声内）、总预测耗时更慢</td>
+</tr>
+<tr>
+<td>FA profile 统计（s8）</td>
+<td>同上（<code>GGML_HEXAGON_PROFILE=1</code>）</td>
+<td>stock v81</td>
+<td>补丁 v81</td>
+<td>同上</td>
+<td>32K 采样 60/58 个 decode-verify 图（600/580 次 256 维 FA 调用）；16K 只覆盖部分步数（1050/1140 次调用），全部在 0.38–0.86 ms 区间（5.43 vs 5.42 ms/步）→ 详见表注对覆盖范围的说明</td>
+</tr>
+<tr>
+<td>块级 top-k 启用 + 修形状（s8）</td>
+<td><strong>SM8850 / v81</strong>；4K/32K；Q8_0 KV；<code>n_max=5</code></td>
+<td>stock <code>libllama.so</code>（<code>ab877b11…</code>）+ stock v81</td>
+<td>补丁 <code>libllama.so</code>（<code>b55eef08…</code>），<code>LLAMA_QSA_BLOCK_TOPK</code> 默认 true（未额外设）</td>
+<td><strong>C5 换 <code>libllama.so</code></strong>，HTP 库不动</td>
+<td>先发现不修形状必崩（<code>ggml_get_rows</code> 断言）；修通后全请求 4K 84.99→116.86（+37.5%）、32K 103.41→143.28 ms/步（+38.5%）；末 30 步间隔中位口径为 82.9→116.1、103.1→150.4</td>
+</tr>
+<tr>
+<td>块级 top-k 无损性检验（s8）</td>
+<td>SM8850；4K（<code>8192</code>）；<strong>关投机 <code>SPEC_OFF=1</code>（单 token decode，排除多行路径）</strong></td>
+<td>stock <code>libllama.so</code>，单 token decode</td>
+<td>补丁 <code>libllama.so</code>，单 token decode</td>
+<td>换 host 库 + <code>SPEC_OFF=1</code></td>
+<td>两边输出文本仍不同（stock <code>The answer is…</code> md5 <code>859b077d</code> vs 补丁 <code>The calibration constant…</code> md5 <code>0324dbb3</code>）且补丁 4K 预填慢约 15% → <strong>块级 top-k 非无损，否决</strong></td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<p><a id="figs"></a></p>
+<h2>5. 逐图速查：每张图怎么指、怎么讲</h2>
+<p>网站上的图都嵌在各页面正文里并附有图注。这里是汇总版，方便你备课时一次看完。</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>图</th>
+<th>所在页面</th>
+<th>横纵轴与各颜色/子图是什么</th>
+<th>一句话指图话术</th>
+<th>别踩的坑</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>fig1</strong> <code>fig1_baseline.png</code></td>
+<td>首页、<code>s1</code>、报告 §2</td>
+<td>左子图：横轴 1K–32K 六档；蓝实线圆点（左轴）= Prefill tok/s，紫方块虚线（右轴）= TTFT 秒（只测了 1K/2K/4K）。右子图：绿实线（左轴）= Decode tok/s，红三角虚线（右轴）= 每 verify 步 ms</td>
+<td>“左边 Prefill 过了 4K 明显下滑，右边 Decode 的 tok/s 下降是因为红色虚线的每步耗时在往上抬。”</td>
+<td>1K–8K 是 F16 KV、16K/32K 是 Q8_0 KV；32K 的 Prefill 含 26 s 热暂停</td>
+</tr>
+<tr>
+<td><strong>fig2</strong> <code>fig2_step_breakdown.png</code></td>
+<td><code>s1</code>、报告 §3</td>
+<td>堆叠柱状图，5 档（约 1K/2K/4K/16K/32K）每步 HTP DSP 算子耗时：灰蓝 MoE、浅蓝 Dense/HC/Norm、绿 GDN、橙 FA、红 QSA、紫 KV Hadamard；柱顶数字是 DSP 合计 ms/步（49.5 / 44.9 / 48.6 / 56.1 / 67.1）</td>
+<td>“从下往上看，下面灰色、浅蓝、绿色的底座高度几乎不变；只有橙色 FA 和红色 QSA 这两层在 16K/32K 迅速变厚。”</td>
+<td>这是 <strong>32-token profile 请求</strong>（trace 步数 10–20 张图/档）的均值，且橙色桶包含部分草稿 FA 调用，与 s6 纯目标 10 层 FA 口径不同</td>
+</tr>
+<tr>
+<td><strong>fig3</strong> <code>fig3_attention_scaling.png</code></td>
+<td><code>s1</code>、报告 §3</td>
+<td>横轴是 <strong>FA 实际扫描的 KV 长度</strong>（padded cells：1024/2048/4352/15872/33792），不是 prompt token 数本身；纵轴 ms/步。红线圆点 = FA，橙方 = QSA indexer/top-k/mask 合计</td>
+<td>“横轴越往右 KV 越长，FA 这条线斜率越来越陡，32K 处一下跳到 15.45 ms/步，而 QSA 选择本身只涨到 4.4 ms。”</td>
+<td>数据来自第 1 次 v1 提示的 trace（976/2024/4124/15834/33727 tokens），与 s6 用 v2 提示的 5.67/13.60 ms 属不同采集批次</td>
+</tr>
+<tr>
+<td><strong>fig4</strong> <code>fig4_acceptance_vs_step.png</code></td>
+<td><code>s1</code>、报告 §3</td>
+<td>绿圆（左轴）实测 Decode tok/s；蓝菱（左轴）<code>1+5*p_acc</code> 理论近似 tokens/步；红三角虚线（右轴）实测每步 ms</td>
+<td>“蓝线（每步产出）一直很平，基本在 2.2–2.7 token；Decode 变慢几乎全由红色步耗上升造成，不是草稿模型突然变笨。”</td>
+<td>蓝线是 <code>1+n_max*p_acc</code> 近似，链式实际每步产出还受前缀截断影响</td>
+</tr>
+<tr>
+<td><strong>fig5</strong> <code>fig5_ddtree.png</code></td>
+<td><code>s3</code>、<code>outcomes.html</code></td>
+<td>左子图：Decode tok/s 对比（灰柱 chain n5 vs 蓝柱 DDTree n8，柱上标相对提升：32K +38%、16K +2%、4K +12%，<strong>图中用的是中位数</strong>）；右子图：每步输出 token 数（32K 2.67→4.00 标 +50%，4K 2.25→2.78 标 +24%）</td>
+<td>“右图说明 DDTree 每步多吃进了多少草稿（2.67→4.00，+50%）；左图是最后换成用户能感知的速度，虽然每步变贵了一点，但 32K 净赚 38%。”</td>
+<td>表里 4K 写 +4~21% 是逐次区间、图上 +12% 是中位数之比（30.2/26.9）；16K 只有 2%（表中均值 22.4→22.8 约 +2%）且接受率没变，说“基本持平”最稳</td>
+</tr>
+<tr>
+<td><strong>fig6</strong> <code>fig6_lookahead.png</code></td>
+<td><code>s5</code>、<code>outcomes.html</code></td>
+<td>三个面板（数据取每请求末尾 48 步 MoE 日志）：左 = 32K 和 4K 的每轮配对 ms/步（灰点 stock、蓝点补丁，两点间连线，横杠为均值）；中 = 每步专家 miss 次数；右 = 槽位安装等待 <code>pmgmt</code> ms</td>
+<td>“左图每一根灰点都比蓝点高，说明 3 对配对全部更快；为什么快？看中图和右图——专家 miss 从 27 降到 17，等待安装时间从 11 ms 降到 7 ms，预取真正干起活来了。”</td>
+<td>图上 4K 标 +2.5%、正文写 +2.4% 是四舍五入（ms/步 −2.41%，tok/s +2.44%）；图中标题“last 48 steps”表示只统计 decode 末段稳态窗口</td>
+</tr>
+<tr>
+<td><strong>fig7</strong> <code>fig7_context_scaling.png</code></td>
+<td><code>s6</code>、<code>context-scaling</code>、<code>directions</code></td>
+<td>左子图：相对 1K 的 DSP 增量堆叠（深蓝 = FA 稀疏份额，浅蓝斜纹 = FA 稠密回退带来的额外开销，橙 = QSA <code>TOP_K+CONT</code>，绿 = QSA 其余打分/mask 开销；柱顶 +0.0/+0.8/+3.5/+5.1/+7.0/+15.9 ms）。右子图：单次目标 FA 层调用（6 行）的耗时曲线：蓝圆稀疏路径、红方稠密回退、紫三角实测平均，红字标回退率</td>
+<td>“左图斜纹部分（回退惩罚）在 32K 占了 FA 增量大头；右图解释了原因——蓝色稀疏路径涨得很慢（0.13→0.49 ms），但红色稠密回退到 32K 要 2.16 ms，超过一半的调用掉进了红色那条线。”</td>
+<td>稀疏/回退分类来自耗时聚类分布，不是内核打印的标志位；统计含所有 decode 图（每档去掉前 2 张预热图）</td>
+</tr>
+<tr>
+<td><strong>fig8</strong> <code>fig8_directions.png</code></td>
+<td><code>s7</code>、<code>directions</code></td>
+<td>(a) 每步 10 个 FA 层里回退稠密的层数曲线（红 32K 前 36 步 6–9 层，蓝 16K 较低且后段回落）；(b) 32K 每步预算横条：<code>now 79.5 ms</code> vs <code>no FA fallback</code> 估算 <code>70.8 ms</code>（浅蓝斜纹段 8.7 ms 为可省上限，黄点段 Host/sync ~12.2 ms）；(c) 32K 预填充 5 次请求总时长堆叠：蓝 = 纯计算（48–50 s），红斜纹 = thermal-guard 降温暂停（0–28 s），柱顶 50/69/69/74/76 s</td>
+<td>“左图和中图说明 32K 的 FA 回退集中在请求前中段、修掉最多省 8.7 ms；右图提醒我们，32K 首字延迟里那一大块红色根本不是算力慢，而是手机热保护在睡觉。”</td>
+<td>(b) 的 70.8 ms 是<strong>离线投影上限</strong>（基于 SM8975 79.5 ms 较快步耗），不是真机实测；到 s8 真机验证时收益远小于这个上限，要向老师把“预测上限”和“实测”区分讲</td>
+</tr>
+<tr>
+<td><strong>fig9（新增）</strong> <code>fig9_fa_sm8850.png</code></td>
+<td><code>s8</code>、<code>fa-retry-2026-12-24.html</code>（新增）</td>
+<td>(a) SM8850 32K 目标 FA 单次调用耗时直方图（灰 stock，蓝补丁，红虚线 1.2 ms 慢簇分界）；(b) 32K 5 轮配对 ms/步散点连线（灰 stock、蓝补丁）；(c) 16K 3 轮配对 ms/步（灰 stock、红补丁）</td>
+<td>“左图看补丁确实把 1.2 ms 右边的灰色慢簇全部搬到了中间蓝色簇；但中图只每步小赢 1.8 ms，右图 16K 反而每步慢 19 ms——原因是浮点顺序变化让生成的文字变了。”</td>
+<td>(a) 是耗时分布（0 个调用 &gt;1.2 ms），严格说“慢簇占比降到 0%”比“直接观测到内核零回退”更严谨（未插桩打印分支计数）</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<p><a id="faq"></a></p>
+<h2>6. 老师高频追问与标准答案（FAQ）</h2>
+<p><strong>Q1：网站上 32K 的“每步 ms”有 109.5、89.7、81.94、79.5、103.43 好几个数，到底哪个是真的？</strong></p>
+<blockquote>
+<p>都是在各自测量窗口里真实测到的，差别来自<strong>设备/会话状态、KV 精度和投机自适应开关</strong>：
+- <strong>109.5 ms/步</strong>（首页/s1 表）：第 1 次 <code>baseline_v2</code> 在 <code>sa1142216</code> 上测的 3 次请求中位数，当时 QDC 机架负载和温度高；同一批日志的稳态窗口约 89 ms/步（报告 §0 写作“稳态约 89”）。
+- <strong>89.7 ms/步</strong>（s3 DDTree 表的链式对照）：<code>sa1145106</code> 会话，Q8_0 KV，显式关了 <code>LLAMA_SPEC_ADAPTIVE=0</code> 和 <code>LLAMA_SPEC_IO_ADAPTIVE=0</code>。
+- <strong>93.0 ms/步</strong>（s3“默认配置”链式对照）：同会话，只保留默认 io-adaptive（<code>LLAMA_SPEC_IO_ADAPTIVE=1</code>、<code>LLAMA_SPEC_ADAPTIVE</code> 未设）。
+- <strong>81.94 / 79.32 ms/步</strong>（s5 lookahead A/B）：换了新的 QDC 会话 <code>sa1146107</code>（设备重开、模型重下，热/负载状态更好），Q8_0 KV、<code>n_max=5</code>、链式。3 轮配对本身极稳（81.47/82.01/82.34 vs 79.12/79.21/79.62）。
+- <strong>79.5 ms/步</strong>（s6 fresh 较快一次）：<code>sa1146107</code> 后段同配置 32K 复测为 79.5/82.3 ms/步，稳态约 80 ms，与 s5 的 81.9 ms 很接近。
+- <strong>103.43 ms/步</strong>（s8）：<strong>另一台 SoC SM8850（HTP v81）</strong> 上测的，这台机器上该提示的输出轨迹不同（DFlash2 接受率高达 62.7%，每步 4.0 token），且快/慢簇分布也不同。
+<strong>一句话总结给老师</strong>：“QDC 云手机不同会话的热和负载状态差异很大，所以我们所有优化结论<strong>只认同会话、同配置、库文件 md5 锁死的交错 A/B 相对差</strong>，从不跨会话直接减绝对值。”</p>
+</blockquote>
+<p><strong>Q2：FA 的数字为什么也有 15.45、13.60、12.22 三种？</strong></p>
+<blockquote>
+<p>三者口径不同：
+- <strong>15.45 ms/步</strong>（s1 <code>profile_breakdown.csv</code>，fig2 橙色桶）：第 1 次用 v1 提示、32-token profile 抓的 <code>FullAttn_FA</code> 聚合桶，<code>FA_op_count_per_step≈13.31</code>，<strong>包含草稿模型的部分 FA 调用</strong>，没单独剔除；
+- <strong>13.60 ms/步</strong>（s6 <code>scaling_buckets.csv</code>）：第 6 次用 v2 提示，<strong>只统计目标模型 10 个 head_dim=256 的全注意力层</strong>（l3/l7/…/l39），把 DFlash2 草稿模型（5 层 128 维 FA 加其他层，共 4.52 ms/步）单独放一桶，避免草稿干扰；
+- <strong>12.22 ms/步</strong>（s8 profile）：在 <strong>SM8850（v81）</strong> 上按同样“目标 10 层 256 维 FA”口径测的 stock 均值；这台机器单次慢簇均值 1.36 ms（SM8975 是 2.16 ms），所以 base 值不同。</p>
+</blockquote>
+<p><strong>Q3：DDTree 输出文本和链式不一样，还能算优化成果吗？</strong></p>
+<blockquote>
+<p>要分开两层说：从<strong>系统与解码策略层面</strong>它是有效成果——每一步仍在做完整、精确的目标模型验证（6–8 行 verify），数学上没有近似掉验证环节，只是每步探索了一棵候选树而不是一条链，因此接受率从 34.6% 提到 62.3%。从<strong>逐 token 可复现性层面</strong>它不是无损变换——换了分支就换了文本（526→551 字），而且不是每个上下文都赚（16K 这条提示上 2.03→2.00 token/步持平）。所以汇报口径是“<strong>性能 +38% 可复现、解码策略改变、上线前需质量评测</strong>”，不说它“无损”。</p>
+</blockquote>
+<p><strong>Q4：lookahead 补丁为什么不直接把 <code>LLAMA_MOE_LOOKAHEAD_ADAPTIVE=0</code>（或 <code>depth=4</code> 写死）推荐上线，而要写那 10 行代码？</strong></p>
+<blockquote>
+<p>第 4 次我们确实测过“一键关自适应”（32K +4.4%、4K 最高 +17%，收益更大），但那是粗暴地放弃整个自适应控制器：在内存紧张、窗口驻留率很低（W&lt;192 等形状）或真不需要预读的场景，原有控制器关掉预读是为了省 IO 带宽和同步开销。我们的 C3 补丁只修判据里分母错了的那一项，保留其它所有保守保护逻辑（比如 <code>pub==0</code> 直接关、<code>self_hit≥93.5%</code> 前提、低驻留给的保守路径），因此是<strong>可以提交上游 PR 的最小、安全的修复</strong>，代价是 4K 平均收益只有 +2.4% 而不是最高 +17%。这点在汇报时主动讲，老师会觉得你理解工程权衡。</p>
+</blockquote>
+<p><strong>Q5：lookahead 补丁里 <code>predicted_ms</code> 和 <code>ms/步</code> 哪个是 +3.3%？</strong></p>
+<blockquote>
+<p>32K 两边都生成了 128 token，接受 token 数也相同（接受率 0.351），所以步数都是 <strong>48 步</strong>。<code>predicted_ms</code> 均值相应下降约 2.62 ms/步 × 48 ≈ 126 ms，<code>ms/步</code> 从 81.94 降到 79.32（−3.20%），Decode <code>predicted_per_second</code> 均值从 32.55 升到 33.62（+3.30%）。C3 的 commit message 里 4K 写的 <code>72.24 → 70.05</code> 是第 2 对配对数值，页面表格写的是 3 轮总均值 <code>71.89 → 70.16</code>——两者在 <code>ab_final_4k.jsonl</code> 里都能查到。</p>
+</blockquote>
+<p><strong>Q6：你说 FA“稠密回退率”是 52.1% 或 81.8%，是直接读内核标志位统计的吗？</strong></p>
+<blockquote>
+<p>不是，是通过 <code>GGML_HEXAGON_PROFILE</code> 记录的<strong>每次 <code>FLASH_ATTN_EXT</code> 算子耗时分布</strong>做双峰划分统计的（s7 按慢簇聚类，s8 用 1.2 ms 作快慢簇分界阈值），代码里没有额外插桩打印分支计数器。证据链是两条互相印证：① 1/4/6 行 query 图的耗时对比（4 行稠密约 1.92–1.95 ms、2 行稀疏约 0.2 ms，6 行回退约 2.16 ms ≈ 两者之和）与 <code>Br=4</code> 拆 <code>4+2</code> 的结构完全吻合；② 同一提示同一贪心输出下回退序列逐次完全一致（前 36 步回退多、末段少），确定性极强而非随机噪声。汇报时说“<strong>按耗时分布识别的稠密回退慢簇占比</strong>”最严谨。</p>
+</blockquote>
+<p><strong>Q7：s6（SM8975）说 16K 有 20.7% 回退，s8（SM8850）又说 16K 全部 &lt;0.86 ms、FA 5.43 ms/步，矛盾吗？</strong></p>
+<blockquote>
+<p>不矛盾，是<strong>两台不同 SoC、不同 HTP skel（v85 vs v81）和不同慢簇分布</strong>。在 SM8850 的 16K profile 里，单次 256 维 FA 调用分布在 0.38–0.86 ms 之间（均值 0.543 ms），没有 SM8975 那种 1.02 ms 的慢簇（s8 用 1.2 ms 阈值看自然算 0% 慢簇）。但注意：0.6 ms 或 0.8 ms 的簇里也可能混有“2 行子块压缩失败后的快速稠密计算”（16K 扫 16128 格对少量行本身不贵），耗时阈值没法把它和稀疏快路径分开；而且 s8 的 16K profile 只记录到 105/114 个 6 行 decode 图（每个请求 46–63 张图，少于完整的 58–69 个 verify 步），不是每一步都在 trace 里。所以 s8 16K 出现了重试分支改计算路径、进而改变输出 md5 的现象。</p>
+</blockquote>
+<p><strong>Q8：FA 对半重试在 32K 明明省了 3.3 ms/步的 FA 时间，为什么端到端每步只省 1.76 ms，整请求反而慢 7 秒？</strong></p>
+<blockquote>
+<p>三个叠加原因：
+1. <strong>拆块本身有额外开销</strong>：原来 4 行块失败花 1.36 ms 做稠密（SM8850 的稠密比 SM8975 快不少），补丁要先花一次失败扫描的时间，再拆成 2+2（或更碎的单行）多次跑稀疏子块和写 <code>dst</code>，每多一次子块调用就多一份 HMX/队列开销。因此 FA 12.22→8.90 ms 省的 3.32 ms 里，只有约 1.8 ms 变成了端到端净收益。
+2. <strong>步数变少的统计放大与缩小</strong>：32K 下 stock 5 轮都是 32 步（accepted 96），补丁 5 轮都是 31 步（accepted 97，多蒙对 1 个草稿 token）。少 1 步让 <code>predicted_ms</code> 少算约 103 ms，而剩余 31 步每步省 1.76 ms 只省约 55 ms——两者相加才是 <code>predicted_ms</code> 少的 158 ms。所以每步 −1.7% 是真实小收益，<code>predicted_ms</code> −4.8% 里有一半是碰巧多接受了一个草稿 token。
+3. <strong>整请求被预填热暂停主导</strong>：我们测的是“32K 预填充 + 128 decode”的完整请求，预填花了约 85–92 s，其中 thermal-guard 降温暂停 stock 平均 <strong>24.82 s</strong>、fa <strong>31.83 s</strong>（多停 7.01 s）。预填暂停多了 7 s，decode 只省 0.16 s，整请求 <code>wall_s</code> 自然从 89.15 变 96.28 s。而且我们的脚本固定每轮<strong>先跑 stock、后跑 fa</strong>，跑到 fa 时手机更热，不能把这 7 s 归因于补丁本身增加功耗——只能说明<strong>在 32K 这种 80 秒级预填场景下，decode 优化 1.7% 根本左右不了用户等待时间</strong>。</p>
+</blockquote>
+<p><strong>Q9：16K 的 FA 都没变慢（5.43 vs 5.42 ms），为什么 16K 每步会慢 19 ms？</strong></p>
+<blockquote>
+<p>直接原因在 MoE 专家 IO 而不是注意力：16K fa 版逐步日志里 <code>pmgmt</code>（槽位安装等待）中位数从约 13 ms 涨到约 37 ms（p90 从 17 涨到 72 ms），等效专家 IO 吞吐从约 2.2 GB/s 掉到约 0.45 GB/s。而它生成的文本与 stock 不同（stock 三轮固定 <code>a7527f34</code> 564 字；fa 一轮 642 字 <code>9cfc7d15</code>、两轮 617 字 <code>aeffdcd3</code>），不同文本激活的 MoE 专家集合与访问局部性不同，冷专家 miss 的读盘模式变差，同时验证步数也从 58 步变成 69 步（接受率下降）。至于<strong>为什么 16K 会文本分叉</strong>：补丁改变了部分子块走稀疏的路径和浮点累加顺序，在贪心 top-1 接近打平时触发了翻转（且 16K 3 次里第 1 次与后 2 次文本也不同，说明分叉后处于数值敏感区）。这条因果链中“IO 变差伴随文本分叉出现”是实测事实，“文本分叉由 FA 浮点顺序触发”是最合理推断，我们没有逐层 dump logits 做严格单步定位——汇报时照这个分寸讲就很严谨。</p>
+</blockquote>
+<p><strong>Q10：块级 top-k 注释明明写着 “100% lossless”，为什么你们测出来输出不一样？</strong></p>
+<blockquote>
+<p>两个原因都可能存在，但第二个是决定性的：
+1. 上游注释说的“无损”有严格前提（代码注释自己列了：所有 cell 属于 seq0、attn/idx 位置唯一且已同步、<code>b_min</code> 前有至少 <code>k_blk</code> 个完整块、每个 query 的尾块无空洞），而且 Qwen4 线上<strong>从来没真正跑过这条分支</strong>（被 <code>is_pos_2d</code> 挡住），等于一段未经真机验证的死代码；
+2. 块级 top-k 先按块打分选出 514 个块，再在这 <code>514×r</code> 个候选 cell 里挑 2051 个；token 级 top-k 是在全部 34048 个 cell 里直接挑前 2051 个。只要一个块里有少数高分 cell、块均分被拉低，块级路径就可能整个块没选进来，导致<strong>选中的 cell 集合本身就和 token 级 top-k 不一样</strong>（即便满分数学下也不是同一个集合，除非候选块完全覆盖 token top-k）。所以它在 <code>SPEC_OFF=1</code> 单 token decode 下也会选出不同 mask、生成不同文本，从机制上就不是无损近似。</p>
+</blockquote>
+<p><strong>Q11：为什么 32K 首字延迟这么慢？是模型算力不行吗？</strong></p>
+<blockquote>
+<p>纯计算其实没那么慢：32K（33727 token）纯预填充计算只要约 <strong>48–50 秒</strong>，折合 <strong>673–705 tok/s</strong>（相比 4K 的约 846–900 tok/s 慢约 20–24%，主要来自 FA 和 QSA 随位置变长）。QDC 机架上的手机长期处于 <code>AThermal = SEVERE(3)</code> 状态，Android 默认开启的 <code>thermal-guard</code> 会在 prompt ≥8192 时每隔约 2048 token 强制睡眠 2–6 s，单次 32K 预填累计睡 <strong>0–28 s</strong>（中位约 20–26 s），把表面 Prefill 速度从 ~690 tok/s 拉低到 521 tok/s。我们没有为了跑好看数字去关热保护，而是把暂停时长单独列出来报告。</p>
+</blockquote>
+<p><strong>Q12：这些代码合进上游了吗？现在能交付什么？</strong></p>
+<blockquote>
+<ul>
+<li><strong>DDTree</strong>：无需合入代码，MobiInfer v0.5.7 原生支持 <code>--spec-ddtree</code> 开关，我们已经给出复现脚本 <code>experiments/ab_ddtree.py</code> 与参数配置。</li>
+<li><strong>lookahead 判据补丁（C3）</strong>：源码 patch（3 文件，含单测更新）、主机单测通过记录、PR 标题与完整描述（<code>PR_DESCRIPTION.md</code>）、以及编好的基线/补丁两套 <code>.so</code> 都已放在成果仓库 <code>results/lookahead_pr_2026-12-23/</code>。<strong>尚未向上游 <code>IPADS-SAI/Mobiinfer-Android</code> 正式发起 Pull Request</strong>（工作流内没有配置上游 fork 分支推送凭据；账号下 fork 分支当前为空），但 patch 在干净 <code>9e44f47</code> 树上 <code>git apply</code> 和单测均已验证通过，随时可提交。</li>
+<li><strong>FA 对半重试（C4）与块级 top-k（C5）</strong>：patch 和交叉编译好的 <strong>v81 <code>.so</code></strong>（<code>libggml-htp-v81-fa-halve.so</code>）都在 <code>results/fa_retry_2026-12-24/</code>（v85 库未随仓库归档，C5 换的 host <code>libllama.so</code> 因含模型相关构建路径也未作为通用二进制归档，可用对应 patch 复现）。C4 建议只作为“在确有回退形状（32K、≥4 行 verify）下开启”的候选实验方向；C5 整体否决，但其中的<strong>多 token <code>ggml_get_rows</code> 形状断言修复</strong>是独立正确的上游 bugfix，如果未来上游启用块级 top-k 会用到。</li>
+</ul>
+</blockquote><div class="foot">导航：<a href="index.html">首页</a> · <a href="guide.html">汇报导航与讲稿</a> · <a href="outcomes.html">最终成果</a> · <a href="sessions.html">实验记录（第 1–8 次）</a> · <a href="directions-2026-12-24.html">改进方向与验证</a> · <a href="fa-retry-2026-12-24.html">FA/块级 top-k 真机验证</a><br>
+代码基线：MobiInfer-Android v0.5.7（commit <code>9e44f47</code>）· 模型：Qwen4-35B-A3B Q2_K + 外置专家 + DFlash2 草稿 · 原始数据均在仓库 <code>results/</code> 与 <code>experiments/</code> 下。</div></body></html>
