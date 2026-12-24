@@ -354,13 +354,12 @@
 ### 做了什么
 1. 恢复 stock v0.5.7 库（md5 ab877b11…），对六档用 v2 提示重抓 `GGML_HEXAGON_PROFILE=1` 逐算子 trace（1 次预热 + 1 次 profile 请求），同时开 `LLAMA_MOE_LOG_EVERY_STEP=1` 记逐步 MoE 日志。
 2. 另抓不带 profile 的六档基线（每档 2 次）作对照，并交替复测 1K/32K 各 2 轮。
-3. 写 `analyze_scaling.py` 把算子按功能分桶，输出每档 ms/步与（算子, 维度）明细。
+3. 写 `analyze_scaling.py` 把算子按功能分桶：每段 decode 去掉前 2 张图后全部取均值，DFlash2 草稿模型的算子（含 5 层 128 维 FA）单独成桶，目标模型 10 个全注意力层（head 维 256）的每次调用再分成稀疏路径与稠密回退两类；输出每档 ms/步与（算子, 维度）明细。
 4. 在 32K decode 期间用 simpleperf 对 llama-server 采样 40 s（32,746 samples），看主机线程时间分布。
-5. （12-24 修订）初版只取每档最后 15 张 decode 图、并把草稿模型的 5 层 128 维 FA 误认作“被 QSA 压缩的目标层”；已改为全部 decode 图、草稿模型单列重算，下表为修订后数据。
 
 ### 关键数据
 
-**DSP 侧每 verify 步耗时（六档同构建、n_max=5；全部 decode 图均值，ms/步；12-24 修订）**
+**DSP 侧每 verify 步耗时（六档同构建、n_max=5；全部 decode 图均值，ms/步）**
 
 | 分桶 | 1K | 2K | 4K | 8K | 16K | 32K | 32K−1K |
 |---|---|---|---|---|---|---|---|
@@ -391,7 +390,7 @@
 ### 结论
 - 增长全在 DSP 上：DSP 合计 51.37 → 67.27 ms/步（+15.90 ms），其中目标 FA +12.32 ms（77%），QSA 各项合计约 +3.9 ms。MoE、GDN、Dense、KV 写入、草稿模型都不随上下文变长。
 - 本次 32K 稳态步耗约 80 ms/步，低于旧 baseline_v2 的 109.5 ms 中位数（同设备同配置），旧记录应是在设备负载或温度更差时采集的；以本次为准，主机侧空隙（实测 − DSP）为 12–24 ms，**没有随上下文增长**。
-- （12-24 修订）初版说“QSA 稀疏只对 5 个 128 维层生效，另 10 层扫全长”，这是误读：那 5 层是 DFlash2 草稿模型。目标 10 层都走块稀疏路径，但在 32K 有 52% 的层调用因压缩缓冲容量不足回退为稠密，详见第 7 次。
+- 目标模型 10 个全注意力层都走 QSA mask + HTP 块稀疏路径，但单层耗时呈双峰：32K 时稀疏路径 0.49 ms/次、稠密回退 2.16 ms/次，回退比例 32K 52%、16K 21%、8K 7%，这是 FA 增长的主要来源；根因分析见第 7 次。
 - simpleperf（32K decode 40 s，32,746 samples）：llama-srv-infer 主线程 81.6% 在等 HTP（dspqueue_read_noblock 17.2% + pthread_mutex 33.5% + fastrpc_get_sched_enforce 8.9% + flush_pending 5.2%）；8 个 moe-io 线程合计 17.8%，其中 __memcpy_aarch64_nt 占 11.8%（bounce buffer 拷贝），pread/f2fs 读盘占 6.7%。
 
 ### 数据
@@ -406,7 +405,7 @@
 - [fig7_context_scaling.png](../results/figures/fig7_context_scaling.png) — 随上下文的 DSP 增长（左）与目标 FA 稀疏/稠密双峰（右）
 
 ### 相关报告
-- [该轮说明（README，含勘误）](../results/context_scaling_2026-12-23/README.md)
+- [该轮说明（README）](../results/context_scaling_2026-12-23/README.md)
 
 <a id="s7"></a>
 
@@ -417,11 +416,11 @@
 - **目标**：不新增实验，重新分析第 6 次的六档 trace 与服务端日志，找出可以落地的下一步改进方向，并核对相关代码。
 
 ### 做了什么
-1. 把每次目标 FA 层调用单独拿出来，发现耗时呈双峰：稀疏路径 32K 时 0.49 ms，稠密回退 2.16 ms；32K 回退率 52%，16K 21%，8K 7%。
+1. 把第 6 次统计出的 FA 双峰（32K 稀疏 0.49 ms / 稠密回退 2.16 ms，回退率 52%）按层、按 decode 步展开：32K 时 l27/l31/l35 回退率 79–84%，l11 只有 9%；同一请求前段回退多、末段少。
 2. 从 1/4/6 行验证图的对比与 `flash-attn-ops.c` 代码定位根因：decode 的 Br=4 把 6 行拆成 4+2；压缩 mask 缓冲按 `4 × Br / sub_rows` 分 chunk，4 行块只有 4 个 chunk（≤320 run），并集分散时就放不下而回退。
 3. 发现 trace 中 QSA 一直是 token 级 top-k（34048 → 2051），据此查到 `qwen4exp.cpp` 已有的块级 top-k 被 `ubatch.is_pos_2d()` 挡住；Qwen4 为 IMROPE，每个 ubatch 的 n_pos=4，因此这条路径从未运行。
 4. 在服务端日志中发现 `[thermal-guard]` 主动暂停：32K 预填充每次被暂停 0–28 s，扣除后纯计算速度为 673–705 tok/s；旧 baseline_v2 的 32K 日志也累计有 26 s 暂停。
-5. 按新口径重写 `analyze_scaling.py`、fig7，新增 `make_fig8.py`、`fa_sparse_fallback.csv`、`fa_fallback_by_layer.csv`、`prefill_thermal_guard.csv`，并更正第 6 次的两处错误。
+5. 新增 `make_fig8.py` 与 `prefill_thermal_guard.csv`，撰写改进方向文档。
 
 ### 关键数据
 

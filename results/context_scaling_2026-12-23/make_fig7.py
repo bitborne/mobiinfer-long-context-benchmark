@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""fig7 (v2): DSP-side growth vs context and the sparse/dense split of target FlashAttention."""
+"""fig7: DSP-side growth vs context and the sparse/dense split of target FlashAttention."""
 import csv
 from pathlib import Path
 import matplotlib

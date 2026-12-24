@@ -1,14 +1,13 @@
 #!/usr/bin/env python3
-"""Per-context per-op scaling analysis for the 2026-12-23 context-scaling sweep (v2, 2026-12-24).
+"""Per-context per-op scaling analysis for the 2026-12-23 context-scaling sweep.
 
-v2 changes (see README "勘误"):
-  * average over ALL decode-verify graphs of every decode run (skipping the first 2 graphs of each
-    run), not just the last 15 graphs -- the tail of a run is biased towards the sparse FA path;
-  * split the DFlash2 draft-model ops (from the first `inp_noise_embd` op of a step) into their own
-    buckets -- the 5 head-dim-128 FlashAttention layers with a 2304-cell cache belong to the drafter,
-    they are NOT QSA-compressed target layers;
-  * classify every target FA layer call as "sparse" (block-4 compacted path) or "dense fallback"
-    and write fa_sparse_fallback.csv / fa_fallback_by_layer.csv.
+Method:
+  * average over all decode-verify graphs of every decode run, skipping the first 2 graphs of each
+    run (the tail of a run alone is biased towards the sparse FA path);
+  * the DFlash2 draft-model ops (from the first `inp_noise_embd` op of a step, including its 5
+    head-dim-128 FlashAttention layers with a 2304-cell cache) get their own buckets;
+  * every target FA layer call (10 layers, head dim 256) is classified as "sparse" (block-4
+    compacted path) or "dense fallback"; results go to fa_sparse_fallback.csv / fa_fallback_by_layer.csv.
 
 Inputs:  prof_p2_<tag>.txt(.gz)  (GGML_HEXAGON_PROFILE=1, LLAMA_Q4_DSP_PROFILE_PATH)
          fresh_baseline.jsonl

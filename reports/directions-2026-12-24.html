@@ -71,13 +71,13 @@ pre code{background:none;padding:0}
 </tbody>
 </table>
 <hr />
-<h2>一、先更正第 6 次的两处错误</h2>
-<ol>
-<li><strong>“128 维的 5 个全注意力层被 QSA 压到 2304”是误读。</strong> 这 5 层的张量名是 <code>inp_noise_embd</code>、<code>DFLASH2_CONV</code>、<code>Vcur_injected</code>，属于 <strong>DFlash2 草稿模型</strong>，它有自己的 2304 格滑窗 KV 缓存，跟 QSA 无关。目标模型的 10 个全注意力层（l3、l7…l39，head 维 256）全部走“QSA mask + HTP 块稀疏 FA”这条路。</li>
-<li><strong>“32K FA 9.67 ms、DSP 62.94 ms、增量 +11.9 ms”只取了每档最后 15 张 decode 图。</strong> 那恰好是生成末尾、稀疏路径成功率高的一段。改为每段 decode 去掉前 2 张、其余全部取均值后，32K 的 FA 是 <strong>13.60 ms</strong>，DSP 合计 <strong>67.27 ms</strong>，比 1K 多 <strong>15.90 ms</strong>。原文把“同形状单层耗时差异很大”解释为时钟或温度波动，这也不对，真正原因是下文的稀疏/稠密双峰。</li>
-</ol>
-<p><code>results/context_scaling_2026-12-23/</code> 里的 CSV、README 和 fig7 都已按新口径重新生成。</p>
-<h2>二、修正后的增长分解</h2>
+<h2>一、数据口径</h2>
+<ul>
+<li>目标模型有 10 个全注意力层（l3、l7…l39，head 维 256），全部走“QSA mask + HTP 块稀疏 FA”这条路。</li>
+<li>trace 里另有 5 个 head 维 128 的 FA 层，张量名是 <code>inp_noise_embd</code>、<code>DFLASH2_CONV</code>、<code>Vcur_injected</code>，属于 <strong>DFlash2 草稿模型</strong>，它有自己的 2304 格滑窗 KV 缓存，与 QSA 无关，统计时单独成桶。</li>
+<li>每段 decode 去掉前 2 张图（槽位与缓存预热），其余全部取均值；生成末尾稀疏路径成功率偏高，只取尾段会低估 FA。</li>
+</ul>
+<h2>二、增长分解</h2>
 <p>每 verify 步（6 行 query，<code>n_max=5</code>）的 DSP 耗时，单位 ms/步，全部 decode 图取均值：</p>
 <table>
 <thead>

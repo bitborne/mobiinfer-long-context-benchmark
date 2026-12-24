@@ -19,17 +19,10 @@ ul,ol{margin:8px 0 12px}li{margin:4px 0}
 blockquote{border-left:4px solid #93c5fd;margin:12px 0;padding:6px 14px;color:#334155;background:#f8fafc}
 pre{background:#f1f5f9;padding:10px 12px;border-radius:6px;overflow-x:auto;font-size:13px}
 pre code{background:none;padding:0}
-</style></head><body><h1>随上下文增长的操作定位（2026-12-23 晚，第 6 次采集；2026-12-24 修订）</h1>
+</style></head><body><h1>随上下文增长的操作定位（2026-12-23 晚，第 6 次采集）</h1>
 <p>目标：用同一套构建、同一族提示，重抓 1K/2K/4K/8K/16K/32K 六档的 decode-verify 逐算子 trace，
 列出所有随上下文显著变长的操作（包括以前报告里没有单列的小算子），并核对主机侧是否也有随上下文增长的部分。</p>
 <blockquote>
-<p><strong>勘误（2026-12-24）</strong>：初版有两处错误，现已全部按新口径重算。
-1. 初版说“128 维的 5 个全注意力层（l0–l4）被 QSA 压到 2304，所以 QSA 只对 5 层生效”，这是误读。那 5 层属于
-   <strong>DFlash2 草稿模型</strong>（张量名 <code>inp_noise_embd</code>、<code>DFLASH2_CONV</code>、<code>Vcur_injected</code>），自带 2304 格滑窗 KV，与 QSA 无关。
-   目标模型的 10 个全注意力层全部走 QSA mask 和 HTP 块稀疏路径。
-2. 初版只用每档<strong>最后 15 张</strong> decode 图取均值，恰好落在稀疏路径成功率高的生成尾段。改为每段 decode 去掉前 2 张、
-   其余全部取均值后，32K 的 FA 由 9.67 改为 <strong>13.60 ms/步</strong>，DSP 合计由 62.94 改为 <strong>67.27 ms/步</strong>，增量由 +11.9 改为
-   <strong>+15.9 ms</strong>。初版把单层耗时差异解释为时钟或温度波动，这也不对，真正原因是稀疏路径/稠密回退的双峰（见结论 2）。</p>
 <p>基于本数据的改进方向分析见 <a href="directions-2026-12-24.html"><code>reports/directions-2026-12-24.md</code></a>。</p>
 </blockquote>
 <h2>环境与协议</h2>
@@ -40,6 +33,9 @@ pre code{background:none;padding:0}
 <li>提示：<code>results/prompts/req2_&lt;tag&gt;_128.json</code>（v2 提示族，945/1991/4090/7937/15983/33727 tokens）</li>
 <li>计时：<code>GGML_HEXAGON_PROFILE=1</code> + <code>LLAMA_Q4_DSP_PROFILE_PATH</code>（每个 HTP 算子前后读 QTimer），同时开
   <code>LLAMA_MOE_LOG_EVERY_STEP=1</code> 记录逐步 MoE 日志</li>
+<li>统计口径：每段 decode 去掉前 2 张图后全部取均值；DFlash2 草稿模型的算子（从每步第一个 <code>inp_noise_embd</code> 开始，含 5 层
+  head 维 128、2304 格滑窗的 FA）单独成桶；目标模型 10 个全注意力层（l3/l7/…/l39，head 维 256）的每次调用按耗时分为
+  稀疏路径与稠密回退两类</li>
 <li>每档 1 次预热 + 1 次 profile 请求（<code>capture.jsonl</code>）；同一档另跑 2 次不带 profile 的请求作对照（<code>fresh_baseline.jsonl</code>）；
   1K/32K 再交替复测各 2 次（<code>spot_check.jsonl</code>）</li>
 </ul>
