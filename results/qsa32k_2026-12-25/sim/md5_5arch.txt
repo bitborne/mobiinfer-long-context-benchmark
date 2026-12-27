@@ -1,0 +1,5 @@
+f0819fbe9be39ffaa84a394e3dda33b6  build/ggml/src/ggml-hexagon/libggml-htp-v73.so
+2a0bee22c0a62b280149a5e0a8d07c74  build/ggml/src/ggml-hexagon/libggml-htp-v75.so
+465d42b9503ffe6724bde9da953b419a  build/ggml/src/ggml-hexagon/libggml-htp-v79.so
+7f893d831a041ca541e4b568324cea17  build/ggml/src/ggml-hexagon/libggml-htp-v81.so
+5749c61edb14d44976a3ade71c16990d  build/ggml/src/ggml-hexagon/libggml-htp-v85.so

@@ -1,0 +1,78 @@
+[1/8] Creating directories for 'htp-v81'
+[2/8] No download step for 'htp-v81'
+[3/8] No update step for 'htp-v81'
+[4/8] No patch step for 'htp-v81'
+[5/8] Performing configure step for 'htp-v81'
+-- The C compiler identification is Clang 21.0.0
+-- The CXX compiler identification is Clang 21.0.0
+-- The ASM compiler identification is unknown
+-- Found assembler: /opt/hexagon/6.7.0.0/tools/HEXAGON_Tools/21.0.04/Tools/bin/hexagon-clang++
+System is unknown to cmake, create:
+Platform/QURT to use this system, please post your config file on discourse.cmake.org so it can be added to cmake
+-- Detecting C compiler ABI info
+System is unknown to cmake, create:
+Platform/QURT to use this system, please post your config file on discourse.cmake.org so it can be added to cmake
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /opt/hexagon/6.7.0.0/tools/HEXAGON_Tools/21.0.04/Tools/bin/hexagon-clang - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Detecting CXX compiler ABI info
+System is unknown to cmake, create:
+Platform/QURT to use this system, please post your config file on discourse.cmake.org so it can be added to cmake
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /opt/hexagon/6.7.0.0/tools/HEXAGON_Tools/21.0.04/Tools/bin/hexagon-clang++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Warning: Did not find file Compiler/-ASM
+-- Warning: Did not find file Compiler/-ASM
+-- Configuring done (2.3s)
+-- Generating done (0.0s)
+-- Build files have been written to: /workspace/build/ggml/src/ggml-hexagon/htp-v81-prefix/src/htp-v81-build
+[6/8] Performing build step for 'htp-v81'
+[1/41] Generating htp_iface_skel.c, htp_iface_stub.c, htp_iface.h
+[2/41] Building C object CMakeFiles/ggml-htp-v81.dir/htp_iface_skel.c.obj
+[3/41] Building C object CMakeFiles/ggml-htp-v81.dir/hmx-queue.c.obj
+[4/41] Building C object CMakeFiles/ggml-htp-v81.dir/dma-queue.c.obj
+[5/41] Building C object CMakeFiles/ggml-htp-v81.dir/work-queue.c.obj
+[6/41] Building C object CMakeFiles/ggml-htp-v81.dir/htp-dcache.c.obj
+[7/41] Building C object CMakeFiles/ggml-htp-v81.dir/diag-ops.c.obj
+[8/41] Building C object CMakeFiles/ggml-htp-v81.dir/fill-ops.c.obj
+[9/41] Building C object CMakeFiles/ggml-htp-v81.dir/solve-tri-ops.c.obj
+[10/41] Building C object CMakeFiles/ggml-htp-v81.dir/hap-va-probe.c.obj
+[11/41] Building C object CMakeFiles/ggml-htp-v81.dir/slab-registry.c.obj
+[12/41] Building C object CMakeFiles/ggml-htp-v81.dir/cumsum-ops.c.obj
+[13/41] Building C object CMakeFiles/ggml-htp-v81.dir/repeat-ops.c.obj
+[14/41] Building C object CMakeFiles/ggml-htp-v81.dir/roll-ops.c.obj
+[15/41] Building C object CMakeFiles/ggml-htp-v81.dir/gather-rows.c.obj
+[16/41] Building C object CMakeFiles/ggml-htp-v81.dir/softmax-ops.c.obj
+[17/41] Building C object CMakeFiles/ggml-htp-v81.dir/sum-rows-ops.c.obj
+[18/41] Building C object CMakeFiles/ggml-htp-v81.dir/pool-ops.c.obj
+[19/41] Building C object CMakeFiles/ggml-htp-v81.dir/top-k-mask-ops.c.obj
+[20/41] Building C object CMakeFiles/ggml-htp-v81.dir/concat-ops.c.obj
+[21/41] Building C object CMakeFiles/ggml-htp-v81.dir/upscale-ops.c.obj
+[22/41] Building C object CMakeFiles/ggml-htp-v81.dir/pad-ops.c.obj
+[23/41] Building C object CMakeFiles/ggml-htp-v81.dir/set-rows-ops.c.obj
+[24/41] Building C object CMakeFiles/ggml-htp-v81.dir/dsv4-hc-ops.c.obj
+[25/41] Building C object CMakeFiles/ggml-htp-v81.dir/ssm-conv.c.obj
+[26/41] Building C object CMakeFiles/ggml-htp-v81.dir/main.c.obj
+[27/41] Building C object CMakeFiles/ggml-htp-v81.dir/cpy-ops.c.obj
+[28/41] Building C object CMakeFiles/ggml-htp-v81.dir/im2col-ops.c.obj
+[29/41] Building C object CMakeFiles/ggml-htp-v81.dir/allreduce-ops.c.obj
+[30/41] Building C object CMakeFiles/ggml-htp-v81.dir/rope-ops.c.obj
+[31/41] Building C object CMakeFiles/ggml-htp-v81.dir/glu-ops.c.obj
+[32/41] Building C object CMakeFiles/ggml-htp-v81.dir/lightning-indexer-ops.c.obj
+[33/41] Building C object CMakeFiles/ggml-htp-v81.dir/argsort-ops.c.obj
+[34/41] Building C object CMakeFiles/ggml-htp-v81.dir/get-rows-ops.c.obj
+[35/41] Building C object CMakeFiles/ggml-htp-v81.dir/conv2d-ops.c.obj
+[36/41] Building C object CMakeFiles/ggml-htp-v81.dir/binary-ops.c.obj
+[37/41] Building C object CMakeFiles/ggml-htp-v81.dir/unary-ops.c.obj
+[38/41] Building C object CMakeFiles/ggml-htp-v81.dir/gated-delta-net-ops.c.obj
+[39/41] Building C object CMakeFiles/ggml-htp-v81.dir/flash-attn-ops.c.obj
+[40/41] Building C object CMakeFiles/ggml-htp-v81.dir/matmul-ops.c.obj
+[41/41] Linking C shared library libggml-htp-v81.so
+Adding SWIV section libggml-htp-v81.so
+[7/8] Performing install step for 'htp-v81'
+[0/1] Install the project...
+-- Install configuration: "Release"
+-- Installing: /workspace/build/ggml/src/ggml-hexagon/libggml-htp-v81.so
+[8/8] Completed 'htp-v81'

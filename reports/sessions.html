@@ -20,8 +20,8 @@ ul,ol{margin:8px 0 12px}li{margin:4px 0}
 @media(max-width:700px){body{padding:0 16px}h1{font-size:23px}}
 </style></head><body>
 <h1>实验记录（按次总结）</h1>
-<div class="sub">Qwen4-35B-A3B Q2_K · Qualcomm SM8975（16 GB，Hexagon v85）· MobiInfer Android v0.5.7 · 2026-12-22 ~ 2026-12-24</div>
-<p>按 7 次记录（6 次 QDC 真机实验 + 1 次离线复盘）逐次整理做了什么、关键数据与结论；每节末尾附原始数据与脚本链接（全部在本仓库 <code>results/</code>、<code>experiments/</code> 下）。</p>
+<div class="sub">Qwen4-35B-A3B Q2_K · Qualcomm SM8975（v85）与 SM8850（v81）· MobiInfer Android v0.5.7 / 上游 dev · 2026-12-22 ~ 2026-12-27</div>
+<p>按 10 次记录（8 次 QDC 真机实验 + 1 次离线复盘 + 1 次仿真深化探索）逐次整理做了什么、关键数据与结论；每节末尾附原始数据与脚本链接（全部在本仓库 <code>results/</code>、<code>experiments/</code> 下）。</p>
 <div class="toc">
 <a href="#s1">第 1 次</a>
 <a href="#s2">第 2 次</a>
@@ -31,6 +31,8 @@ ul,ol{margin:8px 0 12px}li{margin:4px 0}
 <a href="#s6">第 6 次</a>
 <a href="#s7">第 7 次</a>
 <a href="#s8">第 8 次</a>
+<a href="#s9">第 9 次</a>
+<a href="#s10">第 10 次</a>
 </div>
 <a id="s1"></a>
 <h2>第 1 次：基线、首字延迟、逐算子拆解与改进方向评估</h2>
@@ -426,5 +428,283 @@ ul,ol{margin:8px 0 12px}li{margin:4px 0}
 <h3>相关报告</h3><ul>
 <li><a href="../results/fa_retry_2026-12-24/README.md">本轮说明（README）</a></li>
 </ul>
-<div class="foot">返回：<a href="index.html">首页</a> · <a href="outcomes.html">最终成果</a> · <a href="directions-2026-12-24.html">改进方向</a></div>
+<a id="s9"></a>
+<h2>第 9 次：QSA 32K+ 整 mask 常驻（PR #567，SM8850 / HTP v81）</h2>
+<ul>
+<li><strong>时间</strong>：2026-12-25 13:05–17:30（真机 A/B 14:17–16:08；PR 提交与评审 17:09–23:55；合并 12-26 11:37 UTC）</li>
+<li><strong>会话</strong>：sa1149708（第 6 次 QDC 会话，SM8850 / HTP v81）</li>
+<li><strong>目标</strong>：把 32K+ decode 的多段 QSA mask 压实改成整张 mask 常驻 <code>stripe_scratch</code> 并走 HVX <code>vgather</code>，提交上游 PR #567 并在真机验证机制与端到端收益。</li>
+</ul>
+<h3>做了什么</h3>
+<ol>
+<li>基于上游 <code>dev</code> <code>fd1041a1</code> 实现补丁（<code>flash-attn-ops.c</code> +44/−6）：当整张 mask 放得进 <code>stripe_scratch_bytes</code> 时一次 DMA 常驻，扫描按 stripe、压实当单 stripe 走 <code>vgather</code>；<code>defer_single_stripe_dense</code> 覆盖 retained，稠密 bailout 从常驻表一次分类。补齐 <code>test-fa-sparse-dma-sim.c</code> 回归（+307）并使 <code>run-fa-sparse-dma-sim-test.sh</code> 对 v75 加 <code>-mhmx</code>。</li>
+<li>四架构仿真（v75/v79/v81/v85）：32K（33792，M=6）全部 <code>mism=0</code>、retained 路径 <code>mask_dma_descs==1</code>；v81 扫描+压实 154,032 vs legacy 710,517 pcycles（约 4.6×），mask DMA 811,008→405,504 B。合并前独立原型在 34048 测得 221,097 vs 728,682 cycles（−69.7%）。</li>
+<li>五架构编译（v73/v75/v79/v81/v85）与 ELF 审计：<code>audit-htp-safety.py --src-dir</code> 0 ERROR；<code>--elf</code> 五个库 0 ERROR/0 WARN（每架构 1192–1195 函数）。</li>
+<li>SM8850 真机 32K 交错 A/B 9 轮（固定 6 行 verify：<code>LLAMA_SPEC_IO_ADAPTIVE=0</code> 等）：stock 101.82 → 补丁 96.49 ms/步，配对 <strong>−5.33 ms（−5.24%）</strong>，7/9 轮更快，但 95% CI [−12.37, +1.71] 跨 0；输出 md5 18/18 一致（<code>c59a5a0c…</code>）。16K/4K 各 1 轮 sanity 无回归（86.92→86.98、84.41→85.42 ms/步）。</li>
+<li>32K profile（30 图 × 10 层 = 300 次目标 FA）：单次 0.406→0.377 ms，10 层合计 <strong>4.06→3.77 ms/步（−7.1%）</strong>，全图 DSP 66.8→66.9 ms 不变。</li>
+<li>上游 PR #567 经 review 与维护者 rebase/补测试后 squash-merge 为 <strong><code>75f69856</code></strong>；维护者在 Nubia P0110（SM8750/v79）用 Q8_0 FA host 程序对比 dev vs PR 库，输出哈希一致（最大误差 0.000122），33,792 KV 合成场景 <strong>696.4→613.9 µs / 692.3→612.3 µs（约 −12%）</strong>。</li>
+</ol>
+<h3>关键数据</h3>
+<p><strong>最终版回归测试（<code>FA_SIM_MODE=parity</code>，全部 <code>mism=0</code>；pcycles 含 stub DMA copy 模型）</strong></p>
+<div style="overflow-x:auto"><table>
+<thead>
+<tr>
+<th>用例</th>
+<th style="text-align: right;">nek1（v81/v85 / v75/v79）</th>
+<th style="text-align: right;">mask DMA（B）</th>
+<th style="text-align: right;">v75</th>
+<th style="text-align: right;">v79</th>
+<th style="text-align: right;">v81</th>
+<th style="text-align: right;">v85</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>single-stripe-edge</td>
+<td style="text-align: right;">32000 / 32448</td>
+<td style="text-align: right;">384,000 / 389,376</td>
+<td style="text-align: right;">149,772</td>
+<td style="text-align: right;">199,696</td>
+<td style="text-align: right;">149,229</td>
+<td style="text-align: right;">149,457</td>
+</tr>
+<tr>
+<td>multi-stripe-edge</td>
+<td style="text-align: right;">32064 / 32512</td>
+<td style="text-align: right;">384,768 / 390,144</td>
+<td style="text-align: right;">150,948</td>
+<td style="text-align: right;">201,264</td>
+<td style="text-align: right;">148,746</td>
+<td style="text-align: right;">148,980</td>
+</tr>
+<tr>
+<td>32K-33792-retain</td>
+<td style="text-align: right;">33792</td>
+<td style="text-align: right;">405,504</td>
+<td style="text-align: right;">154,437</td>
+<td style="text-align: right;">205,916</td>
+<td style="text-align: right;"><strong>154,032</strong></td>
+<td style="text-align: right;">154,272</td>
+</tr>
+<tr>
+<td>32K-33792-legacy</td>
+<td style="text-align: right;">33792</td>
+<td style="text-align: right;">811,008</td>
+<td style="text-align: right;">711,279</td>
+<td style="text-align: right;">948,372</td>
+<td style="text-align: right;">710,517</td>
+<td style="text-align: right;">725,337</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>32K 真机交错 A/B（9 轮）</strong></p>
+<div style="overflow-x:auto"><table>
+<thead>
+<tr>
+<th>模式</th>
+<th>各轮 ms/步</th>
+<th style="text-align: right;">均值</th>
+<th style="text-align: right;">配对差</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>stock</td>
+<td>97.64 / 110.16 / 111.81 / 97.17 / 113.23 / 101.90 / 88.01 / 98.23 / 98.27</td>
+<td style="text-align: right;">101.82</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td>补丁</td>
+<td>100.52 / 86.80 / 107.28 / 94.86 / 95.41 / 97.15 / 87.35 / 98.16 / 100.90</td>
+<td style="text-align: right;"><strong>96.49</strong></td>
+<td style="text-align: right;"><strong>−5.33（−5.24%）</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>32K profile（300 次目标 FA 调用）</strong></p>
+<div style="overflow-x:auto"><table>
+<thead>
+<tr>
+<th>指标</th>
+<th style="text-align: right;">stock</th>
+<th style="text-align: right;">补丁</th>
+<th style="text-align: right;">变化</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>单次 FA 均值</td>
+<td style="text-align: right;">0.406 ms</td>
+<td style="text-align: right;">0.377 ms</td>
+<td style="text-align: right;">−7.1%</td>
+</tr>
+<tr>
+<td>10 层目标 FA 合计 / 步</td>
+<td style="text-align: right;"><strong>4.06 ms</strong></td>
+<td style="text-align: right;"><strong>3.77 ms</strong></td>
+<td style="text-align: right;"><strong>−0.29 ms（−7.1%）</strong></td>
+</tr>
+<tr>
+<td>全图 DSP 时间 / 步</td>
+<td style="text-align: right;">66.8 ms</td>
+<td style="text-align: right;">66.9 ms</td>
+<td style="text-align: right;">不变</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p>表注：r7 尝试 <code>performance</code> governor 时预填热暂停涨到 127–161 s，仅一臂即中止并排除；12-25 14:53–15:10 的 <code>cache_prompt</code> 诊断因 warmup 后首轮只重算 1024 token 而终止，均未用于结论，原始日志保留。真机数据对应初版库（<code>3e4a1217…</code>，+37/−5）；review 后最终版（v81 <code>7f893d83…</code>）有 Pass 1 快路径与溢出检查，只有仿真/构建证据。</p>
+</blockquote>
+<h3>结论</h3>
+<ul>
+<li>机制确认：32K mask 压实从旧多段两遍 DMA + L1 回退变为一遍 DMA + <code>vgather</code>，仿真约 4.6×，真机目标 FA −7.1%，输出完全一致。</li>
+<li>端到端幅度有限且未显著：目标 FA 仅占全图约 6%，单步理论上限约 0.3 ms；9 轮配对 −5.2% 受时钟/热噪声主导（CI 跨 0），报告以算子级证据为主。</li>
+<li>改动已合并进上游 <code>dev</code>（<code>75f69856</code>）；维护者独立验证 v79 约 −12%。</li>
+</ul>
+<h3>数据</h3>
+<ul>
+<li><a href="../results/qsa32k_2026-12-25/">本轮全部数据（README、A/B、日志、profile、库、补丁与仿真）</a></li>
+<li><a href="../results/qsa32k_2026-12-25/ab_qsa.jsonl">32K A/B 记录 ab_qsa.jsonl</a> · <a href="../results/qsa32k_2026-12-25/ab_summary.csv">汇总 ab_summary.csv</a></li>
+<li><a href="../results/qsa32k_2026-12-25/prof_prof9_stock.txt.gz">32K profile stock</a> · <a href="../results/qsa32k_2026-12-25/prof_prof9_ours.txt.gz">ours</a></li>
+<li><a href="../results/qsa32k_2026-12-25/qsa-retain-mask-32k.patch">最终 PR 补丁</a> · <a href="../results/qsa32k_2026-12-25/PR_DESCRIPTION.md">PR 说明</a></li>
+<li><a href="../results/qsa32k_2026-12-25/sim/sim_parity_v75_v79_v81_v85.log">四架构仿真日志</a> · <a href="../results/qsa32k_2026-12-25/sim/audit_elf.log">五架构审计日志</a></li>
+</ul>
+<h3>脚本</h3>
+<ul>
+<li><a href="../results/qsa32k_2026-12-25/ab_qsa.py">ab_qsa.py</a> / <a href="../results/qsa32k_2026-12-25/lib9.py">lib9.py</a> / <a href="../results/qsa32k_2026-12-25/prof9.py">prof9.py</a> / <a href="../results/qsa32k_2026-12-25/analyze_ab.py">analyze_ab.py</a></li>
+</ul>
+<h3>相关报告</h3>
+<ul>
+<li><a href="qsa32k-pr-2026-12-25.html">QSA 32K+ 整 mask 常驻与 PR #567 验证专页</a></li>
+</ul>
+<a id="s10"></a>
+<h2>第 10 次：QSA 64K+ prefill 深化探索（离线 + 仿真，2026-12-26 21:00 – 12-27 02:00）</h2>
+<ul>
+<li><strong>时间</strong>：2026-12-26 21:00 – 12-27 02:00</li>
+<li><strong>会话</strong>：无（离线代码分析 + hexagon-sim，未连真机）</li>
+<li><strong>目标</strong>：在 #567 基础上把 mask 暂存窗口扩大到闲置 Group-B VTCM，评估 32K–128K prefill 与长 decode 的收益；先查明并修复 64K+ 的 <code>vgather</code> 异常。</li>
+</ul>
+<h3>做了什么</h3>
+<ol>
+<li>容量分析：合并后的 #567 只给 mask 扫描 <code>2*k_tile_bytes</code>，prefill M=16 在 v81/v85 只能保留到 ~28K、v79 到 ~18K ⇒ <strong>32K prefill（33792）完全没进 retained</strong>；Group-B 窗口可大 4–5×。</li>
+<li>仿真原型扩容后 48K/56K 收益约 8×，但 64K 起出现错掩码/VMEM 异常。用四组对照定位：边界扫描、scratch 平移扫描、源/目标活跃列解耦、直接调用 <code>fa_compact_mask_vgather_worker()</code>（含 8×PAGE_1M 映射与 <code>__rdcfg(__tcm_size)</code> 检查）。</li>
+<li>结论：v81 <code>Q6_vgather_ARMVw</code> 只能访问 VTCM 低 2 MiB。目标槽 ≥2 MiB 静默写零（错掩码），源 ≥2 MiB 抛 <code>VMEM address error 0x26</code>。现有 #567 所有 M/layout 下最大地址仅 1.83 MiB（v81/v85）/0.97 MiB（v79），未触发；扩容才会踩到。</li>
+<li>写最终原型：<code>scan_scratch_bytes = max(2*k_tile, Group-B 窗口)</code> + <code>use_vgather</code> 的 2 MiB 窗口守卫（<code>vg_in_window</code>），越界自动退回单段 L1；新增 <code>[5] prefill_mask_retention()</code>（M=16，33792–98304）回归测试。按 host 侧真实 prefill Br/Bc（v81/v85 <code>48/896</code> 或 <code>64/768</code>，v75/v79 <code>32/576</code>）重算收益，并发现 32 位 DSP 直接调 <code>hmx_fa_find_chunk_size(大 qo_len)</code> 会因成本模型溢出选错块。</li>
+<li>四架构（v75/v79/v81/v85）× 五长度（33792/49152/57344/65536/98304）parity 全 PASS、<code>mism=0</code>；反向验证：去掉守卫后 <code>[5]</code> 在 <code>prefill-65536</code> 抛 0x26。</li>
+</ol>
+<h3>关键数据</h3>
+<p><strong>#567 当前覆盖上限（Qwen4，D=256 G=8 Hkv=2）</strong></p>
+<div style="overflow-x:auto"><table>
+<thead>
+<tr>
+<th>路径</th>
+<th>架构</th>
+<th style="text-align: right;">Br/Bc</th>
+<th style="text-align: right;">当前 scratch</th>
+<th style="text-align: right;">当前保留上限</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>decode M=6</td>
+<td>v81/v85</td>
+<td style="text-align: right;">8/1600</td>
+<td style="text-align: right;">1,638,400</td>
+<td style="text-align: right;">~136K</td>
+</tr>
+<tr>
+<td>decode M=6</td>
+<td>v79/v75</td>
+<td style="text-align: right;">8/832</td>
+<td style="text-align: right;">851,968</td>
+<td style="text-align: right;">~70K</td>
+</tr>
+<tr>
+<td>prefill M=16</td>
+<td>v81/v85</td>
+<td style="text-align: right;">48/896（6 HVX）或 64/768（8 HVX）</td>
+<td style="text-align: right;">917,504</td>
+<td style="text-align: right;"><strong>~28K</strong></td>
+</tr>
+<tr>
+<td>prefill M=16</td>
+<td>v79/v75</td>
+<td style="text-align: right;">32/576</td>
+<td style="text-align: right;">589,824</td>
+<td style="text-align: right;"><strong>~18K</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>最终原型仿真（生产 prefill layout；pcycles 含 stub copy，全部 <code>mism=0</code>）</strong></p>
+<div style="overflow-x:auto"><table>
+<thead>
+<tr>
+<th style="text-align: right;">nek1</th>
+<th style="text-align: right;">v81 旧 → 新（倍率）</th>
+<th style="text-align: right;">v85 倍率</th>
+<th style="text-align: right;">v79 旧 → 新（倍率）</th>
+<th style="text-align: right;">v75 旧 → 新（倍率）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">33792</td>
+<td style="text-align: right;">2,002,836 → <strong>246,441（8.13×，vg）</strong></td>
+<td style="text-align: right;">8.31×</td>
+<td style="text-align: right;">2,680,896 → <strong>328,620（8.16×，vg）</strong></td>
+<td style="text-align: right;">2,010,672 → <strong>246,465（8.16×，vg）</strong></td>
+</tr>
+<tr>
+<td style="text-align: right;">49152</td>
+<td style="text-align: right;">2,315,853 → 2,050,317（1.13×，L1）</td>
+<td style="text-align: right;">1.13×</td>
+<td style="text-align: right;">3,117,836 → <strong>416,404（7.49×，vg）</strong></td>
+<td style="text-align: right;">2,338,377 → <strong>312,303（7.49×，vg）</strong></td>
+</tr>
+<tr>
+<td style="text-align: right;">57344</td>
+<td style="text-align: right;">2,506,530 → 2,175,210（1.15×，L1）</td>
+<td style="text-align: right;">1.15×</td>
+<td style="text-align: right;">3,374,176 → 2,904,912（1.16×，L1）</td>
+<td style="text-align: right;">2,530,632 → 2,178,684（1.16×，L1）</td>
+</tr>
+<tr>
+<td style="text-align: right;">65536</td>
+<td style="text-align: right;">2,618,544 → 2,252,712（1.16×，L1）</td>
+<td style="text-align: right;">1.16×</td>
+<td style="text-align: right;">3,510,236 → 3,006,880（1.17×，L1）</td>
+<td style="text-align: right;">2,632,677 → 2,255,160（1.17×，L1）</td>
+</tr>
+<tr>
+<td style="text-align: right;">98304</td>
+<td style="text-align: right;">3,031,710 → 2,465,991（1.23×，L1）</td>
+<td style="text-align: right;">1.22×</td>
+<td style="text-align: right;">4,064,468 → 4,046,720（未保留）</td>
+<td style="text-align: right;">3,048,351 → 3,035,040（未保留）</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p>表注：v81/v85 的 2 MiB vgather 窗口只到 ~44,800 列，v79/v75 到 ~51,712 列 ⇒ 49K+ 多为 L1 单遍 1.1–1.2×，64K+ 的 8× 预期不成立。原始探针输出在 <code>sim/vgather_2mib_probe_excerpts.txt</code>。</p>
+</blockquote>
+<h3>结论</h3>
+<ul>
+<li>现有 #567 未触发 2 MiB 限制；该约束是扩容的隐性前提，需要用守卫兜底。</li>
+<li>深化方向真正的增量是 <strong>32K prefill</strong>（#567 未覆盖）：v81/v85 8.1–8.3×、v79/v75 8.2×；v79/v75 48K 还有 7.5×；49K+ 只剩 1.1–1.2×。</li>
+<li>仅仿真证据，尚未做五架构构建/ELF 审计与真机 A/B；可作为 #567 的小 follow-up 或独立正确性修复提交。</li>
+</ul>
+<h3>数据</h3>
+<ul>
+<li><a href="../results/qsa64k_2026-12-27/">第 10 次全部数据（README、笔记、补丁、仿真）</a></li>
+<li><a href="../results/qsa64k_2026-12-27/qsa64k_followup_notes.md">探索笔记 qsa64k_followup_notes.md</a></li>
+<li><a href="../results/qsa64k_2026-12-27/qsa-groupb-retention.patch">原型补丁 qsa-groupb-retention.patch</a></li>
+<li><a href="../results/qsa64k_2026-12-27/sim/vgather_2mib_probe_excerpts.txt">2 MiB 探针原始输出摘录</a> · <a href="../results/qsa64k_2026-12-27/vgather_2mib_evidence.md">证据整理</a></li>
+<li><a href="../results/qsa64k_2026-12-27/sim/sim_parity_v75_v79_v81_v85.log">四架构仿真日志</a> · <a href="../results/qsa64k_2026-12-27/sim/sim_results.csv">结果 CSV</a></li>
+</ul>
+<h3>相关报告</h3>
+<ul>
+<li><a href="qsa64k-followup-2026-12-27.html">QSA 64K+ prefill 深化探索专页</a> · <a href="qsa32k-pr-2026-12-25.html">第 9 次 PR #567 专页</a></li>
+</ul>
+<div class="foot">返回：<a href="index.html">首页</a> · <a href="outcomes.html">最终成果</a> · <a href="qsa32k-pr-2026-12-25.html">QSA 32K（#567）</a> · <a href="qsa64k-followup-2026-12-27.html">QSA 64K+ 探索</a> · <a href="directions-2026-12-24.html">改进方向</a></div>
 </body></html>

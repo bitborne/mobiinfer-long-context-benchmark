@@ -1,0 +1,4 @@
+context,n_pairs,stock_mean_ms_per_step,ours_mean_ms_per_step,paired_mean_diff_ms,paired_median_diff_ms,paired_sd_ms,faster_rounds,ci95_lo_ms,ci95_hi_ms,stock_md5,ours_md5
+32k,9,101.82,96.49,-5.33,-2.31,9.16,7,-12.37,1.71,c59a5a0c,c59a5a0c
+16k,1,86.92,86.98,0.06,0.06,0.0,0,nan,nan,6e3e1655,6e3e1655
+4k,1,84.41,85.42,1.01,1.01,0.0,0,nan,nan,77e07d9b,77e07d9b

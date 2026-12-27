@@ -1,0 +1,248 @@
+# Raw excerpts from the 2026-12-26/27 hexagon-sim probe runs (recovered from the working session log)
+# Device: SM8850/HTP v81 simulator; Qwen4 D=256 G=8 Hkv=2 layout; upstream dev da024ac1
+
+==========================================================================================
+[2026-12-27 00:22:25] call_00_rjodmzobK8Pc73g6S62H0947
+Stdout: probe scan written
+layout: rc=0 Br=16 Bc=1408 vtcm_budget=7864320 n_hvx=6
+k_tile=720896 scratch_old=1441792 off_k_tiles0=221184 scratch_new=4360192
+-- M=16 nek1=57344 union=8956 budget=16056 stride=114688 mu=114687 --
+PROBE vg 57344                     M=16 nek1= 57344 Bc=1408 scratch= 4360192 | ch= 8 runs=1472 rows=10444 maskDMA= 1835008 cyc=   407487 mism=0 base=1
+PROBE L1only 57344                 M=16 nek1= 57344 Bc=1408 scratch= 1835008 | ch= 8 runs=1472 rows=10444 maskDMA= 1835008 cyc=  3019842 mism=0 base=1
+  dst[0]=3800 dst[1]=3825
+-- M=16 nek1=61440 union=8920 budget=17203 stride=122880 mu=122879 --
+PROBE vg 61440                     M=16 nek1= 61440 Bc=1408 scratch= 4360192 | ch= 8 runs=1482 rows=10340 maskDMA= 1966080 cyc=   422838 mism=0 base=1
+PROBE L1only 61440                 M=16 nek1= 61440 Bc=1408 scratch= 1966080 | ch= 8 runs=1482 rows=10340 maskDMA= 1966080 cyc=  3044262 mism=0 base=1
+  dst[0]=3800 dst[1]=3825
+-- M=16 nek1=64512 union=9012 budget=18063 stride=129024 mu=129023 --
+PROBE vg 64512                     M=16 nek1= 64512 Bc=1408 scratch= 4360192 | ch= 8 runs=1556 rows=10320 maskDMA= 2064384 cyc=   440076 mism=0 base=1
+PROBE L1only 64512                 M=16 nek1= 64512 Bc=1408 scratch= 2064384 | ch= 8 runs=1556 rows=10320 maskDMA= 2064384 cyc=  3176070 mism=0 base=1
+  dst[0]=3800 dst[1]=3825
+-- M=16 nek1=65408 union=8908 budget=18314 stride=130816 mu=130815 --
+PROBE vg 65408                     M=16 nek1= 65408 Bc=1408 scratch= 4360192 | ch= 8 runs=1531 rows=10264 maskDMA= 2093056 cyc=   441423 mism=74112 base=1
+PROBE L1only 65408                 M=16 nek1= 65408 Bc=1408 scratch= 2093056 | ch= 8 runs=1531 rows=10264 maskDMA= 2093056 cyc=  3130104 mism=0 base=1
+  dst[0]=3800 dst[1]=3825
+-- M=16 nek1=65535 union=8911 budget=18349 stride=131072 mu=131071 --
+PROBE vg 65535                     M=16 nek1= 65535 Bc=1408 scratch= 4360192 | ch= 8 runs=1546 rows=10251 maskDMA= 2097120 cyc=   445872 mism=164016 base=1
+PROBE L1only 65535                 M=16 nek1= 65535 Bc=1408 scratch= 2097152 | ch= 8 runs=1546 rows=10251 maskDMA= 2097120 cyc=  3149358 mism=0 base=1
+  dst[0]=3800 dst[1]=3825
+-- M=16 nek1=65536 union=9052 budget=18350 stride=131072 mu=131071 --
+PROBE vg 65536                     M=16 nek1= 65536 Bc=1408 scratch= 4360192 | ch= 8 runs=1560 rows=10428 maskDMA= 2097152 cyc=   444840 mism=166848 base=1
+PROBE L1only 65536                 M=16 nek1= 65536 Bc=1408 scratch= 2097152 | ch= 8 runs=1560 rows=10428 maskDMA= 2097152 cyc=  3179883 mism=0 base=1
+  dst[0]=3800 dst[1]=3825
+-- M=16 nek1=131072 union=9172 budget=36700 stride=262144 mu=262143 --
+I think the exception was: 0x26, Coprocessor VMEM address error
+Register Dump (r0 clobbered, pc subject to prior action by the exception handler):
+
+Stderr: (empty)
+Exit Code: 0
+Signal: (none)
+Wall Time: 78.8s
+
+==========================================================================================
+[2026-12-27 00:23:13] call_00_VNRUfz3uMMqvGXRYnWpF0146
+Stdout: address hypothesis probe written
+-- address-boundary test: M=16 nek1=64512 (known good at sbase=0) --
+PROBE sbase+0                      M=16 nek1= 64512 Bc=1408 scratch= 4360192 | ch= 8 runs=1556 rows=10320 maskDMA= 2064384 cyc=   440070 mism=0 base=1
+PROBE sbase+8192                   M=16 nek1= 64512 Bc=1408 scratch= 4352000 | ch= 8 runs=1556 rows=10320 maskDMA= 2064384 cyc=   440070 mism=0 base=1
+PROBE sbase+16384                  M=16 nek1= 64512 Bc=1408 scratch= 4343808 | ch= 8 runs=1556 rows=10320 maskDMA= 2064384 cyc=   440070 mism=0 base=1
+PROBE sbase+24576                  M=16 nek1= 64512 Bc=1408 scratch= 4335616 | ch= 8 runs=1556 rows=10320 maskDMA= 2064384 cyc=   440070 mism=0 base=1
+PROBE sbase+32768                  M=16 nek1= 64512 Bc=1408 scratch= 4327424 | ch= 8 runs=1556 rows=10320 maskDMA= 2064384 cyc=   440070 mism=165120 base=1
+I think the exception was: 0x26, Coprocessor VMEM address error
+Register Dump (r0 clobbered, pc subject to prior action by the exception handler):
+
+Stderr: (empty)
+Exit Code: 0
+Signal: (none)
+Wall Time: 29.1s
+
+==========================================================================================
+[2026-12-27 00:24:16] call_00_JZJ04D1oxoHMG0X2aFQm8719
+Stdout: decouple probe written
+-- decouple: nek1=65536, active only in [0,32768), dest g_slot at 2 MiB --
+PROBE low-active-vg                M=16 nek1= 65536 Bc=1408 scratch= 4360192 | ch= 4 runs= 770 rows= 4928 maskDMA= 2097152 cyc=   340740 mism=78848 base=1
+PROBE low-active-L1                M=16 nek1= 65536 Bc=1408 scratch= 2097152 | ch= 4 runs= 770 rows= 4928 maskDMA= 2097152 cyc=  1678638 mism=0 base=1
+-- reverse: nek1=64512, active only in high half (source EAs near 2 MiB, dest < 2 MiB) --
+PROBE high-active-vg               M=16 nek1= 64512 Bc=1408 scratch= 4360192 | ch= 4 runs= 788 rows= 5256 maskDMA= 2064384 cyc=   339933 mism=0 base=1
+PROBE result: PASS (0 failures)
+
+Stderr: (empty)
+Exit Code: 0
+Signal: (none)
+Wall Time: 30.7s
+
+==========================================================================================
+[2026-12-27 00:56:26] call_00_PPrx4gHXjYahRpGRDro65175
+Stdout: worker probe simplified
+layout: rc=0 Br=16 Bc=1408 vtcm_budget=7864320 n_hvx=6
+k_tile=720896 scratch_old=1441792 off_k_tiles0=221184 scratch_new=4360192
+WORKER mode=0 src_off=0 dst_off=4096 -> bad=0 nz=1024
+I think the exception was: 0x26, Coprocessor VMEM address error
+Register Dump (r0 clobbered, pc subject to prior action by the exception handler):
+
+Stderr: (empty)
+Exit Code: 0
+Signal: (none)
+Wall Time: 12.4s
+
+==========================================================================================
+[2026-12-27 00:59:28] call_00_2OeCHahJ2pcVDaeHDxpe7543
+Stdout: cfg print added
+CFG vtcm_base=0xd8400000 tcm_size_raw=0x800
+WORKER mode=0 src_off=0 dst_off=4096 -> bad=0 nz=1024
+I think the exception was: 0x26, Coprocessor VMEM address error
+Register Dump (r0 clobbered, pc subject to prior action by the exception handler):
+
+Stderr: (empty)
+Exit Code: 0
+Signal: (none)
+Wall Time: 12.6s
+
+==========================================================================================
+[2026-12-27 00:59:38] call_00_YoBYZAUcPYTktFQe2WOK1006
+Stdout: --- v81/v85 7.5MiB, n_hvx=6 ---
+M= 1 Bc=1728 k_tile= 884736 scratch=1769472 sbase= 55296 max_nek=884736 addr_end=1824768 (+g   768 -> 1825536) ok
+M= 2 Bc=1728 k_tile= 884736 scratch=1769472 sbase= 55296 max_nek=442368 addr_end=1824768 (+g  1536 -> 1826304) ok
+M= 3 Bc=1728 k_tile= 884736 scratch=1769472 sbase= 55296 max_nek=294912 addr_end=1824768 (+g  2304 -> 1827072) ok
+M= 4 Bc=1728 k_tile= 884736 scratch=1769472 sbase= 55296 max_nek=221184 addr_end=1824768 (+g  3072 -> 1827840) ok
+M= 6 Bc=1600 k_tile= 819200 scratch=1638400 sbase=110592 max_nek=136512 addr_end=1748736 (+g  4608 -> 1753344) ok
+M= 8 Bc=1600 k_tile= 819200 scratch=1638400 sbase=110592 max_nek=102400 addr_end=1748992 (+g  6144 -> 1755136) ok
+M= 9 Bc=1536 k_tile= 786432 scratch=1572864 sbase=165888 max_nek= 87360 addr_end=1738368 (+g  6912 -> 1745280) ok
+M=16 Bc=1408 k_tile= 720896 scratch=1441792 sbase=221184 max_nek= 45056 addr_end=1662976 (+g 12288 -> 1675264) ok
+--- v79 4MiB, n_hvx=4 ---
+M= 1 Bc= 896 k_tile= 458752 scratch= 917504 sbase= 55296 max_nek=458752 addr_end= 972800 (+g   512 ->  973312) ok
+M= 2 Bc= 896 k_tile= 458752 scratch= 917504 sbase= 55296 max_nek=229376 addr_end= 972800 (+g  1024 ->  973824) ok
+M= 3 Bc= 896 k_tile= 458752 scratch= 917504 sbase= 55296 max_nek=152896 addr_end= 972672 (+g  1536 ->  974208) ok
+M= 4 Bc= 896 k_tile= 458752 scratch= 917504 sbase= 55296 max_nek=114688 addr_end= 972800 (+g  2048 ->  974848) ok
+M= 6 Bc= 832 k_tile= 425984 scratch= 851968 sbase=110592 max_nek= 70976 addr_end= 962304 (+g  3072 ->  965376) ok
+M= 8 Bc= 832 k_tile= 425984 scratch= 851968 sbase=110592 max_nek= 53248 addr_end= 962560 (+g  4096 ->  966656) ok
+M= 9 Bc= 768 k_tile= 393216 scratch= 786432 sbase=165888 max_nek= 43648 addr_end= 951552 (+g  4608 ->  956160) ok
+M=16 Bc= 704 k_tile= 360448 scratch= 720896 sbase=221184 max_nek= 22528 addr_end= 942080 (+g  8192 ->  950272) ok
+
+Stderr: (empty)
+Exit Code: 0
+Signal: (none)
+Wall Time: 0.1s
+<system-reminder data-role="tool-hint">Note: This command ran in the foreground and used `&` to start a background process. Processes started with `&` may already have been cleaned up when the command returned. To keep a server or long-running process alive, run it in a separate Bash call with `run_in_background: true` instead of `&`.</system-reminder>
+
+==========================================================================================
+[2026-12-27 01:00:36] call_00_kctisW71QbOe9B9VOfU44200
+Stdout: fixed
+layout Br=16 Bc=1408 k_tile=720896 scratch_old=1441792 sbase=221184 scratch_new=4360192 (end=4581376, 2MiB=2097152)
+-- nek1=49152 union=8772 budget=13762 used=1572864 (sbase+used=1794048, gather_end=1806336) --
+  old(2*k_tile)         cyc=  3079143 ch= 8 mism=0
+  new(groupB, sbase)    cyc=   365697 ch= 8 mism=0
+  new(retained+L1 only) cyc=  2790645 ch= 8 mism=0
+-- nek1=57344 union=8956 budget=16056 used=1835008 (sbase+used=2056192, gather_end=2068480) --
+  old(2*k_tile)         cyc=  3331755 ch= 8 mism=0
+  new(groupB, sbase)    cyc=   407484 ch= 8 mism=0
+  new(retained+L1 only) cyc=  3019839 ch= 8 mism=0
+-- nek1=61440 union=8920 budget=17203 used=1966080 (sbase+used=2187264, gather_end=2199552) --
+  old(2*k_tile)         cyc=  3404235 ch= 8 mism=0
+I think the exception was: 0x26, Coprocessor VMEM address error
+Register Dump (r0 clobbered, pc subject to prior action by the exception handler):
+
+Stderr: (empty)
+Exit Code: 0
+Signal: (none)
+Wall Time: 38.9s
+
+==========================================================================================
+[2026-12-27 01:01:57] call_00_6Mk4lbgoNazkLuf4M7699349
+Stdout: skip vg when beyond 2MiB
+layout Br=16 Bc=1408 k_tile=720896 scratch_old=1441792 sbase=221184 scratch_new=4360192 (end=4581376, 2MiB=2097152)
+-- nek1=49152 union=8772 budget=13762 used=1572864 (sbase+used=1794048, gather_end=1806336) --
+  old(2*k_tile)         cyc=  3079143 ch= 8 mism=0
+  new(groupB, sbase)    cyc=   365697 ch= 8 mism=0
+  new(retained+L1 only) cyc=  2790645 ch= 8 mism=0
+-- nek1=57344 union=8956 budget=16056 used=1835008 (sbase+used=2056192, gather_end=2068480) --
+  old(2*k_tile)         cyc=  3331755 ch= 8 mism=0
+  new(groupB, sbase)    cyc=   407484 ch= 8 mism=0
+  new(retained+L1 only) cyc=  3019839 ch= 8 mism=0
+-- nek1=61440 union=8920 budget=17203 used=1966080 (sbase+used=2187264, gather_end=2199552) --
+  old(2*k_tile)         cyc=  3404235 ch= 8 mism=0
+  new(groupB, sbase)    SKIPPED: gather_end 2199552 > 2MiB (vgather invalid; use L1)
+  new(retained+L1 only) cyc=  3044259 ch= 8 mism=0
+-- nek1=65536 union=9052 budget=18350 used=2097152 (sbase+used=2318336, gather_end=2330624) --
+  old(2*k_tile)         cyc=  3563583 ch= 8 mism=0
+  new(groupB, sbase)    SKIPPED: gather_end 2330624 > 2MiB (vgather invalid; use L1)
+  new(retained+L1 only) cyc=  3179880 ch= 8 mism=0
+-- nek1=98304 union=8976 budget=27525 used=3145728 (sbase+used=3366912, gather_end=3379200) --
+  old(2*k_tile)         cyc=  4172922 ch= 8 mism=0
+  new(groupB, sbase)    SKIPPED: gather_end 3379200 > 2MiB (vgather invalid; use L1)
+  new(retained+L1 only) cyc=  3561051 ch= 8 mism=0
+-- nek1=131072 union=9172 budget=36700 used=4194304 (sbase+used=4415488, gather_end=4427776) --
+  old(2*k_tile)         cyc=  4722063 ch= 8 mism=0
+  new(groupB, sbase)    SKIPPED: gather_end 4427776 > 2MiB (vgather invalid; use L1)
+  new(retained+L1 only) cyc=  3891006 ch= 8 mism=0
+
+Stderr: (empty)
+Exit Code: 0
+Signal: (none)
+Wall Time: 76.1s
+
+==========================================================================================
+[2026-12-27 01:07:41] call_00_53vO7MT8z8x9Ixryj0kU6270
+Stdout:   new(groupB, sbase)    cyc=   365694 ch= 8 mism=0
+  new(retained+L1 only) cyc=  2790642 ch= 8 mism=0
+  new(groupB, sbase)    cyc=   407481 ch= 8 mism=0
+  new(retained+L1 only) cyc=  3019836 ch= 8 mism=0
+  new(groupB, sbase)    SKIPPED: gather_end 2199552 > 2MiB (vgather invalid; use L1)
+  new(retained+L1 only) cyc=  3044256 ch= 8 mism=0
+  new(groupB, sbase)    SKIPPED: gather_end 2330624 > 2MiB (vgather invalid; use L1)
+  new(retained+L1 only) cyc=  3179877 ch= 8 mism=0
+  new(groupB, sbase)    SKIPPED: gather_end 3379200 > 2MiB (vgather invalid; use L1)
+  new(retained+L1 only) cyc=  3561048 ch= 8 mism=0
+  new(groupB, sbase)    SKIPPED: gather_end 4427776 > 2MiB (vgather invalid; use L1)
+  new(retained+L1 only) cyc=  3891003 ch= 8 mism=0
+=== decode M=6: Br=8 Bc=1600 k_tile=819200 sbase=110592 old=1638400 new=4136448 ===
+-- M=6 nek1=131072 union=4472 used=1572864 (sbase+used=1683456) --
+  old       cyc=   337887 ch= 4 mism=0
+  new(vg)   cyc=   337890 ch= 4 mism=0
+-- M=6 nek1=262144 union=4224 used=3145728 (sbase+used=3256320) --
+  old       cyc=  1996272 ch= 3 mism=4224
+  new(vg)   SKIPPED (>2MiB); retained+L1 cyc=  1135488 ch= 3 mism=4224
+  new(groupB, sbase)    cyc=   365694 ch= 8 mism=0
+  new(retained+L1 only) cyc=  2790642 ch= 8 mism=0
+  new(groupB, sbase)    cyc=   407481 ch= 8 mism=0
+  new(retained+L1 only) cyc=  3019836 ch= 8 mism=0
+  new(groupB, sbase)    SKIPPED: gather_end 2199552 > 2MiB (vgather invalid; use L1)
+  new(retained+L1 only) cyc=  3044256 ch= 8 mism=0
+  new(groupB, sbase)    SKIPPED: gather_end 2330624 > 2MiB (vgather invalid; use L1)
+  new(retained+L1 only) cyc=  3179877 ch= 8 mism=0
+  new(groupB, sbase)    SKIPPED: gather_end 3379200 > 2MiB (vgather invalid; use L1)
+  new(retained+L1 only) cyc=  3561048 ch= 8 mism=0
+  new(groupB, sbase)    SKIPPED: gather_end 4427776 > 2MiB (vgather invalid; use L1)
+  new(retained+L1 only) cyc=  3891003 ch= 8 mism=0
+=== decode M=6: Br=8 Bc=1600 k_tile=819200 sbase=110592 old=1638400 new=4136448 ===
+-- M=6 nek1=131072 union=4472 used=1572864 (sbase+used=1683456) --
+  old       cyc=   337887 ch= 4 mism=0
+  new(vg)   cyc=   337890 ch= 4 mism=0
+-- M=6 nek1=262144 union=4224 used=3145728 (sbase+used=3256320) --
+  old       cyc=  1996272 ch= 3 mism=4224
+  new(vg)   SKIPPED (>2MiB); retained+L1 cyc=  1135488 ch= 3 mism=4224
+  new(groupB, sbase)    cyc=   365694 ch= 8 mism=0
+  new(retained+L1 only) cyc=  2790642 ch= 8 mism=0
+  new(groupB, sbase)    cyc=   407481 ch= 8 mism=0
+  new(retained+L1 only) cyc=  3019836 ch= 8 mism=0
+  new(groupB, sbase)    SKIPPED: gather_end 2199552 > 2MiB (vgather invalid; use L1)
+  new(retained+L1 only) cyc=  3044256 ch= 8 mism=0
+  new(groupB, sbase)    SKIPPED: gather_end 2330624 > 2MiB (vgather invalid; use L1)
+  new(retained+L1 only) cyc=  3179877 ch= 8 mism=0
+  new(groupB, sbase)    SKIPPED: gather_end 3379200 > 2MiB (vgather invalid; use L1)
+  new(retained+L1 only) cyc=  3561048 ch= 8 mism=0
+  new(groupB, sbase)    SKIPPED: gather_end 4427776 > 2MiB (vgather invalid; use L1)
+  new(retained+L1 only) cyc=  3891003 ch= 8 mism=0
+=== decode M=6: Br=8 Bc=1600 k_tile=819200 sbase=110592 old=1638400 new=4136448 ===
+-- M=6 nek1=131072 union=4472 used=1572864 (sbase+used=1683456) --
+  old       cyc=   337887 ch= 4 mism=0
+  new(vg)   cyc=   337890 ch= 4 mism=0
+-- M=6 nek1=262144 union=4224 used=3145728 (sbase+used=3256320) --
+  old       cyc=  1996272 ch= 3 mism=4224
+  new(vg)   SKIPPED (>2MiB); 
+
+Stderr: (empty)
+Exit Code: 0
+Signal: (none)
+Wall Time: 321.2s
+

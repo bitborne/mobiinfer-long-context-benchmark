@@ -1,0 +1,1293 @@
+[1/320] Building CXX object ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/hbm.cpp.o
+[2/320] Generating htp_iface_skel.c, htp_iface_stub.c, htp_iface.h
+[3/320] Building C object ggml/src/CMakeFiles/ggml-base.dir/ggml-alloc.c.o
+[4/320] Building C object ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/ggml-cpu.c.o
+[5/320] Building CXX object ggml/src/CMakeFiles/ggml-base.dir/ggml-threading.cpp.o
+[6/320] Building C object ggml/src/CMakeFiles/ggml-base.dir/ggml.c.o
+[7/320] Building CXX object ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/traits.cpp.o
+[8/320] Building CXX object ggml/src/CMakeFiles/ggml-base.dir/ggml.cpp.o
+[9/320] Building C object ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/quants.c.o
+[10/320] Building CXX object ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/ggml-cpu.cpp.o
+[11/320] Building CXX object ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/amx/mmq.cpp.o
+[12/320] Building CXX object ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/amx/amx.cpp.o
+[13/320] Building C object ggml/src/ggml-hexagon/CMakeFiles/htp_iface.dir/htp_iface_stub.c.o
+In file included from /workspace/build/ggml/src/ggml-hexagon/htp_iface_stub.c:3:
+/workspace/build/ggml/src/ggml-hexagon/htp_iface.h:186:28: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+  186 |          FARF(level, msg , ##__VA_ARGS__); \
+      |                            ^
+In file included from /workspace/build/ggml/src/ggml-hexagon/htp_iface_stub.c:6:
+/opt/hexagon/6.7.0.0/incs/HAP_farf.h:102:65: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+  102 | #define FARF(x, ...) _FARF_PASTE(_FARF_,_FARF_VAL(FARF_##x))(x, ##__VA_ARGS__)
+      |                                                                 ^
+/opt/hexagon/6.7.0.0/incs/HAP_farf.h:249:73: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+  249 |                 _HAP_debug_v2(FARF_##x##_LEVEL, __FILENAME__, __LINE__, ##__VA_ARGS__); \
+      |                                                                         ^
+/opt/hexagon/6.7.0.0/incs/HAP_farf.h:253:106: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+  253 |                         HAP_debug_runtime(FARF_##x##_LEVEL ^ HAP_LEVEL_RUNTIME , __FILENAME__, __LINE__, ##__VA_ARGS__); \
+      |                                                                                                          ^
+/opt/hexagon/6.7.0.0/incs/HAP_farf.h:258:76: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+  258 |                     HAP_debug_v2(FARF_##x##_LEVEL, __FILENAME__, __LINE__, ##__VA_ARGS__); \
+      |                                                                            ^
+In file included from /workspace/build/ggml/src/ggml-hexagon/htp_iface_stub.c:3:
+/workspace/build/ggml/src/ggml-hexagon/htp_iface.h:186:28: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+  186 |          FARF(level, msg , ##__VA_ARGS__); \
+      |                            ^
+In file included from /workspace/build/ggml/src/ggml-hexagon/htp_iface_stub.c:6:
+/opt/hexagon/6.7.0.0/incs/HAP_farf.h:102:65: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+  102 | #define FARF(x, ...) _FARF_PASTE(_FARF_,_FARF_VAL(FARF_##x))(x, ##__VA_ARGS__)
+      |                                                                 ^
+/opt/hexagon/6.7.0.0/incs/HAP_farf.h:249:73: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+  249 |                 _HAP_debug_v2(FARF_##x##_LEVEL, __FILENAME__, __LINE__, ##__VA_ARGS__); \
+      |                                                                         ^
+/opt/hexagon/6.7.0.0/incs/HAP_farf.h:253:106: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+  253 |                         HAP_debug_runtime(FARF_##x##_LEVEL ^ HAP_LEVEL_RUNTIME , __FILENAME__, __LINE__, ##__VA_ARGS__); \
+      |                                                                                                          ^
+/opt/hexagon/6.7.0.0/incs/HAP_farf.h:258:76: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+  258 |                     HAP_debug_v2(FARF_##x##_LEVEL, __FILENAME__, __LINE__, ##__VA_ARGS__); \
+      |                                                                            ^
+In file included from /workspace/build/ggml/src/ggml-hexagon/htp_iface_stub.c:3:
+/workspace/build/ggml/src/ggml-hexagon/htp_iface.h:186:28: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+  186 |          FARF(level, msg , ##__VA_ARGS__); \
+      |                            ^
+In file included from /workspace/build/ggml/src/ggml-hexagon/htp_iface_stub.c:6:
+/opt/hexagon/6.7.0.0/incs/HAP_farf.h:102:65: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+  102 | #define FARF(x, ...) _FARF_PASTE(_FARF_,_FARF_VAL(FARF_##x))(x, ##__VA_ARGS__)
+      |                                                                 ^
+/opt/hexagon/6.7.0.0/incs/HAP_farf.h:249:73: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+  249 |                 _HAP_debug_v2(FARF_##x##_LEVEL, __FILENAME__, __LINE__, ##__VA_ARGS__); \
+      |                                                                         ^
+/opt/hexagon/6.7.0.0/incs/HAP_farf.h:253:106: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+  253 |                         HAP_debug_runtime(FARF_##x##_LEVEL ^ HAP_LEVEL_RUNTIME , __FILENAME__, __LINE__, ##__VA_ARGS__); \
+      |                                                                                                          ^
+/opt/hexagon/6.7.0.0/incs/HAP_farf.h:258:76: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+  258 |                     HAP_debug_v2(FARF_##x##_LEVEL, __FILENAME__, __LINE__, ##__VA_ARGS__); \
+      |                                                                            ^
+In file included from /workspace/build/ggml/src/ggml-hexagon/htp_iface_stub.c:3:
+/workspace/build/ggml/src/ggml-hexagon/htp_iface.h:186:28: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+  186 |          FARF(level, msg , ##__VA_ARGS__); \
+      |                            ^
+In file included from /workspace/build/ggml/src/ggml-hexagon/htp_iface_stub.c:6:
+/opt/hexagon/6.7.0.0/incs/HAP_farf.h:102:65: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+  102 | #define FARF(x, ...) _FARF_PASTE(_FARF_,_FARF_VAL(FARF_##x))(x, ##__VA_ARGS__)
+      |                                                                 ^
+/opt/hexagon/6.7.0.0/incs/HAP_farf.h:249:73: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+  249 |                 _HAP_debug_v2(FARF_##x##_LEVEL, __FILENAME__, __LINE__, ##__VA_ARGS__); \
+      |                                                                         ^
+/opt/hexagon/6.7.0.0/incs/HAP_farf.h:253:106: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+  253 |                         HAP_debug_runtime(FARF_##x##_LEVEL ^ HAP_LEVEL_RUNTIME , __FILENAME__, __LINE__, ##__VA_ARGS__); \
+      |                                                                                                          ^
+/opt/hexagon/6.7.0.0/incs/HAP_farf.h:258:76: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+  258 |                     HAP_debug_v2(FARF_##x##_LEVEL, __FILENAME__, __LINE__, ##__VA_ARGS__); \
+      |                                                                            ^
+In file included from /workspace/build/ggml/src/ggml-hexagon/htp_iface_stub.c:3:
+/workspace/build/ggml/src/ggml-hexagon/htp_iface.h:186:28: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+  186 |          FARF(level, msg , ##__VA_ARGS__); \
+      |                            ^
+In file included from /workspace/build/ggml/src/ggml-hexagon/htp_iface_stub.c:6:
+/opt/hexagon/6.7.0.0/incs/HAP_farf.h:102:65: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+  102 | #define FARF(x, ...) _FARF_PASTE(_FARF_,_FARF_VAL(FARF_##x))(x, ##__VA_ARGS__)
+      |                                                                 ^
+/opt/hexagon/6.7.0.0/incs/HAP_farf.h:249:73: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+  249 |                 _HAP_debug_v2(FARF_##x##_LEVEL, __FILENAME__, __LINE__, ##__VA_ARGS__); \
+      |                                                                         ^
+/opt/hexagon/6.7.0.0/incs/HAP_farf.h:253:106: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+  253 |                         HAP_debug_runtime(FARF_##x##_LEVEL ^ HAP_LEVEL_RUNTIME , __FILENAME__, __LINE__, ##__VA_ARGS__); \
+      |                                                                                                          ^
+/opt/hexagon/6.7.0.0/incs/HAP_farf.h:258:76: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+  258 |                     HAP_debug_v2(FARF_##x##_LEVEL, __FILENAME__, __LINE__, ##__VA_ARGS__); \
+      |                                                                            ^
+/workspace/build/ggml/src/ggml-hexagon/htp_iface_stub.c:386:70: warning: cast from 'const struct htp_iface_pmu_conf *' to 'unsigned int *' drops const qualifier [-Wcast-qual]
+  386 |    return _stub_method_4(_handle, _mid, (uint32_t*)&mode, (uint32_t*)pmu);
+      |                                                                      ^
+In file included from /workspace/build/ggml/src/ggml-hexagon/htp_iface_stub.c:3:
+/workspace/build/ggml/src/ggml-hexagon/htp_iface.h:186:28: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+  186 |          FARF(level, msg , ##__VA_ARGS__); \
+      |                            ^
+In file included from /workspace/build/ggml/src/ggml-hexagon/htp_iface_stub.c:6:
+/opt/hexagon/6.7.0.0/incs/HAP_farf.h:102:65: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+  102 | #define FARF(x, ...) _FARF_PASTE(_FARF_,_FARF_VAL(FARF_##x))(x, ##__VA_ARGS__)
+      |                                                                 ^
+/opt/hexagon/6.7.0.0/incs/HAP_farf.h:249:73: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+  249 |                 _HAP_debug_v2(FARF_##x##_LEVEL, __FILENAME__, __LINE__, ##__VA_ARGS__); \
+      |                                                                         ^
+/opt/hexagon/6.7.0.0/incs/HAP_farf.h:253:106: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+  253 |                         HAP_debug_runtime(FARF_##x##_LEVEL ^ HAP_LEVEL_RUNTIME , __FILENAME__, __LINE__, ##__VA_ARGS__); \
+      |                                                                                                          ^
+/opt/hexagon/6.7.0.0/incs/HAP_farf.h:258:76: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+  258 |                     HAP_debug_v2(FARF_##x##_LEVEL, __FILENAME__, __LINE__, ##__VA_ARGS__); \
+      |                                                                            ^
+In file included from /workspace/build/ggml/src/ggml-hexagon/htp_iface_stub.c:3:
+/workspace/build/ggml/src/ggml-hexagon/htp_iface.h:186:28: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+  186 |          FARF(level, msg , ##__VA_ARGS__); \
+      |                            ^
+In file included from /workspace/build/ggml/src/ggml-hexagon/htp_iface_stub.c:6:
+/opt/hexagon/6.7.0.0/incs/HAP_farf.h:102:65: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+  102 | #define FARF(x, ...) _FARF_PASTE(_FARF_,_FARF_VAL(FARF_##x))(x, ##__VA_ARGS__)
+      |                                                                 ^
+/opt/hexagon/6.7.0.0/incs/HAP_farf.h:249:73: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+  249 |                 _HAP_debug_v2(FARF_##x##_LEVEL, __FILENAME__, __LINE__, ##__VA_ARGS__); \
+      |                                                                         ^
+/opt/hexagon/6.7.0.0/incs/HAP_farf.h:253:106: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+  253 |                         HAP_debug_runtime(FARF_##x##_LEVEL ^ HAP_LEVEL_RUNTIME , __FILENAME__, __LINE__, ##__VA_ARGS__); \
+      |                                                                                                          ^
+/opt/hexagon/6.7.0.0/incs/HAP_farf.h:258:76: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+  258 |                     HAP_debug_v2(FARF_##x##_LEVEL, __FILENAME__, __LINE__, ##__VA_ARGS__); \
+      |                                                                            ^
+In file included from /workspace/build/ggml/src/ggml-hexagon/htp_iface_stub.c:3:
+/workspace/build/ggml/src/ggml-hexagon/htp_iface.h:186:28: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+  186 |          FARF(level, msg , ##__VA_ARGS__); \
+      |                            ^
+In file included from /workspace/build/ggml/src/ggml-hexagon/htp_iface_stub.c:6:
+/opt/hexagon/6.7.0.0/incs/HAP_farf.h:102:65: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+  102 | #define FARF(x, ...) _FARF_PASTE(_FARF_,_FARF_VAL(FARF_##x))(x, ##__VA_ARGS__)
+      |                                                                 ^
+/opt/hexagon/6.7.0.0/incs/HAP_farf.h:249:73: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+  249 |                 _HAP_debug_v2(FARF_##x##_LEVEL, __FILENAME__, __LINE__, ##__VA_ARGS__); \
+      |                                                                         ^
+/opt/hexagon/6.7.0.0/incs/HAP_farf.h:253:106: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+  253 |                         HAP_debug_runtime(FARF_##x##_LEVEL ^ HAP_LEVEL_RUNTIME , __FILENAME__, __LINE__, ##__VA_ARGS__); \
+      |                                                                                                          ^
+/opt/hexagon/6.7.0.0/incs/HAP_farf.h:258:76: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+  258 |                     HAP_debug_v2(FARF_##x##_LEVEL, __FILENAME__, __LINE__, ##__VA_ARGS__); \
+      |                                                                            ^
+In file included from /workspace/build/ggml/src/ggml-hexagon/htp_iface_stub.c:3:
+/workspace/build/ggml/src/ggml-hexagon/htp_iface.h:186:28: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+  186 |          FARF(level, msg , ##__VA_ARGS__); \
+      |                            ^
+In file included from /workspace/build/ggml/src/ggml-hexagon/htp_iface_stub.c:6:
+/opt/hexagon/6.7.0.0/incs/HAP_farf.h:102:65: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+  102 | #define FARF(x, ...) _FARF_PASTE(_FARF_,_FARF_VAL(FARF_##x))(x, ##__VA_ARGS__)
+      |                                                                 ^
+/opt/hexagon/6.7.0.0/incs/HAP_farf.h:249:73: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+  249 |                 _HAP_debug_v2(FARF_##x##_LEVEL, __FILENAME__, __LINE__, ##__VA_ARGS__); \
+      |                                                                         ^
+/opt/hexagon/6.7.0.0/incs/HAP_farf.h:253:106: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+  253 |                         HAP_debug_runtime(FARF_##x##_LEVEL ^ HAP_LEVEL_RUNTIME , __FILENAME__, __LINE__, ##__VA_ARGS__); \
+      |                                                                                                          ^
+/opt/hexagon/6.7.0.0/incs/HAP_farf.h:258:76: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+  258 |                     HAP_debug_v2(FARF_##x##_LEVEL, __FILENAME__, __LINE__, ##__VA_ARGS__); \
+      |                                                                            ^
+In file included from /workspace/build/ggml/src/ggml-hexagon/htp_iface_stub.c:3:
+/workspace/build/ggml/src/ggml-hexagon/htp_iface.h:186:28: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+  186 |          FARF(level, msg , ##__VA_ARGS__); \
+      |                            ^
+In file included from /workspace/build/ggml/src/ggml-hexagon/htp_iface_stub.c:6:
+/opt/hexagon/6.7.0.0/incs/HAP_farf.h:102:65: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+  102 | #define FARF(x, ...) _FARF_PASTE(_FARF_,_FARF_VAL(FARF_##x))(x, ##__VA_ARGS__)
+      |                                                                 ^
+/opt/hexagon/6.7.0.0/incs/HAP_farf.h:249:73: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+  249 |                 _HAP_debug_v2(FARF_##x##_LEVEL, __FILENAME__, __LINE__, ##__VA_ARGS__); \
+      |                                                                         ^
+/opt/hexagon/6.7.0.0/incs/HAP_farf.h:253:106: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+  253 |                         HAP_debug_runtime(FARF_##x##_LEVEL ^ HAP_LEVEL_RUNTIME , __FILENAME__, __LINE__, ##__VA_ARGS__); \
+      |                                                                                                          ^
+/opt/hexagon/6.7.0.0/incs/HAP_farf.h:258:76: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+  258 |                     HAP_debug_v2(FARF_##x##_LEVEL, __FILENAME__, __LINE__, ##__VA_ARGS__); \
+      |                                                                            ^
+/workspace/build/ggml/src/ggml-hexagon/htp_iface_stub.c:492:52: warning: cast from 'const struct htp_iface_hap_payload *' to 'unsigned long *' drops const qualifier [-Wcast-qual]
+  492 |    return _stub_method_9(_handle, _mid, (uint64_t*)cmd, (uint64_t*)out_cmd);
+      |                                                    ^
+52 warnings generated.
+[14/320] Building C object ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/arch/arm/quants.c.o
+[15/320] Building CXX object ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/vec.cpp.o
+[16/320] Building CXX object ggml/src/CMakeFiles/ggml-base.dir/ggml-opt.cpp.o
+[17/320] Building CXX object ggml/src/CMakeFiles/ggml-base.dir/ggml-backend.cpp.o
+[18/320] Building CXX object ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/binary-ops.cpp.o
+[19/320] Building CXX object ggml/src/ggml-hexagon/CMakeFiles/ggml-hexagon.dir/htp-opnode.cpp.o
+[20/320] Building CXX object ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/arch/arm/repack.cpp.o
+[21/320] Building CXX object ggml/src/ggml-hexagon/CMakeFiles/ggml-hexagon.dir/ggml-hexagon-config.cpp.o
+[22/320] Building CXX object ggml/src/CMakeFiles/ggml.dir/ggml-backend-dl.cpp.o
+[23/320] Building CXX object ggml/src/CMakeFiles/ggml-base.dir/ggml-backend-meta.cpp.o
+[24/320] Building C object ggml/src/CMakeFiles/ggml-base.dir/ggml-quants.c.o
+[25/320] Building CXX object ggml/src/ggml-hexagon/CMakeFiles/ggml-hexagon.dir/htp-drv.cpp.o
+[26/320] Building CXX object ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/unary-ops.cpp.o
+[27/320] Building CXX object ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/repack.cpp.o
+[28/320] Building CXX object ggml/src/CMakeFiles/ggml.dir/ggml-backend-reg.cpp.o
+[29/320] Building CXX object ggml/src/CMakeFiles/ggml-base.dir/gguf.cpp.o
+[30/320] Building CXX object ggml/src/ggml-hexagon/CMakeFiles/ggml-hexagon.dir/htp-kparams.cpp.o
+[31/320] Building CXX object src/CMakeFiles/llama.dir/llama-cparams.cpp.o
+[32/320] Building CXX object src/CMakeFiles/llama.dir/llama.cpp.o
+[33/320] Building CXX object src/CMakeFiles/llama.dir/llama-hparams.cpp.o
+[34/320] Building CXX object src/CMakeFiles/llama.dir/llama-arch.cpp.o
+[35/320] Building CXX object src/CMakeFiles/llama.dir/llama-io.cpp.o
+[36/320] Building CXX object src/CMakeFiles/llama.dir/llama-chat.cpp.o
+[37/320] Building CXX object src/CMakeFiles/llama.dir/llama-impl.cpp.o
+[38/320] Building CXX object src/CMakeFiles/llama.dir/llama-adapter.cpp.o
+[39/320] Building CXX object src/CMakeFiles/llama.dir/llama-batch.cpp.o
+[40/320] Building CXX object src/CMakeFiles/llama.dir/llama-memory.cpp.o
+[41/320] Building CXX object src/CMakeFiles/llama.dir/llama-kv-cache-dsa.cpp.o
+[42/320] Building CXX object ggml/src/ggml-hexagon/CMakeFiles/ggml-hexagon.dir/htp-repack.cpp.o
+[43/320] Building CXX object src/CMakeFiles/llama.dir/llama-kv-cache-iswa.cpp.o
+[44/320] Building CXX object ggml/src/ggml-hexagon/CMakeFiles/ggml-hexagon.dir/htp-fusion.cpp.o
+[45/320] Building CXX object src/CMakeFiles/llama.dir/llama-mmap.cpp.o
+[46/320] Building CXX object src/CMakeFiles/llama.dir/llama-memory-hybrid.cpp.o
+[47/320] Building CXX object src/CMakeFiles/llama.dir/llama-memory-hybrid-iswa.cpp.o
+[48/320] Building CXX object src/CMakeFiles/llama.dir/llama-graph.cpp.o
+[49/320] Building CXX object ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/ops.cpp.o
+[50/320] Building CXX object src/CMakeFiles/llama.dir/llama-moe-chunk-pager.cpp.o
+[51/320] Building CXX object src/CMakeFiles/llama.dir/llama-grammar.cpp.o
+[52/320] Building CXX object src/CMakeFiles/llama.dir/llama-kv-snapshot-store.cpp.o
+[53/320] Building CXX object src/CMakeFiles/llama.dir/llama-moe-env.cpp.o
+[54/320] Building CXX object src/CMakeFiles/llama.dir/llama-memory-hybrid-idx.cpp.o
+[55/320] Building CXX object ggml/src/ggml-hexagon/CMakeFiles/ggml-hexagon.dir/ggml-hexagon.cpp.o
+/workspace/ggml/src/ggml-hexagon/ggml-hexagon.cpp:2117:1: warning: missing field 'is_host_addressable' initializer [-Wmissing-field-initializers]
+ 2117 | };
+      | ^
+1 warning generated.
+[56/320] Building CXX object src/CMakeFiles/llama.dir/llama-context.cpp.o
+[57/320] Building CXX object src/CMakeFiles/llama.dir/llama-memory-recurrent.cpp.o
+[58/320] Building CXX object src/CMakeFiles/llama.dir/llama-moe-slot-pf-delta.cpp.o
+[59/320] Building CXX object src/CMakeFiles/llama.dir/llama-moe-experts.cpp.o
+[60/320] Building CXX object src/CMakeFiles/llama.dir/llama-moe-slot-dsp.cpp.o
+[61/320] Building CXX object src/CMakeFiles/llama.dir/llama-model-saver.cpp.o
+[62/320] Building CXX object src/CMakeFiles/llama.dir/llama-moe-slot-pool.cpp.o
+[63/320] Building CXX object src/CMakeFiles/llama.dir/llama-moe-slot-prefetch.cpp.o
+[64/320] Building CXX object src/CMakeFiles/llama.dir/llama-moe-slot-pressure.cpp.o
+[65/320] Building CXX object src/CMakeFiles/llama.dir/llama-moe-slot-arena.cpp.o
+/workspace/src/llama-moe-slot-arena.cpp:733:9: warning: variable 'n_dec' set but not used [-Wunused-but-set-variable]
+  733 |     int n_dec = 0;
+      |         ^
+/workspace/src/llama-moe-slot-arena.cpp:1906:12: warning: variable 'old_rebuild_bytes' set but not used [-Wunused-but-set-variable]
+ 1906 |     size_t old_rebuild_bytes = 0;
+      |            ^
+2 warnings generated.
+[66/320] Building CXX object src/CMakeFiles/llama.dir/unicode-data.cpp.o
+[67/320] Building CXX object src/CMakeFiles/llama.dir/models/afmoe.cpp.o
+[68/320] Building CXX object src/CMakeFiles/llama.dir/models/apertus.cpp.o
+[69/320] Building CXX object src/CMakeFiles/llama.dir/llama-moe-slot-io.cpp.o
+/workspace/src/llama-moe-slot-io.cpp:19:58: warning: function 'moe_segv_backtrace' could be declared with attribute 'noreturn' [-Wmissing-noreturn]
+   19 | void moe_segv_backtrace(int sig, siginfo_t * si, void *) {
+      |                                                          ^
+1 warning generated.
+[70/320] Building CXX object src/CMakeFiles/llama.dir/llama-qwen4-kv-streamer.cpp.o
+[71/320] Building CXX object src/CMakeFiles/llama.dir/models/arcee.cpp.o
+[72/320] Building CXX object src/CMakeFiles/llama.dir/llama-model-loader.cpp.o
+[73/320] Building CXX object src/CMakeFiles/llama.dir/llama-quant.cpp.o
+[74/320] Building CXX object src/CMakeFiles/llama.dir/llama-residual-proj.cpp.o
+[75/320] Linking CXX shared library bin/libggml-base.so
+[76/320] Building CXX object src/CMakeFiles/llama.dir/models/arctic.cpp.o
+[77/320] Building CXX object src/CMakeFiles/llama.dir/llama-sampler.cpp.o
+/workspace/src/llama-sampler.cpp:3904:79: warning: cast from 'const llama_sampler *' to 'llama_sampler *' drops const qualifier [-Wcast-qual]
+ 3904 |         const int n_samplers = llama_sampler_chain_n((struct llama_sampler *) smpl);
+      |                                                                               ^
+/workspace/src/llama-sampler.cpp:3906:96: warning: cast from 'const llama_sampler *' to 'llama_sampler *' drops const qualifier [-Wcast-qual]
+ 3906 |             const struct llama_sampler * it = llama_sampler_chain_get((struct llama_sampler *) smpl, i);
+      |                                                                                                ^
+2 warnings generated.
+[78/320] Building CXX object src/CMakeFiles/llama.dir/models/arwkv7.cpp.o
+[79/320] Building CXX object src/CMakeFiles/llama.dir/models/baichuan.cpp.o
+[80/320] Building CXX object src/CMakeFiles/llama.dir/models/bailingmoe.cpp.o
+[81/320] Building CXX object src/CMakeFiles/llama.dir/llama-kv-cache.cpp.o
+[82/320] Building CXX object src/CMakeFiles/llama.dir/models/bert.cpp.o
+[83/320] Building CXX object src/CMakeFiles/llama.dir/llama-vocab.cpp.o
+[84/320] Building CXX object src/CMakeFiles/llama.dir/llama-moe-slot-prefill.cpp.o
+[85/320] Building CXX object src/CMakeFiles/llama.dir/models/bailingmoe2.cpp.o
+[86/320] Building CXX object src/CMakeFiles/llama.dir/models/bloom.cpp.o
+[87/320] Building CXX object src/CMakeFiles/llama.dir/models/bitnet.cpp.o
+[88/320] Building CXX object src/CMakeFiles/llama.dir/models/chatglm.cpp.o
+[89/320] Building CXX object src/CMakeFiles/llama.dir/models/chameleon.cpp.o
+[90/320] Building CXX object src/CMakeFiles/llama.dir/models/codeshell.cpp.o
+[91/320] Building CXX object src/CMakeFiles/llama.dir/models/cohere2.cpp.o
+[92/320] Building CXX object src/CMakeFiles/llama.dir/models/dbrx.cpp.o
+[93/320] Building CXX object src/CMakeFiles/llama.dir/llama-moe-slot.cpp.o
+[94/320] Building CXX object src/CMakeFiles/llama.dir/models/command-r.cpp.o
+[95/320] Building CXX object src/CMakeFiles/llama.dir/models/deci.cpp.o
+[96/320] Building CXX object src/CMakeFiles/llama.dir/models/deepseek.cpp.o
+[97/320] Building CXX object src/CMakeFiles/llama.dir/models/cogvlm.cpp.o
+[98/320] Building CXX object src/CMakeFiles/llama.dir/models/deepseek2.cpp.o
+[99/320] Building CXX object src/CMakeFiles/llama.dir/unicode.cpp.o
+[100/320] Building CXX object src/CMakeFiles/llama.dir/models/deepseek2ocr.cpp.o
+[101/320] Building CXX object src/CMakeFiles/llama.dir/models/dots1.cpp.o
+[102/320] Building CXX object src/CMakeFiles/llama.dir/models/dream.cpp.o
+[103/320] Building CXX object src/CMakeFiles/llama.dir/models/deepseek32.cpp.o
+[104/320] Building CXX object src/CMakeFiles/llama.dir/models/delta-net-base.cpp.o
+[105/320] Building CXX object src/CMakeFiles/llama.dir/models/exaone-moe.cpp.o
+[106/320] Building CXX object src/CMakeFiles/llama.dir/models/ernie4-5-moe.cpp.o
+[107/320] Building CXX object src/CMakeFiles/llama.dir/models/eurobert.cpp.o
+[108/320] Building CXX object src/CMakeFiles/llama.dir/models/ernie4-5.cpp.o
+[109/320] Building CXX object src/CMakeFiles/llama.dir/llama-model.cpp.o
+[110/320] Building CXX object src/CMakeFiles/llama.dir/models/exaone4.cpp.o
+[111/320] Building CXX object src/CMakeFiles/llama.dir/models/exaone.cpp.o
+[112/320] Building CXX object src/CMakeFiles/llama.dir/models/dflash.cpp.o
+[113/320] Building CXX object src/CMakeFiles/llama.dir/models/falcon-h1.cpp.o
+[114/320] Building CXX object src/CMakeFiles/llama.dir/models/falcon.cpp.o
+[115/320] Building CXX object src/CMakeFiles/llama.dir/models/gemma-embedding.cpp.o
+[116/320] Building CXX object src/CMakeFiles/llama.dir/models/gemma3.cpp.o
+[117/320] Building CXX object src/CMakeFiles/llama.dir/models/gemma.cpp.o
+[118/320] Building CXX object src/CMakeFiles/llama.dir/models/gemma2.cpp.o
+[119/320] Building CXX object src/CMakeFiles/llama.dir/models/gemma3n.cpp.o
+[120/320] Building CXX object src/CMakeFiles/llama.dir/models/glm-dsa.cpp.o
+[121/320] Building CXX object src/CMakeFiles/llama.dir/models/glm4.cpp.o
+[122/320] Building CXX object src/CMakeFiles/llama.dir/models/gemma4.cpp.o
+[123/320] Building CXX object src/CMakeFiles/llama.dir/models/glm4-moe.cpp.o
+[124/320] Building CXX object src/CMakeFiles/llama.dir/models/gptneox.cpp.o
+[125/320] Building CXX object src/CMakeFiles/llama.dir/models/granite-moe.cpp.o
+[126/320] Building CXX object src/CMakeFiles/llama.dir/models/gpt2.cpp.o
+[127/320] Building CXX object src/CMakeFiles/llama.dir/models/granite-hybrid.cpp.o
+[128/320] Building CXX object src/CMakeFiles/llama.dir/models/hunyuan-dense.cpp.o
+[129/320] Building CXX object src/CMakeFiles/llama.dir/models/granite.cpp.o
+[130/320] Building CXX object src/CMakeFiles/llama.dir/models/grovemoe.cpp.o
+[131/320] Building CXX object src/CMakeFiles/llama.dir/models/dspine.cpp.o
+[132/320] Building CXX object src/CMakeFiles/llama.dir/models/grok.cpp.o
+[133/320] Building CXX object src/CMakeFiles/llama.dir/models/hunyuan-moe.cpp.o
+[134/320] Building CXX object src/CMakeFiles/llama.dir/models/hunyuan-vl.cpp.o
+[135/320] Building CXX object src/CMakeFiles/llama.dir/models/jais.cpp.o
+[136/320] Building CXX object src/CMakeFiles/llama.dir/models/jamba.cpp.o
+[137/320] Building CXX object src/CMakeFiles/llama.dir/models/internlm2.cpp.o
+[138/320] Building CXX object src/CMakeFiles/llama.dir/models/jais2.cpp.o
+[139/320] Building CXX object src/CMakeFiles/llama.dir/models/jina-bert-v2.cpp.o
+[140/320] Building CXX object src/CMakeFiles/llama.dir/models/kimi-linear.cpp.o
+[141/320] Building CXX object src/CMakeFiles/llama.dir/models/jina-bert-v3.cpp.o
+[142/320] Building CXX object src/CMakeFiles/llama.dir/models/llama-embed.cpp.o
+[143/320] Building CXX object src/CMakeFiles/llama.dir/models/llama4.cpp.o
+[144/320] Building CXX object src/CMakeFiles/llama.dir/models/llama.cpp.o
+[145/320] Building CXX object src/CMakeFiles/llama.dir/models/llada.cpp.o
+[146/320] Building CXX object src/CMakeFiles/llama.dir/models/llada-moe.cpp.o
+[147/320] Building CXX object src/CMakeFiles/llama.dir/models/mamba.cpp.o
+[148/320] Building CXX object src/CMakeFiles/llama.dir/models/maincoder.cpp.o
+[149/320] Building CXX object src/CMakeFiles/llama.dir/models/lfm2moe.cpp.o
+[150/320] Building CXX object src/CMakeFiles/llama.dir/models/mamba2.cpp.o
+[151/320] Building CXX object src/CMakeFiles/llama.dir/models/lfm2.cpp.o
+[152/320] Building CXX object src/CMakeFiles/llama.dir/models/mamba-base.cpp.o
+[153/320] Building CXX object src/CMakeFiles/llama.dir/models/mimo2.cpp.o
+[154/320] Building CXX object src/CMakeFiles/llama.dir/models/minicpm.cpp.o
+[155/320] Building CXX object src/CMakeFiles/llama.dir/models/mistral3.cpp.o
+[156/320] Building CXX object src/CMakeFiles/llama.dir/models/mistral4.cpp.o
+[157/320] Building CXX object src/CMakeFiles/llama.dir/models/minicpm3.cpp.o
+[158/320] Building CXX object src/CMakeFiles/llama.dir/models/minicpm5-moe.cpp.o
+[159/320] Building CXX object src/CMakeFiles/llama.dir/models/modern-bert.cpp.o
+[160/320] Building CXX object src/CMakeFiles/llama.dir/models/mpt.cpp.o
+[161/320] Building CXX object src/CMakeFiles/llama.dir/models/nemotron-h.cpp.o
+[162/320] Building CXX object src/CMakeFiles/llama.dir/models/minimax-m2.cpp.o
+[163/320] Building CXX object src/CMakeFiles/llama.dir/models/nemotron-h-moe.cpp.o
+[164/320] Building CXX object src/CMakeFiles/llama.dir/models/nemotron.cpp.o
+[165/320] Building CXX object src/CMakeFiles/llama.dir/models/neo-bert.cpp.o
+[166/320] Building CXX object src/CMakeFiles/llama.dir/models/nomic-bert-moe.cpp.o
+[167/320] Building CXX object src/CMakeFiles/llama.dir/models/nomic-bert.cpp.o
+[168/320] Building CXX object src/CMakeFiles/llama.dir/models/olmo.cpp.o
+[169/320] Building CXX object src/CMakeFiles/llama.dir/models/olmo2.cpp.o
+[170/320] Building CXX object src/CMakeFiles/llama.dir/models/openai-moe.cpp.o
+[171/320] Building CXX object src/CMakeFiles/llama.dir/models/openelm.cpp.o
+[172/320] Building CXX object src/CMakeFiles/llama.dir/models/orion.cpp.o
+[173/320] Building CXX object src/CMakeFiles/llama.dir/models/paddleocr.cpp.o
+[174/320] Building CXX object src/CMakeFiles/llama.dir/models/olmoe.cpp.o
+[175/320] Building CXX object src/CMakeFiles/llama.dir/models/phi2.cpp.o
+[176/320] Building CXX object src/CMakeFiles/llama.dir/models/pangu-embed.cpp.o
+[177/320] Building CXX object src/CMakeFiles/llama.dir/models/phimoe.cpp.o
+[178/320] Building CXX object src/CMakeFiles/llama.dir/models/phi3.cpp.o
+[179/320] Building CXX object src/CMakeFiles/llama.dir/models/plamo.cpp.o
+[180/320] Building CXX object src/CMakeFiles/llama.dir/models/plamo3.cpp.o
+[181/320] Building CXX object src/CMakeFiles/llama.dir/models/plamo2.cpp.o
+[182/320] Building CXX object src/CMakeFiles/llama.dir/models/plm.cpp.o
+[183/320] Building CXX object src/CMakeFiles/llama.dir/models/qwen.cpp.o
+[184/320] Building CXX object src/CMakeFiles/llama.dir/models/qwen2.cpp.o
+[185/320] Building CXX object src/CMakeFiles/llama.dir/models/qwen2moe.cpp.o
+[186/320] Building CXX object src/CMakeFiles/llama.dir/models/qwen3vl.cpp.o
+[187/320] Building CXX object src/CMakeFiles/llama.dir/models/qwen35.cpp.o
+[188/320] Building CXX object src/CMakeFiles/llama.dir/models/qwen3vlmoe.cpp.o
+[189/320] Building CXX object src/CMakeFiles/llama.dir/models/qwen3next.cpp.o
+[190/320] Building CXX object src/CMakeFiles/llama.dir/models/qwen3.cpp.o
+[191/320] Building CXX object src/CMakeFiles/llama.dir/models/qwen35moe.cpp.o
+[192/320] Building CXX object src/CMakeFiles/llama.dir/models/qwen2vl.cpp.o
+[193/320] Building CXX object src/CMakeFiles/llama.dir/models/qwen3moe.cpp.o
+[194/320] Building CXX object src/CMakeFiles/llama.dir/models/refact.cpp.o
+[195/320] Building CXX object src/CMakeFiles/llama.dir/models/rnd1.cpp.o
+[196/320] Building CXX object src/CMakeFiles/llama.dir/models/rwkv6-base.cpp.o
+[197/320] Building CXX object src/CMakeFiles/llama.dir/models/rwkv6qwen2.cpp.o
+[198/320] Building CXX object src/CMakeFiles/llama.dir/models/rwkv6.cpp.o
+[199/320] Building CXX object src/CMakeFiles/llama.dir/models/seed-oss.cpp.o
+[200/320] Building CXX object src/CMakeFiles/llama.dir/models/rwkv7-base.cpp.o
+[201/320] Building CXX object src/CMakeFiles/llama.dir/models/smollm3.cpp.o
+[202/320] Building CXX object src/CMakeFiles/llama.dir/models/smallthinker.cpp.o
+[203/320] Building CXX object src/CMakeFiles/llama.dir/models/starcoder.cpp.o
+[204/320] Building CXX object src/CMakeFiles/llama.dir/models/rwkv7.cpp.o
+[205/320] Building CXX object src/CMakeFiles/llama.dir/models/step35.cpp.o
+[206/320] Building CXX object src/CMakeFiles/llama.dir/models/stablelm.cpp.o
+[207/320] Building CXX object common/CMakeFiles/llama-common-base.dir/build-info.cpp.o
+[208/320] Linking CXX static library common/libllama-common-base.a
+[209/320] Building CXX object src/CMakeFiles/llama.dir/models/t5.cpp.o
+[210/320] Building CXX object src/CMakeFiles/llama.dir/models/starcoder2.cpp.o
+[211/320] Building CXX object src/CMakeFiles/llama.dir/models/talkie.cpp.o
+[212/320] Building CXX object src/CMakeFiles/llama.dir/models/t5encoder.cpp.o
+[213/320] Building CXX object src/CMakeFiles/llama.dir/models/wavtokenizer-dec.cpp.o
+[214/320] Linking CXX shared library bin/libggml-cpu.so
+[215/320] Building CXX object common/CMakeFiles/llama-common.dir/q4-trace.cpp.o
+[216/320] Building CXX object src/CMakeFiles/llama.dir/models/qwen4exp.cpp.o
+[217/320] Building CXX object src/CMakeFiles/llama.dir/models/xverse.cpp.o
+[218/320] Building CXX object common/CMakeFiles/llama-common.dir/console.cpp.o
+[219/320] Linking CXX shared library bin/libggml-hexagon.so
+[220/320] Linking CXX shared library bin/libggml.so
+[221/320] Building CXX object common/CMakeFiles/llama-common.dir/fit.cpp.o
+[222/320] Building CXX object common/CMakeFiles/llama-common.dir/llguidance.cpp.o
+[223/320] Building CXX object common/CMakeFiles/llama-common.dir/debug.cpp.o
+[224/320] Building CXX object common/CMakeFiles/llama-common.dir/chat-auto-parser-helpers.cpp.o
+[225/320] Building CXX object common/CMakeFiles/llama-common.dir/log.cpp.o
+[226/320] Building CXX object common/CMakeFiles/llama-common.dir/ngram-mod.cpp.o
+[227/320] Building CXX object common/CMakeFiles/llama-common.dir/ngram-map.cpp.o
+[228/320] Building CXX object common/CMakeFiles/llama-common.dir/ngram-cache.cpp.o
+[229/320] Building CXX object common/CMakeFiles/llama-common.dir/common.cpp.o
+[230/320] Building CXX object common/CMakeFiles/llama-common.dir/chat-auto-parser-generator.cpp.o
+[231/320] Building CXX object common/CMakeFiles/llama-common.dir/reasoning-budget.cpp.o
+[232/320] Building CXX object common/CMakeFiles/llama-common.dir/chat-peg-parser.cpp.o
+[233/320] Building CXX object common/CMakeFiles/llama-common.dir/unicode.cpp.o
+[234/320] Building CXX object common/CMakeFiles/llama-common.dir/regex-partial.cpp.o
+[235/320] Building CXX object common/CMakeFiles/llama-common.dir/json-partial.cpp.o
+[236/320] Building CXX object common/CMakeFiles/llama-common.dir/jinja/lexer.cpp.o
+[237/320] Building CXX object common/CMakeFiles/llama-common.dir/sampling.cpp.o
+[238/320] Building CXX object common/CMakeFiles/llama-common.dir/preset.cpp.o
+[239/320] Building CXX object common/CMakeFiles/llama-common.dir/jinja/parser.cpp.o
+[240/320] Building CXX object tools/omni/CMakeFiles/voxcpm2_llm.dir/voxcpm2/voxcpm2_llm.cpp.o
+[241/320] Building CXX object common/CMakeFiles/llama-common.dir/jinja/string.cpp.o
+[242/320] Building CXX object vendor/cpp-httplib/CMakeFiles/cpp-httplib.dir/httplib_stub.cpp.o
+[243/320] Linking CXX static library vendor/cpp-httplib/libcpp-httplib.a
+[244/320] Building CXX object tools/omni/CMakeFiles/voxcpm2_fsq.dir/voxcpm2/voxcpm2_fsq.cpp.o
+[245/320] Building CXX object common/CMakeFiles/llama-common.dir/json-schema-to-grammar.cpp.o
+[246/320] Building CXX object common/CMakeFiles/llama-common.dir/jinja/runtime.cpp.o
+[247/320] Building CXX object tools/omni/CMakeFiles/voxcpm2_acoustic.dir/voxcpm2/voxcpm2_localenc.cpp.o
+[248/320] Building CXX object tools/omni/CMakeFiles/voxcpm2_acoustic.dir/voxcpm2/voxcpm2_cfm.cpp.o
+[249/320] Building CXX object tools/omni/CMakeFiles/voxcpm2_acoustic.dir/voxcpm2/voxcpm2_locdit.cpp.o
+[250/320] Building CXX object tools/omni/CMakeFiles/voxcpm2_acoustic.dir/voxcpm2/voxcpm2_transformer.cpp.o
+[251/320] Building CXX object tools/omni/CMakeFiles/voxcpm2_acoustic.dir/voxcpm2/voxcpm2_components.cpp.o
+[252/320] Building CXX object common/CMakeFiles/llama-common.dir/chat-diff-analyzer.cpp.o
+[253/320] Building CXX object tools/omni/CMakeFiles/voxcpm2_acoustic.dir/voxcpm2/voxcpm2_audiovae.cpp.o
+[254/320] Building CXX object tools/mtmd/CMakeFiles/mtmd.dir/models/cogvlm.cpp.o
+[255/320] Building CXX object tools/mtmd/CMakeFiles/mtmd.dir/mtmd-audio.cpp.o
+[256/320] Building CXX object tools/mtmd/CMakeFiles/mtmd.dir/models/conformer.cpp.o
+[257/320] Building CXX object common/CMakeFiles/llama-common.dir/speculative.cpp.o
+/workspace/common/speculative.cpp:5190:9: warning: no previous prototype for function 'common_speculative_n_max' [-Wmissing-prototypes]
+ 5190 | int32_t common_speculative_n_max(const common_params_speculative * spec) {
+      |         ^
+/workspace/common/speculative.cpp:5190:1: note: declare 'static' if the function is not intended to be used outside of this translation unit
+ 5190 | int32_t common_speculative_n_max(const common_params_speculative * spec) {
+      | ^
+      | static 
+1 warning generated.
+[258/320] Building CXX object tools/mtmd/CMakeFiles/mtmd.dir/models/dotsocr.cpp.o
+[259/320] Building CXX object tools/mtmd/CMakeFiles/mtmd.dir/mtmd-image.cpp.o
+[260/320] Building CXX object tools/mtmd/CMakeFiles/mtmd.dir/models/gemma4a.cpp.o
+[261/320] Building CXX object common/CMakeFiles/llama-common.dir/jinja/caps.cpp.o
+[262/320] Building CXX object tools/mtmd/CMakeFiles/mtmd.dir/mtmd.cpp.o
+[263/320] Building CXX object tools/mtmd/CMakeFiles/mtmd.dir/models/glm4v.cpp.o
+[264/320] Building CXX object common/CMakeFiles/llama-common.dir/arg.cpp.o
+[265/320] Building CXX object tools/mtmd/CMakeFiles/mtmd.dir/models/gemma4v.cpp.o
+[266/320] Building CXX object tools/mtmd/CMakeFiles/mtmd.dir/models/granite-speech.cpp.o
+[267/320] Building CXX object tools/mtmd/CMakeFiles/mtmd.dir/models/hunyuanvl.cpp.o
+[268/320] Building CXX object tools/mtmd/CMakeFiles/mtmd.dir/models/kimik25.cpp.o
+[269/320] Building CXX object tools/mtmd/CMakeFiles/mtmd.dir/models/kimivl.cpp.o
+[270/320] Building CXX object tools/mtmd/CMakeFiles/mtmd.dir/models/nemotron-v2-vl.cpp.o
+[271/320] Building CXX object tools/mtmd/CMakeFiles/mtmd.dir/models/llama4.cpp.o
+[272/320] Building CXX object tools/mtmd/CMakeFiles/mtmd.dir/models/internvl.cpp.o
+[273/320] Building CXX object tools/mtmd/CMakeFiles/mtmd.dir/models/llava.cpp.o
+[274/320] Building CXX object tools/mtmd/CMakeFiles/mtmd.dir/models/minicpmv.cpp.o
+[275/320] Building CXX object tools/mtmd/CMakeFiles/mtmd.dir/models/paddleocr.cpp.o
+[276/320] Building CXX object common/CMakeFiles/llama-common.dir/chat.cpp.o
+/workspace/common/chat.cpp:2185:66: warning: captured structured bindings are a C++20 extension [-Wc++20-extensions]
+ 2185 |                             p.json(), "tool-" + name + "-arg-" + param_name + "-schema", param_schema, false));
+      |                                                                  ^
+/workspace/common/chat.cpp:2172:36: note: 'param_name' declared here
+ 2172 |                 for (const auto & [param_name, param_schema] : props.items()) {
+      |                                    ^
+/workspace/common/chat.cpp:2185:90: warning: captured structured bindings are a C++20 extension [-Wc++20-extensions]
+ 2185 |                             p.json(), "tool-" + name + "-arg-" + param_name + "-schema", param_schema, false));
+      |                                                                                          ^
+/workspace/common/chat.cpp:2172:48: note: 'param_schema' declared here
+ 2172 |                 for (const auto & [param_name, param_schema] : props.items()) {
+      |                                                ^
+2 warnings generated.
+[277/320] Building CXX object tools/mtmd/CMakeFiles/mtmd.dir/models/qwen3vl.cpp.o
+[278/320] Building CXX object tools/mtmd/CMakeFiles/mtmd.dir/models/mimovl.cpp.o
+[279/320] Building CXX object tools/mtmd/CMakeFiles/mtmd.dir/models/qwen2vl.cpp.o
+[280/320] Building CXX object tools/mtmd/CMakeFiles/mtmd.dir/models/qwen3a.cpp.o
+[281/320] Building CXX object tools/mtmd/CMakeFiles/mtmd.dir/clip.cpp.o
+[282/320] Building CXX object tools/mtmd/CMakeFiles/mtmd.dir/models/pixtral.cpp.o
+[283/320] Building CXX object common/CMakeFiles/llama-common.dir/hf-cache.cpp.o
+[284/320] Building CXX object tools/mtmd/CMakeFiles/mtmd.dir/models/step3vl.cpp.o
+[285/320] Building CXX object common/CMakeFiles/llama-common.dir/jinja/value.cpp.o
+[286/320] Building CXX object tools/mtmd/CMakeFiles/mtmd.dir/models/siglip.cpp.o
+[287/320] Building CXX object tools/mtmd/CMakeFiles/mtmd.dir/models/deepseekocr.cpp.o
+[288/320] Building CXX object tools/mtmd/CMakeFiles/mtmd.dir/models/whisper-enc.cpp.o
+[289/320] Building CXX object tools/omni/CMakeFiles/omni.dir/tts-condition-graph.cpp.o
+[290/320] Building CXX object tools/mtmd/CMakeFiles/mtmd.dir/models/yasa2.cpp.o
+[291/320] Building CXX object tools/mtmd/CMakeFiles/mtmd.dir/models/youtuvl.cpp.o
+[292/320] Building CXX object common/CMakeFiles/llama-common.dir/peg-parser.cpp.o
+[293/320] Building CXX object common/CMakeFiles/llama-common.dir/download.cpp.o
+[294/320] Building CXX object tools/mtmd/CMakeFiles/mtmd.dir/models/mobilenetv5.cpp.o
+[295/320] Building CXX object tools/omni/CMakeFiles/omni.dir/token2wav/token2wav.cpp.o
+[296/320] Building CXX object tools/mtmd/CMakeFiles/mtmd.dir/mtmd-helper.cpp.o
+[297/320] Building CXX object tools/omni/CMakeFiles/omni.dir/vision.cpp.o
+/workspace/tools/omni/vision.cpp:2565:6: warning: no previous prototype for function 'vision_set_max_slice_nums' [-Wmissing-prototypes]
+ 2565 | void vision_set_max_slice_nums(struct vision_ctx * ctx, int max_slice_nums) {
+      |      ^
+/workspace/tools/omni/vision.cpp:2565:1: note: declare 'static' if the function is not intended to be used outside of this translation unit
+ 2565 | void vision_set_max_slice_nums(struct vision_ctx * ctx, int max_slice_nums) {
+      | ^
+      | static 
+1 warning generated.
+[298/320] Building CXX object tools/server/CMakeFiles/server-context.dir/q4-rs-probe.cpp.o
+[299/320] Building CXX object tools/omni/CMakeFiles/voxcpm2_runtime.dir/voxcpm2/voxcpm2_runtime.cpp.o
+[300/320] Building CXX object tools/server/CMakeFiles/llama-server.dir/server-android.cpp.o
+[301/320] Building CXX object tools/server/CMakeFiles/server-context.dir/server-queue.cpp.o
+[302/320] Building CXX object tools/omni/CMakeFiles/omni.dir/token2wav/token2wav-impl.cpp.o
+/workspace/tools/omni/token2wav/token2wav-impl.cpp:143:19: warning: unused variable 'C' [-Wunused-variable]
+  143 |     const int64_t C = x_cb->ne[0];
+      |                   ^
+/workspace/tools/omni/token2wav/token2wav-impl.cpp:144:19: warning: unused variable 'B' [-Wunused-variable]
+  144 |     const int64_t B = x_cb->ne[1];
+      |                   ^
+/workspace/tools/omni/token2wav/token2wav-impl.cpp:445:106: warning: unused parameter 'label' [-Wunused-parameter]
+  445 | ggml_tensor * fm_attn_mul_mat_checked(ggml_context * ctx, ggml_tensor * a, ggml_tensor * b, const char * label) {
+      |                                                                                                          ^
+/workspace/tools/omni/token2wav/token2wav-impl.cpp:719:74: warning: unused parameter 'offset_ct' [-Wunused-parameter]
+  719 |                                                           int64_t        offset_ct) {
+      |                                                                          ^
+/workspace/tools/omni/token2wav/token2wav-impl.cpp:782:27: warning: unused variable 'B_spk' [-Wunused-variable]
+  782 |             const int64_t B_spk = spks->ne[1];
+      |                           ^~~~~
+/workspace/tools/omni/token2wav/token2wav-impl.cpp:786:27: warning: unused variable 'one' [-Wunused-variable]
+  786 |             const int64_t one   = spks->ne[1];
+      |                           ^~~
+/workspace/tools/omni/token2wav/token2wav-impl.cpp:787:27: warning: unused variable 'B_spk' [-Wunused-variable]
+  787 |             const int64_t B_spk = spks->ne[2];
+      |                           ^~~~~
+/workspace/tools/omni/token2wav/token2wav-impl.cpp:862:23: warning: unused variable 'n_time_in' [-Wunused-variable]
+  862 |         const int64_t n_time_in = att_cache_packed->ne[2] / (int64_t) (H * depth);
+      |                       ^~~~~~~~~
+/workspace/tools/omni/token2wav/token2wav-impl.cpp:866:23: warning: unused variable 'n_time_in' [-Wunused-variable]
+  866 |         const int64_t n_time_in = cnn_cache_packed->ne[2] / (int64_t) depth;
+      |                       ^~~~~~~~~
+/workspace/tools/omni/token2wav/token2wav-impl.cpp:885:27: warning: unused variable 'B_spk' [-Wunused-variable]
+  885 |             const int64_t B_spk = spks->ne[1];
+      |                           ^~~~~
+/workspace/tools/omni/token2wav/token2wav-impl.cpp:889:27: warning: unused variable 'one' [-Wunused-variable]
+  889 |             const int64_t one   = spks->ne[1];
+      |                           ^~~
+/workspace/tools/omni/token2wav/token2wav-impl.cpp:890:27: warning: unused variable 'B_spk' [-Wunused-variable]
+  890 |             const int64_t B_spk = spks->ne[2];
+      |                           ^~~~~
+/workspace/tools/omni/token2wav/token2wav-impl.cpp:1377:19: warning: unused variable 'T' [-Wunused-variable]
+ 1377 |     const int64_t T = x->ne[1];
+      |                   ^
+/workspace/tools/omni/token2wav/token2wav-impl.cpp:1426:19: warning: unused variable 'T' [-Wunused-variable]
+ 1426 |     const int64_t T = x->ne[1];
+      |                   ^
+/workspace/tools/omni/token2wav/token2wav-impl.cpp:1884:23: warning: address of array 't->name' will always evaluate to 'true' [-Wpointer-bool-conversion]
+ 1884 |         if (!t || !t->name) {
+      |                   ~~~~^~~~
+/workspace/tools/omni/token2wav/token2wav-impl.cpp:2203:51: warning: unused parameter 'gpu_idx' [-Wunused-parameter]
+ 2203 | ggml_backend_t fm_loader_init_backend_gpu_idx(int gpu_idx, std::string & backend_name_out) {
+      |                                                   ^
+/workspace/tools/omni/token2wav/token2wav-impl.cpp:2330:73: warning: unused parameter 'offset_ct' [-Wunused-parameter]
+ 2330 |                                                    int64_t              offset_ct) {
+      |                                                                         ^
+/workspace/tools/omni/token2wav/token2wav-impl.cpp:2725:69: warning: all paths through this function will call itself [-Winfinite-recursion]
+ 2725 |                                               ggml_tensor *  scale) {
+      |                                                                     ^
+/workspace/tools/omni/token2wav/token2wav-impl.cpp:3183:51: warning: unused parameter 'gpu_idx' [-Wunused-parameter]
+ 3183 | ggml_backend_t ue_loader_init_backend_gpu_idx(int gpu_idx, std::string & backend_name_out) {
+      |                                                   ^
+/workspace/tools/omni/token2wav/token2wav-impl.cpp:3618:105: warning: unused parameter 'label' [-Wunused-parameter]
+ 3618 | ggml_tensor * ue_mha_mul_mat_checked(ggml_context * ctx, ggml_tensor * a, ggml_tensor * b, const char * label) {
+      |                                                                                                         ^
+/workspace/tools/omni/token2wav/token2wav-impl.cpp:3718:19: warning: unused variable 'Cq' [-Wunused-variable]
+ 3718 |     const int64_t Cq = query_ctb->ne[0];
+      |                   ^~
+/workspace/tools/omni/token2wav/token2wav-impl.cpp:3719:19: warning: unused variable 'Bk' [-Wunused-variable]
+ 3719 |     const int64_t Bk = key_ctb->ne[2];
+      |                   ^~
+/workspace/tools/omni/token2wav/token2wav-impl.cpp:3721:19: warning: unused variable 'Ck' [-Wunused-variable]
+ 3721 |     const int64_t Ck = key_ctb->ne[0];
+      |                   ^~
+/workspace/tools/omni/token2wav/token2wav-impl.cpp:3722:19: warning: unused variable 'Bv' [-Wunused-variable]
+ 3722 |     const int64_t Bv = value_ctb->ne[2];
+      |                   ^~
+/workspace/tools/omni/token2wav/token2wav-impl.cpp:3723:19: warning: unused variable 'Tv' [-Wunused-variable]
+ 3723 |     const int64_t Tv = value_ctb->ne[1];
+      |                   ^~
+/workspace/tools/omni/token2wav/token2wav-impl.cpp:3724:19: warning: unused variable 'Cv' [-Wunused-variable]
+ 3724 |     const int64_t Cv = value_ctb->ne[0];
+      |                   ^~
+/workspace/tools/omni/token2wav/token2wav-impl.cpp:3794:19: warning: unused variable 'C' [-Wunused-variable]
+ 3794 |     const int64_t C  = query_ctb->ne[0];
+      |                   ^
+/workspace/tools/omni/token2wav/token2wav-impl.cpp:3801:19: warning: variable 't_cache' set but not used [-Wunused-but-set-variable]
+ 3801 |     int64_t       t_cache = 0;
+      |                   ^
+/workspace/tools/omni/token2wav/token2wav-impl.cpp:3853:19: warning: unused variable 'C' [-Wunused-variable]
+ 3853 |     const int64_t C = xs_ctb->ne[0];
+      |                   ^
+/workspace/tools/omni/token2wav/token2wav-impl.cpp:3902:19: warning: unused variable 'Cin' [-Wunused-variable]
+ 3902 |     const int64_t Cin  = x_ctb->ne[0];
+      |                   ^~~
+/workspace/tools/omni/token2wav/token2wav-impl.cpp:3904:19: warning: unused variable 'K' [-Wunused-variable]
+ 3904 |     const int64_t K    = w_kic_oc->ne[0];
+      |                   ^
+/workspace/tools/omni/token2wav/token2wav-impl.cpp:3905:19: warning: unused variable 'Cinw' [-Wunused-variable]
+ 3905 |     const int64_t Cinw = w_kic_oc->ne[1];
+      |                   ^~~~
+/workspace/tools/omni/token2wav/token2wav-impl.cpp:3953:19: warning: unused variable 'T' [-Wunused-variable]
+ 3953 |     const int64_t T = inputs_ctb->ne[1];
+      |                   ^
+/workspace/tools/omni/token2wav/token2wav-impl.cpp:3955:19: warning: unused variable 'K1' [-Wunused-variable]
+ 3955 |     const int64_t K1 = conv1_weight_->ne[0];
+      |                   ^~
+/workspace/tools/omni/token2wav/token2wav-impl.cpp:3962:19: warning: unused variable 'K2' [-Wunused-variable]
+ 3962 |     const int64_t K2 = conv2_weight_->ne[0];
+      |                   ^~
+/workspace/tools/omni/token2wav/token2wav-impl.cpp:3982:19: warning: unused variable 'dt' [-Wunused-variable]
+ 3982 |     const int64_t dt = inputs_ctb->ne[1];
+      |                   ^~
+/workspace/tools/omni/token2wav/token2wav-impl.cpp:3984:19: warning: unused variable 'K1' [-Wunused-variable]
+ 3984 |     const int64_t K1 = conv1_weight_->ne[0];
+      |                   ^~
+/workspace/tools/omni/token2wav/token2wav-impl.cpp:4089:109: warning: unused parameter 'label' [-Wunused-parameter]
+ 4089 | ggml_tensor * ue_rel_mha_mul_mat_checked(ggml_context * ctx, ggml_tensor * a, ggml_tensor * b, const char * label) {
+      |                                                                                                             ^
+/workspace/tools/omni/token2wav/token2wav-impl.cpp:4157:19: warning: variable 't_cache' set but not used [-Wunused-but-set-variable]
+ 4157 |     int64_t       t_cache = 0;
+      |                   ^
+/workspace/tools/omni/token2wav/token2wav-impl.cpp:4313:19: warning: unused variable 'Cin' [-Wunused-variable]
+ 4313 |     const int64_t Cin  = x_ctb->ne[0];
+      |                   ^~~
+/workspace/tools/omni/token2wav/token2wav-impl.cpp:4315:19: warning: unused variable 'K' [-Wunused-variable]
+ 4315 |     const int64_t K    = w_kic_oc->ne[0];
+      |                   ^
+/workspace/tools/omni/token2wav/token2wav-impl.cpp:4316:19: warning: unused variable 'Cinw' [-Wunused-variable]
+ 4316 |     const int64_t Cinw = w_kic_oc->ne[1];
+      |                   ^~~~
+/workspace/tools/omni/token2wav/token2wav-impl.cpp:4360:19: warning: unused variable 'K' [-Wunused-variable]
+ 4360 |     const int64_t K        = conv_weight_->ne[0];
+      |                   ^
+/workspace/tools/omni/token2wav/token2wav-impl.cpp:4381:19: warning: unused variable 'K' [-Wunused-variable]
+ 4381 |     const int64_t K       = conv_weight_->ne[0];
+      |                   ^
+/workspace/tools/omni/token2wav/token2wav-impl.cpp:4660:19: warning: variable 'Tk1' set but not used [-Wunused-but-set-variable]
+ 4660 |     int64_t       Tk1                   = 0;
+      |                   ^
+/workspace/tools/omni/token2wav/token2wav-impl.cpp:4698:19: warning: variable 'Tk2' set but not used [-Wunused-but-set-variable]
+ 4698 |     int64_t       Tk2                   = 0;
+      |                   ^
+/workspace/tools/omni/token2wav/token2wav-impl.cpp:5149:23: warning: address of array 't->name' will always evaluate to 'true' [-Wpointer-bool-conversion]
+ 5149 |         if (!t || !t->name) {
+      |                   ~~~~^~~~
+/workspace/tools/omni/token2wav/token2wav-impl.cpp:5590:64: warning: unused parameter 'what' [-Wunused-parameter]
+ 5590 |                                                 const char *   what) {
+      |                                                                ^
+/workspace/tools/omni/token2wav/token2wav-impl.cpp:7139:23: warning: address of array 't->name' will always evaluate to 'true' [-Wpointer-bool-conversion]
+ 7139 |         if (!t || !t->name) {
+      |                   ~~~~^~~~
+/workspace/tools/omni/token2wav/token2wav-impl.cpp:7417:42: warning: unused parameter 'offset_ct' [-Wunused-parameter]
+ 7417 |                     int64_t              offset_ct) {
+      |                                          ^
+/workspace/tools/omni/token2wav/token2wav-impl.cpp:9144:18: warning: unused variable 'cnn_per_step_dB' [-Wunused-variable]
+ 9144 |     const size_t cnn_per_step_dB = (size_t) (depth_i * B_i) * cnn_per_slot;
+      |                  ^~~~~~~~~~~~~~~
+In file included from /workspace/tools/omni/token2wav/token2wav-impl.cpp:3:
+/workspace/tools/omni/token2wav/token2wav-impl.h:199:11: warning: private field 'qkv_bias_' is not used [-Wunused-private-field]
+  199 |     bool  qkv_bias_  = false;
+      |           ^
+/workspace/tools/omni/token2wav/token2wav-impl.h:201:11: warning: private field 'attn_drop_' is not used [-Wunused-private-field]
+  201 |     float attn_drop_ = 0.0f;
+      |           ^
+/workspace/tools/omni/token2wav/token2wav-impl.h:202:11: warning: private field 'proj_drop_' is not used [-Wunused-private-field]
+  202 |     float proj_drop_ = 0.0f;
+      |           ^
+/workspace/tools/omni/token2wav/token2wav-impl.h:481:11: warning: private field 'mlp_ratio_' is not used [-Wunused-private-field]
+  481 |     float mlp_ratio_;
+      |           ^
+/workspace/tools/omni/token2wav/token2wav-impl.h:511:9: warning: private field 'hidden_size_' is not used [-Wunused-private-field]
+  511 |     int hidden_size_;
+      |         ^
+/workspace/tools/omni/token2wav/token2wav-impl.h:512:9: warning: private field 'out_channels_' is not used [-Wunused-private-field]
+  512 |     int out_channels_;
+      |         ^
+/workspace/tools/omni/token2wav/token2wav-impl.h:606:9: warning: private field 'in_features_' is not used [-Wunused-private-field]
+  606 |     int in_features_;
+      |         ^
+/workspace/tools/omni/token2wav/token2wav-impl.h:607:9: warning: private field 'hidden_features_' is not used [-Wunused-private-field]
+  607 |     int hidden_features_;
+      |         ^
+/workspace/tools/omni/token2wav/token2wav-impl.h:608:9: warning: private field 'out_features_' is not used [-Wunused-private-field]
+  608 |     int out_features_;
+      |         ^
+/workspace/tools/omni/token2wav/token2wav-impl.h:609:18: warning: private field 'act_layer_' is not used [-Wunused-private-field]
+  609 |     const char * act_layer_;
+      |                  ^
+/workspace/tools/omni/token2wav/token2wav-impl.h:610:18: warning: private field 'norm_layer_' is not used [-Wunused-private-field]
+  610 |     const char * norm_layer_;
+      |                  ^
+/workspace/tools/omni/token2wav/token2wav-impl.h:611:18: warning: private field 'bias_' is not used [-Wunused-private-field]
+  611 |     bool         bias_;
+      |                  ^
+/workspace/tools/omni/token2wav/token2wav-impl.h:612:18: warning: private field 'drop_' is not used [-Wunused-private-field]
+  612 |     float        drop_;
+      |                  ^
+/workspace/tools/omni/token2wav/token2wav-impl.h:798:9: warning: private field 'hidden_size_' is not used [-Wunused-private-field]
+  798 |     int hidden_size_;
+      |         ^
+65 warnings generated.
+[303/320] Building CXX object tools/server/CMakeFiles/server-context.dir/server-chat.cpp.o
+[304/320] Building CXX object tools/omni/CMakeFiles/omni.dir/audition.cpp.o
+In file included from /workspace/tools/omni/audition.cpp:42:
+/workspace/tools/omni/../../vendor/miniaudio/miniaudio.h:12160:5: warning: no previous prototype for function 'ma_android_sdk_version' [-Wmissing-prototypes]
+ 12160 | int ma_android_sdk_version()
+       |     ^
+/workspace/tools/omni/../../vendor/miniaudio/miniaudio.h:12160:1: note: declare 'static' if the function is not intended to be used outside of this translation unit
+ 12160 | int ma_android_sdk_version()
+       | ^
+       | static 
+/workspace/tools/omni/audition.cpp:1439:15: warning: unused variable 'n_pos' [-Wunused-variable]
+ 1439 |     const int n_pos = num_patches + (model.class_embedding ? 1 : 0);
+      |               ^~~~~
+/workspace/tools/omni/audition.cpp:1440:15: warning: unused variable 'pos_w' [-Wunused-variable]
+ 1440 |     const int pos_w = image_size_width  / patch_size;
+      |               ^~~~~
+/workspace/tools/omni/audition.cpp:1441:15: warning: unused variable 'pos_h' [-Wunused-variable]
+ 1441 |     const int pos_h = image_size_height / patch_size;
+      |               ^~~~~
+/workspace/tools/omni/audition.cpp:1443:16: warning: unused variable 'use_window_attn' [-Wunused-variable]
+ 1443 |     const bool use_window_attn = hparams.n_wa_pattern > 0; // for qwen2.5vl
+      |                ^~~~~~~~~~~~~~~
+/workspace/tools/omni/audition.cpp:1463:10: warning: unused variable 'set_input_i32' [-Wunused-variable]
+ 1463 |     auto set_input_i32 = [&get_inp_tensor](const char * name, std::vector<int32_t> & values) {
+      |          ^~~~~~~~~~~~~
+6 warnings generated.
+[305/320] Building CXX object tools/server/CMakeFiles/server-context.dir/server-common.cpp.o
+[306/320] Building CXX object tools/omni/CMakeFiles/omni.dir/omni.cpp.o
+In file included from /workspace/tools/omni/omni.cpp:5:
+/workspace/tools/omni/token2wav/token2wav-impl.h:2257:1: warning: 'Token2WavSession' defined as a struct here but previously declared as a class; this is valid, but may result in linker errors under the Microsoft C++ ABI [-Wmismatched-tags]
+ 2257 | struct Token2WavSession {
+      | ^
+/workspace/tools/omni/omni.h:29:1: note: did you mean struct here?
+   29 | class Token2WavSession;
+      | ^~~~~
+      | struct
+In file included from /workspace/tools/omni/omni.cpp:8:
+/workspace/tools/omni/../../common/common.h:954:1: warning: attribute declaration must precede definition [-Wignored-attributes]
+  954 | LLAMA_COMMON_ATTRIBUTE_FORMAT(1, 2)
+      | ^
+/workspace/tools/omni/../../common/common.h:948:67: note: expanded from macro 'LLAMA_COMMON_ATTRIBUTE_FORMAT'
+  948 | #        define LLAMA_COMMON_ATTRIBUTE_FORMAT(...) __attribute__((format(printf, __VA_ARGS__)))
+      |                                                                   ^
+/workspace/tools/omni/omni-impl.h:207:20: note: previous definition is here
+  207 | static std::string string_format(const char * fmt, ...) {
+      |                    ^
+/workspace/tools/omni/omni.cpp:344:19: warning: 'llama_n_embd' is deprecated: use llama_model_n_embd instead [-Wdeprecated-declarations]
+  344 |     int n_embd  = llama_n_embd(llama_get_model(ctx_llama));
+      |                   ^
+/workspace/src/../include/llama.h:584:5: note: 'llama_n_embd' has been explicitly marked deprecated here
+  584 |     DEPRECATED(LLAMA_API int32_t llama_n_embd     (const struct llama_model * model), "use llama_model_n_embd instead");
+      |     ^
+/workspace/src/../include/llama.h:30:56: note: expanded from macro 'DEPRECATED'
+   30 | #    define DEPRECATED(func, hint) func __attribute__((deprecated(hint)))
+      |                                                        ^
+/workspace/tools/omni/omni.cpp:372:19: warning: 'llama_n_embd' is deprecated: use llama_model_n_embd instead [-Wdeprecated-declarations]
+  372 |     int n_embd  = llama_n_embd(llama_get_model(ctx_omni->ctx_llama));
+      |                   ^
+/workspace/src/../include/llama.h:584:5: note: 'llama_n_embd' has been explicitly marked deprecated here
+  584 |     DEPRECATED(LLAMA_API int32_t llama_n_embd     (const struct llama_model * model), "use llama_model_n_embd instead");
+      |     ^
+/workspace/src/../include/llama.h:30:56: note: expanded from macro 'DEPRECATED'
+   30 | #    define DEPRECATED(func, hint) func __attribute__((deprecated(hint)))
+      |                                                        ^
+/workspace/tools/omni/omni.cpp:406:18: warning: 'llama_n_embd' is deprecated: use llama_model_n_embd instead [-Wdeprecated-declarations]
+  406 |     int n_embd = llama_n_embd(llama_get_model(ctx_omni->ctx_llama));
+      |                  ^
+/workspace/src/../include/llama.h:584:5: note: 'llama_n_embd' has been explicitly marked deprecated here
+  584 |     DEPRECATED(LLAMA_API int32_t llama_n_embd     (const struct llama_model * model), "use llama_model_n_embd instead");
+      |     ^
+/workspace/src/../include/llama.h:30:56: note: expanded from macro 'DEPRECATED'
+   30 | #    define DEPRECATED(func, hint) func __attribute__((deprecated(hint)))
+      |                                                        ^
+/workspace/tools/omni/omni.cpp:861:6: warning: no previous prototype for function 'omni_image_embed_make_chunks_with_filename' [-Wmissing-prototypes]
+  861 | bool omni_image_embed_make_chunks_with_filename(struct vision_ctx * ctx_vision, int n_threads, 
+      |      ^
+/workspace/tools/omni/omni.cpp:861:1: note: declare 'static' if the function is not intended to be used outside of this translation unit
+  861 | bool omni_image_embed_make_chunks_with_filename(struct vision_ctx * ctx_vision, int n_threads, 
+      | ^
+      | static 
+/workspace/tools/omni/omni.cpp:890:6: warning: no previous prototype for function 'audition_read_binary_file' [-Wmissing-prototypes]
+  890 | bool audition_read_binary_file(const char * fname, std::vector<uint8_t> * buf_res) {
+      |      ^
+/workspace/tools/omni/omni.cpp:890:1: note: declare 'static' if the function is not intended to be used outside of this translation unit
+  890 | bool audition_read_binary_file(const char * fname, std::vector<uint8_t> * buf_res) {
+      | ^
+      | static 
+/workspace/tools/omni/omni.cpp:911:21: warning: no previous prototype for function 'omni_audio_embed_make_with_bytes' [-Wmissing-prototypes]
+  911 | struct omni_embed * omni_audio_embed_make_with_bytes(audition_ctx * ctx_audio, int n_threads, audition_audio_u8 * audio) {
+      |                     ^
+/workspace/tools/omni/omni.cpp:911:1: note: declare 'static' if the function is not intended to be used outside of this translation unit
+  911 | struct omni_embed * omni_audio_embed_make_with_bytes(audition_ctx * ctx_audio, int n_threads, audition_audio_u8 * audio) {
+      | ^
+      | static 
+/workspace/tools/omni/omni.cpp:1212:24: warning: 'llama_n_embd' is deprecated: use llama_model_n_embd instead [-Wdeprecated-declarations]
+ 1212 |     const int n_embd = llama_n_embd(llama_get_model(ctx_omni->ctx_llama));
+      |                        ^
+/workspace/src/../include/llama.h:584:5: note: 'llama_n_embd' has been explicitly marked deprecated here
+  584 |     DEPRECATED(LLAMA_API int32_t llama_n_embd     (const struct llama_model * model), "use llama_model_n_embd instead");
+      |     ^
+/workspace/src/../include/llama.h:30:56: note: expanded from macro 'DEPRECATED'
+   30 | #    define DEPRECATED(func, hint) func __attribute__((deprecated(hint)))
+      |                                                        ^
+/workspace/tools/omni/omni.cpp:1683:28: warning: unused variable 'emb_code_type' [-Wunused-variable]
+ 1683 |             enum ggml_type emb_code_type = emb_code_tensor->type;
+      |                            ^~~~~~~~~~~~~
+/workspace/tools/omni/omni.cpp:1684:21: warning: unused variable 'emb_code_elements' [-Wunused-variable]
+ 1684 |             int64_t emb_code_elements = dim0 * dim1;
+      |                     ^~~~~~~~~~~~~~~~~
+/workspace/tools/omni/omni.cpp:1765:28: warning: unused variable 'emb_text_type' [-Wunused-variable]
+ 1765 |             enum ggml_type emb_text_type = emb_text_tensor->type;
+      |                            ^~~~~~~~~~~~~
+/workspace/tools/omni/omni.cpp:1766:21: warning: unused variable 'emb_text_elements' [-Wunused-variable]
+ 1766 |             int64_t emb_text_elements = vocab_size * hidden_size;
+      |                     ^~~~~~~~~~~~~~~~~
+/workspace/tools/omni/omni.cpp:1991:27: warning: unused variable 'src_data' [-Wunused-variable]
+ 1991 |             const float * src_data = (const float *)head_code_tensor->data;
+      |                           ^~~~~~~~
+/workspace/tools/omni/omni.cpp:1992:18: warning: variable 'need_transpose' set but not used [-Wunused-but-set-variable]
+ 1992 |             bool need_transpose = false;
+      |                  ^
+/workspace/tools/omni/omni.cpp:2041:21: warning: unused variable 'total_elements' [-Wunused-variable]
+ 2041 |             int64_t total_elements = expected_hidden_size * expected_num_audio_tokens;
+      |                     ^~~~~~~~~~~~~~
+/workspace/tools/omni/omni.cpp:2310:75: warning: unused parameter 'params' [-Wunused-parameter]
+ 2310 | static bool eval_tokens_tts(struct omni_context* ctx_omni, common_params* params, std::vector<llama_token> tokens, int n_batch, int * n_past_tts) {
+      |                                                                           ^
+/workspace/tools/omni/omni.cpp:2390:18: warning: 'llama_n_embd' is deprecated: use llama_model_n_embd instead [-Wdeprecated-declarations]
+ 2390 |     int n_embd = llama_n_embd(llama_get_model(ctx_omni->ctx_tts_llama));
+      |                  ^
+/workspace/src/../include/llama.h:584:5: note: 'llama_n_embd' has been explicitly marked deprecated here
+  584 |     DEPRECATED(LLAMA_API int32_t llama_n_embd     (const struct llama_model * model), "use llama_model_n_embd instead");
+      |     ^
+/workspace/src/../include/llama.h:30:56: note: expanded from macro 'DEPRECATED'
+   30 | #    define DEPRECATED(func, hint) func __attribute__((deprecated(hint)))
+      |                                                        ^
+/workspace/tools/omni/omni.cpp:2375:73: warning: unused parameter 'params' [-Wunused-parameter]
+ 2375 | bool prefill_with_emb_tts(struct omni_context* ctx_omni, common_params* params, float* embed, int n_pos, int n_batch, int* n_past_tts) {
+      |                                                                         ^
+/workspace/tools/omni/omni.cpp:2784:17: warning: unused variable 'logits_debug_dir' [-Wunused-variable]
+ 2784 |     const char* logits_debug_dir = getenv("TTS_LOGITS_DEBUG_DIR");
+      |                 ^~~~~~~~~~~~~~~~
+/workspace/tools/omni/omni.cpp:3083:27: warning: 'llama_n_embd' is deprecated: use llama_model_n_embd instead [-Wdeprecated-declarations]
+ 3083 |         int hidden_size = llama_n_embd(llama_get_model(ctx_omni->ctx_tts_llama));
+      |                           ^
+/workspace/src/../include/llama.h:584:5: note: 'llama_n_embd' has been explicitly marked deprecated here
+  584 |     DEPRECATED(LLAMA_API int32_t llama_n_embd     (const struct llama_model * model), "use llama_model_n_embd instead");
+      |     ^
+/workspace/src/../include/llama.h:30:56: note: expanded from macro 'DEPRECATED'
+   30 | #    define DEPRECATED(func, hint) func __attribute__((deprecated(hint)))
+      |                                                        ^
+/workspace/tools/omni/omni.cpp:3117:9: warning: unused variable 'eos_relative_idx' [-Wunused-variable]
+ 3117 |     int eos_relative_idx = num_audio_tokens - 1;  // EOS token relative index: 6561
+      |         ^~~~~~~~~~~~~~~~
+/workspace/tools/omni/omni.cpp:3195:11: warning: unused variable 'tau_r' [-Wunused-variable]
+ 3195 |     float tau_r = 0.1f;             // TTSSamplingParams.tau_r = 0.1
+      |           ^~~~~
+/workspace/tools/omni/omni.cpp:2985:13: warning: no previous prototype for function 'sample_tts_token' [-Wmissing-prototypes]
+ 2985 | llama_token sample_tts_token(struct common_sampler * smpl, struct omni_context * ctx_omni, common_params* params, int * n_past_tts, const std::vector<llama_token> * all_generated_tokens, const std::vector<llama_token> * chunk_generated_tokens, int token_index_in_chunk, bool force_no_eos, bool is_final_text_chunk = false) {
+      |             ^
+/workspace/tools/omni/omni.cpp:2985:1: note: declare 'static' if the function is not intended to be used outside of this translation unit
+ 2985 | llama_token sample_tts_token(struct common_sampler * smpl, struct omni_context * ctx_omni, common_params* params, int * n_past_tts, const std::vector<llama_token> * all_generated_tokens, const std::vector<llama_token> * chunk_generated_tokens, int token_index_in_chunk, bool force_no_eos, bool is_final_text_chunk = false) {
+      | ^
+      | static 
+/workspace/tools/omni/omni.cpp:3985:27: warning: 'llama_load_model_from_file' is deprecated: use llama_model_load_from_file instead [-Wdeprecated-declarations]
+ 3985 |     llama_model * model = llama_load_model_from_file(model_path.c_str(), model_params);
+      |                           ^
+/workspace/src/../include/llama.h:516:5: note: 'llama_load_model_from_file' has been explicitly marked deprecated here
+  516 |     DEPRECATED(LLAMA_API struct llama_model * llama_load_model_from_file(
+      |     ^
+/workspace/src/../include/llama.h:30:56: note: expanded from macro 'DEPRECATED'
+   30 | #    define DEPRECATED(func, hint) func __attribute__((deprecated(hint)))
+      |                                                        ^
+/workspace/tools/omni/omni.cpp:4007:27: warning: 'llama_load_model_from_file' is deprecated: use llama_model_load_from_file instead [-Wdeprecated-declarations]
+ 4007 |     llama_model * model = llama_load_model_from_file(model_path.c_str(), model_params);
+      |                           ^
+/workspace/src/../include/llama.h:516:5: note: 'llama_load_model_from_file' has been explicitly marked deprecated here
+  516 |     DEPRECATED(LLAMA_API struct llama_model * llama_load_model_from_file(
+      |     ^
+/workspace/src/../include/llama.h:30:56: note: expanded from macro 'DEPRECATED'
+   30 | #    define DEPRECATED(func, hint) func __attribute__((deprecated(hint)))
+      |                                                        ^
+/workspace/tools/omni/omni.cpp:4119:21: warning: 'llama_new_context_with_model' is deprecated: use llama_init_from_model instead [-Wdeprecated-declarations]
+ 4119 |         ctx_llama = llama_new_context_with_model(model, ctx_params);
+      |                     ^
+/workspace/src/../include/llama.h:553:5: note: 'llama_new_context_with_model' has been explicitly marked deprecated here
+  553 |     DEPRECATED(LLAMA_API struct llama_context * llama_new_context_with_model(
+      |     ^
+/workspace/src/../include/llama.h:30:56: note: expanded from macro 'DEPRECATED'
+   30 | #    define DEPRECATED(func, hint) func __attribute__((deprecated(hint)))
+      |                                                        ^
+/workspace/tools/omni/omni.cpp:4141:13: warning: 'llama_free_model' is deprecated: use llama_model_free instead [-Wdeprecated-declarations]
+ 4141 |             llama_free_model(model);
+      |             ^
+/workspace/src/../include/llama.h:544:5: note: 'llama_free_model' has been explicitly marked deprecated here
+  544 |     DEPRECATED(LLAMA_API void llama_free_model(struct llama_model * model),
+      |     ^
+/workspace/src/../include/llama.h:30:56: note: expanded from macro 'DEPRECATED'
+   30 | #    define DEPRECATED(func, hint) func __attribute__((deprecated(hint)))
+      |                                                        ^
+/workspace/tools/omni/omni.cpp:4154:41: warning: 'llama_new_context_with_model' is deprecated: use llama_init_from_model instead [-Wdeprecated-declarations]
+ 4154 |         llama_context * ctx_tts_llama = llama_new_context_with_model(tts_model, tts_ctx_params);
+      |                                         ^
+/workspace/src/../include/llama.h:553:5: note: 'llama_new_context_with_model' has been explicitly marked deprecated here
+  553 |     DEPRECATED(LLAMA_API struct llama_context * llama_new_context_with_model(
+      |     ^
+/workspace/src/../include/llama.h:30:56: note: expanded from macro 'DEPRECATED'
+   30 | #    define DEPRECATED(func, hint) func __attribute__((deprecated(hint)))
+      |                                                        ^
+/workspace/tools/omni/omni.cpp:4157:13: warning: 'llama_free_model' is deprecated: use llama_model_free instead [-Wdeprecated-declarations]
+ 4157 |             llama_free_model(tts_model);
+      |             ^
+/workspace/src/../include/llama.h:544:5: note: 'llama_free_model' has been explicitly marked deprecated here
+  544 |     DEPRECATED(LLAMA_API void llama_free_model(struct llama_model * model),
+      |     ^
+/workspace/src/../include/llama.h:30:56: note: expanded from macro 'DEPRECATED'
+   30 | #    define DEPRECATED(func, hint) func __attribute__((deprecated(hint)))
+      |                                                        ^
+/workspace/tools/omni/omni.cpp:4160:13: warning: 'llama_free_model' is deprecated: use llama_model_free instead [-Wdeprecated-declarations]
+ 4160 |             llama_free_model(model);
+      |             ^
+/workspace/src/../include/llama.h:544:5: note: 'llama_free_model' has been explicitly marked deprecated here
+  544 |     DEPRECATED(LLAMA_API void llama_free_model(struct llama_model * model),
+      |     ^
+/workspace/src/../include/llama.h:30:56: note: expanded from macro 'DEPRECATED'
+   30 | #    define DEPRECATED(func, hint) func __attribute__((deprecated(hint)))
+      |                                                        ^
+/workspace/tools/omni/omni.cpp:4190:13: warning: 'llama_free_model' is deprecated: use llama_model_free instead [-Wdeprecated-declarations]
+ 4190 |             llama_free_model(tts_model);
+      |             ^
+/workspace/src/../include/llama.h:544:5: note: 'llama_free_model' has been explicitly marked deprecated here
+  544 |     DEPRECATED(LLAMA_API void llama_free_model(struct llama_model * model),
+      |     ^
+/workspace/src/../include/llama.h:30:56: note: expanded from macro 'DEPRECATED'
+   30 | #    define DEPRECATED(func, hint) func __attribute__((deprecated(hint)))
+      |                                                        ^
+/workspace/tools/omni/omni.cpp:4193:13: warning: 'llama_free_model' is deprecated: use llama_model_free instead [-Wdeprecated-declarations]
+ 4193 |             llama_free_model(model);
+      |             ^
+/workspace/src/../include/llama.h:544:5: note: 'llama_free_model' has been explicitly marked deprecated here
+  544 |     DEPRECATED(LLAMA_API void llama_free_model(struct llama_model * model),
+      |     ^
+/workspace/src/../include/llama.h:30:56: note: expanded from macro 'DEPRECATED'
+   30 | #    define DEPRECATED(func, hint) func __attribute__((deprecated(hint)))
+      |                                                        ^
+/workspace/tools/omni/omni.cpp:4218:13: warning: 'llama_free_model' is deprecated: use llama_model_free instead [-Wdeprecated-declarations]
+ 4218 |             llama_free_model(ctx_omni->model_tts);
+      |             ^
+/workspace/src/../include/llama.h:544:5: note: 'llama_free_model' has been explicitly marked deprecated here
+  544 |     DEPRECATED(LLAMA_API void llama_free_model(struct llama_model * model),
+      |     ^
+/workspace/src/../include/llama.h:30:56: note: expanded from macro 'DEPRECATED'
+   30 | #    define DEPRECATED(func, hint) func __attribute__((deprecated(hint)))
+      |                                                        ^
+/workspace/tools/omni/omni.cpp:4222:9: warning: 'llama_free_model' is deprecated: use llama_model_free instead [-Wdeprecated-declarations]
+ 4222 |         llama_free_model(model);
+      |         ^
+/workspace/src/../include/llama.h:544:5: note: 'llama_free_model' has been explicitly marked deprecated here
+  544 |     DEPRECATED(LLAMA_API void llama_free_model(struct llama_model * model),
+      |     ^
+/workspace/src/../include/llama.h:30:56: note: expanded from macro 'DEPRECATED'
+   30 | #    define DEPRECATED(func, hint) func __attribute__((deprecated(hint)))
+      |                                                        ^
+/workspace/tools/omni/omni.cpp:4234:13: warning: 'llama_free_model' is deprecated: use llama_model_free instead [-Wdeprecated-declarations]
+ 4234 |             llama_free_model(ctx_omni->model_tts);
+      |             ^
+/workspace/src/../include/llama.h:544:5: note: 'llama_free_model' has been explicitly marked deprecated here
+  544 |     DEPRECATED(LLAMA_API void llama_free_model(struct llama_model * model),
+      |     ^
+/workspace/src/../include/llama.h:30:56: note: expanded from macro 'DEPRECATED'
+   30 | #    define DEPRECATED(func, hint) func __attribute__((deprecated(hint)))
+      |                                                        ^
+/workspace/tools/omni/omni.cpp:4238:9: warning: 'llama_free_model' is deprecated: use llama_model_free instead [-Wdeprecated-declarations]
+ 4238 |         llama_free_model(model);
+      |         ^
+/workspace/src/../include/llama.h:544:5: note: 'llama_free_model' has been explicitly marked deprecated here
+  544 |     DEPRECATED(LLAMA_API void llama_free_model(struct llama_model * model),
+      |     ^
+/workspace/src/../include/llama.h:30:56: note: expanded from macro 'DEPRECATED'
+   30 | #    define DEPRECATED(func, hint) func __attribute__((deprecated(hint)))
+      |                                                        ^
+/workspace/tools/omni/omni.cpp:4770:9: warning: 'llama_free_model' is deprecated: use llama_model_free instead [-Wdeprecated-declarations]
+ 4770 |         llama_free_model(ctx_omni->model_tts);
+      |         ^
+/workspace/src/../include/llama.h:544:5: note: 'llama_free_model' has been explicitly marked deprecated here
+  544 |     DEPRECATED(LLAMA_API void llama_free_model(struct llama_model * model),
+      |     ^
+/workspace/src/../include/llama.h:30:56: note: expanded from macro 'DEPRECATED'
+   30 | #    define DEPRECATED(func, hint) func __attribute__((deprecated(hint)))
+      |                                                        ^
+/workspace/tools/omni/omni.cpp:4829:9: warning: 'llama_free_model' is deprecated: use llama_model_free instead [-Wdeprecated-declarations]
+ 4829 |         llama_free_model(ctx_omni->model);
+      |         ^
+/workspace/src/../include/llama.h:544:5: note: 'llama_free_model' has been explicitly marked deprecated here
+  544 |     DEPRECATED(LLAMA_API void llama_free_model(struct llama_model * model),
+      |     ^
+/workspace/src/../include/llama.h:30:56: note: expanded from macro 'DEPRECATED'
+   30 | #    define DEPRECATED(func, hint) func __attribute__((deprecated(hint)))
+      |                                                        ^
+/workspace/tools/omni/omni.cpp:4834:5: warning: deleting pointer to incomplete type 'class AudioInputManager' is incompatible with C++2c and may cause undefined behavior [-Wdelete-incomplete]
+ 4834 |     delete ctx_omni->audio_input_manager;
+      |     ^      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/tools/omni/omni.h:338:11: note: forward declaration of 'AudioInputManager'
+  338 |     class AudioInputManager * audio_input_manager = NULL;
+      |           ^
+/workspace/tools/omni/omni.cpp:4859:6: warning: no previous prototype for function 'omni_set_language' [-Wmissing-prototypes]
+ 4859 | void omni_set_language(struct omni_context * ctx_omni, const std::string & lang) {
+      |      ^
+/workspace/tools/omni/omni.cpp:4859:1: note: declare 'static' if the function is not intended to be used outside of this translation unit
+ 4859 | void omni_set_language(struct omni_context * ctx_omni, const std::string & lang) {
+      | ^
+      | static 
+/workspace/tools/omni/omni.cpp:4899:116: warning: unused parameter 'save_spk_emb' [-Wunused-parameter]
+ 4899 | static void process_audio(struct omni_context * ctx_omni, struct omni_embed * embeds, common_params * params, bool save_spk_emb=false) {
+      |                                                                                                                    ^
+/workspace/tools/omni/omni.cpp:4905:6: warning: no previous prototype for function 'eval_prefix' [-Wmissing-prototypes]
+ 4905 | void eval_prefix(struct omni_context* ctx_omni, common_params* params){
+      |      ^
+/workspace/tools/omni/omni.cpp:4905:1: note: declare 'static' if the function is not intended to be used outside of this translation unit
+ 4905 | void eval_prefix(struct omni_context* ctx_omni, common_params* params){
+      | ^
+      | static 
+/workspace/tools/omni/omni.cpp:4911:6: warning: no previous prototype for function 'eval_prefix_with_hidden' [-Wmissing-prototypes]
+ 4911 | void eval_prefix_with_hidden(struct omni_context* ctx_omni, common_params* params, float *& hidden_states){
+      |      ^
+/workspace/tools/omni/omni.cpp:4911:1: note: declare 'static' if the function is not intended to be used outside of this translation unit
+ 4911 | void eval_prefix_with_hidden(struct omni_context* ctx_omni, common_params* params, float *& hidden_states){
+      | ^
+      | static 
+/workspace/tools/omni/omni.cpp:4936:29: warning: 'llama_n_embd' is deprecated: use llama_model_n_embd instead [-Wdeprecated-declarations]
+ 4936 |     const int hidden_size = llama_n_embd(llama_get_model(ctx_omni->ctx_llama));
+      |                             ^
+/workspace/src/../include/llama.h:584:5: note: 'llama_n_embd' has been explicitly marked deprecated here
+  584 |     DEPRECATED(LLAMA_API int32_t llama_n_embd     (const struct llama_model * model), "use llama_model_n_embd instead");
+      |     ^
+/workspace/src/../include/llama.h:30:56: note: expanded from macro 'DEPRECATED'
+   30 | #    define DEPRECATED(func, hint) func __attribute__((deprecated(hint)))
+      |                                                        ^
+/workspace/tools/omni/omni.cpp:4933:6: warning: no previous prototype for function 'llm_thread_func' [-Wmissing-prototypes]
+ 4933 | void llm_thread_func(omni_context* ctx_omni, common_params* params){
+      |      ^
+/workspace/tools/omni/omni.cpp:4933:1: note: declare 'static' if the function is not intended to be used outside of this translation unit
+ 4933 | void llm_thread_func(omni_context* ctx_omni, common_params* params){
+      | ^
+      | static 
+/workspace/tools/omni/omni.cpp:6551:36: warning: 'llama_n_embd' is deprecated: use llama_model_n_embd instead [-Wdeprecated-declarations]
+ 6551 |             const int tts_n_embd = llama_n_embd(llama_get_model(ctx_omni->ctx_tts_llama));
+      |                                    ^
+/workspace/src/../include/llama.h:584:5: note: 'llama_n_embd' has been explicitly marked deprecated here
+  584 |     DEPRECATED(LLAMA_API int32_t llama_n_embd     (const struct llama_model * model), "use llama_model_n_embd instead");
+      |     ^
+/workspace/src/../include/llama.h:30:56: note: expanded from macro 'DEPRECATED'
+   30 | #    define DEPRECATED(func, hint) func __attribute__((deprecated(hint)))
+      |                                                        ^
+/workspace/tools/omni/omni.cpp:6540:17: warning: unused variable 'n_tokens_orig' [-Wunused-variable]
+ 6540 |             int n_tokens_orig = (int)(current_chunk_hidden_states.size() / current_chunk_n_embd);
+      |                 ^~~~~~~~~~~~~
+/workspace/tools/omni/omni.cpp:6776:40: warning: 'llama_n_embd' is deprecated: use llama_model_n_embd instead [-Wdeprecated-declarations]
+ 6776 |                 const int tts_n_embd = llama_n_embd(llama_get_model(ctx_omni->ctx_tts_llama));
+      |                                        ^
+/workspace/src/../include/llama.h:584:5: note: 'llama_n_embd' has been explicitly marked deprecated here
+  584 |     DEPRECATED(LLAMA_API int32_t llama_n_embd     (const struct llama_model * model), "use llama_model_n_embd instead");
+      |     ^
+/workspace/src/../include/llama.h:30:56: note: expanded from macro 'DEPRECATED'
+   30 | #    define DEPRECATED(func, hint) func __attribute__((deprecated(hint)))
+      |                                                        ^
+/workspace/tools/omni/omni.cpp:6217:9: warning: variable 'tts_n_past' set but not used [-Wunused-but-set-variable]
+ 6217 |     int tts_n_past = 0;
+      |         ^
+/workspace/tools/omni/omni.cpp:6221:10: warning: variable 'tts_finish' set but not used [-Wunused-but-set-variable]
+ 6221 |     bool tts_finish = false;
+      |          ^
+/workspace/tools/omni/omni.cpp:6249:15: warning: unused variable 'audio_eos_token_id' [-Wunused-variable]
+ 6249 |     const int audio_eos_token_id = audio_bos_token_id + 6561;
+      |               ^~~~~~~~~~~~~~~~~~
+/workspace/tools/omni/omni.cpp:6250:15: warning: unused variable 'text_eos_token_id' [-Wunused-variable]
+ 6250 |     const int text_eos_token_id = 151692;
+      |               ^~~~~~~~~~~~~~~~~
+/workspace/tools/omni/omni.cpp:6251:15: warning: unused variable 'num_audio_tokens' [-Wunused-variable]
+ 6251 |     const int num_audio_tokens = 6562;
+      |               ^~~~~~~~~~~~~~~~
+/workspace/tools/omni/omni.cpp:6254:9: warning: variable 'decode_call_idx' set but not used [-Wunused-but-set-variable]
+ 6254 |     int decode_call_idx = 0;
+      |         ^
+/workspace/tools/omni/omni.cpp:6215:6: warning: no previous prototype for function 'tts_thread_func_duplex' [-Wmissing-prototypes]
+ 6215 | void tts_thread_func_duplex(struct omni_context * ctx_omni, common_params *params) {
+      |      ^
+/workspace/tools/omni/omni.cpp:6215:1: note: declare 'static' if the function is not intended to be used outside of this translation unit
+ 6215 | void tts_thread_func_duplex(struct omni_context * ctx_omni, common_params *params) {
+      | ^
+      | static 
+/workspace/tools/omni/omni.cpp:7309:36: warning: 'llama_n_embd' is deprecated: use llama_model_n_embd instead [-Wdeprecated-declarations]
+ 7309 |             const int tts_n_embd = llama_n_embd(llama_get_model(ctx_omni->ctx_tts_llama));
+      |                                    ^
+/workspace/src/../include/llama.h:584:5: note: 'llama_n_embd' has been explicitly marked deprecated here
+  584 |     DEPRECATED(LLAMA_API int32_t llama_n_embd     (const struct llama_model * model), "use llama_model_n_embd instead");
+      |     ^
+/workspace/src/../include/llama.h:30:56: note: expanded from macro 'DEPRECATED'
+   30 | #    define DEPRECATED(func, hint) func __attribute__((deprecated(hint)))
+      |                                                        ^
+/workspace/tools/omni/omni.cpp:7439:18: warning: unused variable 'is_final_chunk' [-Wunused-variable]
+ 7439 |             bool is_final_chunk = llm_finish;
+      |                  ^~~~~~~~~~~~~~
+/workspace/tools/omni/omni.cpp:7440:18: warning: variable 'tts_success' set but not used [-Wunused-but-set-variable]
+ 7440 |             bool tts_success = false;
+      |                  ^
+/workspace/tools/omni/omni.cpp:6841:9: warning: variable 'tts_n_past' set but not used [-Wunused-but-set-variable]
+ 6841 |     int tts_n_past = 0;  // TTS model's n_past counter
+      |         ^
+/workspace/tools/omni/omni.cpp:6845:10: warning: variable 'tts_finish' set but not used [-Wunused-but-set-variable]
+ 6845 |     bool tts_finish = false;
+      |          ^
+/workspace/tools/omni/omni.cpp:6854:17: warning: unused variable 'info' [-Wunused-variable]
+ 6854 |     struct stat info;
+      |                 ^~~~
+/workspace/tools/omni/omni.cpp:6920:15: warning: unused variable 'audio_eos_token_id' [-Wunused-variable]
+ 6920 |     const int audio_eos_token_id = audio_bos_token_id + 6561;  // 158248
+      |               ^~~~~~~~~~~~~~~~~~
+/workspace/tools/omni/omni.cpp:6921:15: warning: unused variable 'text_eos_token_id' [-Wunused-variable]
+ 6921 |     const int text_eos_token_id = 151692;  // 用于文本结束检测
+      |               ^~~~~~~~~~~~~~~~~
+/workspace/tools/omni/omni.cpp:6922:15: warning: unused variable 'spk_emb_token_id' [-Wunused-variable]
+ 6922 |     const int spk_emb_token_id = 21143;
+      |               ^~~~~~~~~~~~~~~~
+/workspace/tools/omni/omni.cpp:6923:15: warning: unused variable 'num_audio_tokens' [-Wunused-variable]
+ 6923 |     const int num_audio_tokens = 6562;
+      |               ^~~~~~~~~~~~~~~~
+/workspace/tools/omni/omni.cpp:6924:15: warning: unused variable 'max_audio_tokens' [-Wunused-variable]
+ 6924 |     const int max_audio_tokens = 1000;  // Maximum audio tokens to generate per text chunk
+      |               ^~~~~~~~~~~~~~~~
+/workspace/tools/omni/omni.cpp:6839:6: warning: no previous prototype for function 'tts_thread_func' [-Wmissing-prototypes]
+ 6839 | void tts_thread_func(struct omni_context * ctx_omni, common_params *params) {
+      |      ^
+/workspace/tools/omni/omni.cpp:6839:1: note: declare 'static' if the function is not intended to be used outside of this translation unit
+ 6839 | void tts_thread_func(struct omni_context * ctx_omni, common_params *params) {
+      | ^
+      | static 
+/workspace/tools/omni/omni.cpp:8635:15: warning: unused variable 'sample_rate' [-Wunused-variable]
+ 8635 |     const int sample_rate = 24000;  // Python Token2Wav 输出采样率
+      |               ^~~~~~~~~~~
+/workspace/tools/omni/omni.cpp:8601:76: warning: unused parameter 'params' [-Wunused-parameter]
+ 8601 | void t2w_thread_func_python(struct omni_context * ctx_omni, common_params *params) {
+      |                                                                            ^
+/workspace/tools/omni/omni.cpp:8601:6: warning: no previous prototype for function 't2w_thread_func_python' [-Wmissing-prototypes]
+ 8601 | void t2w_thread_func_python(struct omni_context * ctx_omni, common_params *params) {
+      |      ^
+/workspace/tools/omni/omni.cpp:8601:1: note: declare 'static' if the function is not intended to be used outside of this translation unit
+ 8601 | void t2w_thread_func_python(struct omni_context * ctx_omni, common_params *params) {
+      | ^
+      | static 
+/workspace/tools/omni/omni.cpp:9160:20: warning: unused variable 'buffer_before_slide' [-Wunused-variable]
+ 9160 |             size_t buffer_before_slide = token_buffer.size();
+      |                    ^~~~~~~~~~~~~~~~~~~
+/workspace/tools/omni/omni.cpp:9036:16: warning: unused variable 'buffer_before' [-Wunused-variable]
+ 9036 |         size_t buffer_before = token_buffer.size();
+      |                ^~~~~~~~~~~~~
+/workspace/tools/omni/omni.cpp:9076:13: warning: variable 'process_count' set but not used [-Wunused-but-set-variable]
+ 9076 |         int process_count = 0;
+      |             ^
+/workspace/tools/omni/omni.cpp:8886:73: warning: unused parameter 'params' [-Wunused-parameter]
+ 8886 | void t2w_thread_func_cpp(struct omni_context * ctx_omni, common_params *params) {
+      |                                                                         ^
+/workspace/tools/omni/omni.cpp:8886:6: warning: no previous prototype for function 't2w_thread_func_cpp' [-Wmissing-prototypes]
+ 8886 | void t2w_thread_func_cpp(struct omni_context * ctx_omni, common_params *params) {
+      |      ^
+/workspace/tools/omni/omni.cpp:8886:1: note: declare 'static' if the function is not intended to be used outside of this translation unit
+ 8886 | void t2w_thread_func_cpp(struct omni_context * ctx_omni, common_params *params) {
+      | ^
+      | static 
+/workspace/tools/omni/omni.cpp:9250:6: warning: no previous prototype for function 't2w_thread_func' [-Wmissing-prototypes]
+ 9250 | void t2w_thread_func(struct omni_context * ctx_omni, common_params *params) {
+      |      ^
+/workspace/tools/omni/omni.cpp:9250:1: note: declare 'static' if the function is not intended to be used outside of this translation unit
+ 9250 | void t2w_thread_func(struct omni_context * ctx_omni, common_params *params) {
+      | ^
+      | static 
+/workspace/tools/omni/omni.cpp:9374:29: warning: 'llama_n_embd' is deprecated: use llama_model_n_embd instead [-Wdeprecated-declarations]
+ 9374 |     const int hidden_size = llama_n_embd(llama_get_model(ctx_omni->ctx_llama));
+      |                             ^
+/workspace/src/../include/llama.h:584:5: note: 'llama_n_embd' has been explicitly marked deprecated here
+  584 |     DEPRECATED(LLAMA_API int32_t llama_n_embd     (const struct llama_model * model), "use llama_model_n_embd instead");
+      |     ^
+/workspace/src/../include/llama.h:30:56: note: expanded from macro 'DEPRECATED'
+   30 | #    define DEPRECATED(func, hint) func __attribute__((deprecated(hint)))
+      |                                                        ^
+/workspace/tools/omni/omni.cpp:9549:28: warning: 'llama_n_embd' is deprecated: use llama_model_n_embd instead [-Wdeprecated-declarations]
+ 9549 |     const int llm_hidden = llama_n_embd(llama_get_model(ctx_omni->ctx_llama));
+      |                            ^
+/workspace/src/../include/llama.h:584:5: note: 'llama_n_embd' has been explicitly marked deprecated here
+  584 |     DEPRECATED(LLAMA_API int32_t llama_n_embd     (const struct llama_model * model), "use llama_model_n_embd instead");
+      |     ^
+/workspace/src/../include/llama.h:30:56: note: expanded from macro 'DEPRECATED'
+   30 | #    define DEPRECATED(func, hint) func __attribute__((deprecated(hint)))
+      |                                                        ^
+/workspace/tools/omni/omni.cpp:9894:40: warning: 'llama_n_embd' is deprecated: use llama_model_n_embd instead [-Wdeprecated-declarations]
+ 9894 |     const int llm_n_embd             = llama_n_embd(llama_get_model(ctx_omni->ctx_llama));
+      |                                        ^
+/workspace/src/../include/llama.h:584:5: note: 'llama_n_embd' has been explicitly marked deprecated here
+  584 |     DEPRECATED(LLAMA_API int32_t llama_n_embd     (const struct llama_model * model), "use llama_model_n_embd instead");
+      |     ^
+/workspace/src/../include/llama.h:30:56: note: expanded from macro 'DEPRECATED'
+   30 | #    define DEPRECATED(func, hint) func __attribute__((deprecated(hint)))
+      |                                                        ^
+/workspace/tools/omni/omni.cpp:10120:29: warning: 'llama_n_embd' is deprecated: use llama_model_n_embd instead [-Wdeprecated-declarations]
+ 10120 |     const int hidden_size = llama_n_embd(llama_get_model(ctx_omni->ctx_llama));
+       |                             ^
+/workspace/src/../include/llama.h:584:5: note: 'llama_n_embd' has been explicitly marked deprecated here
+  584 |     DEPRECATED(LLAMA_API int32_t llama_n_embd     (const struct llama_model * model), "use llama_model_n_embd instead");
+      |     ^
+/workspace/src/../include/llama.h:30:56: note: expanded from macro 'DEPRECATED'
+   30 | #    define DEPRECATED(func, hint) func __attribute__((deprecated(hint)))
+      |                                                        ^
+/workspace/tools/omni/omni.cpp:10354:29: warning: 'llama_n_embd' is deprecated: use llama_model_n_embd instead [-Wdeprecated-declarations]
+ 10354 |     const int hidden_size = llama_n_embd(llama_get_model(ctx_omni->ctx_llama));
+       |                             ^
+/workspace/src/../include/llama.h:584:5: note: 'llama_n_embd' has been explicitly marked deprecated here
+  584 |     DEPRECATED(LLAMA_API int32_t llama_n_embd     (const struct llama_model * model), "use llama_model_n_embd instead");
+      |     ^
+/workspace/src/../include/llama.h:30:56: note: expanded from macro 'DEPRECATED'
+   30 | #    define DEPRECATED(func, hint) func __attribute__((deprecated(hint)))
+      |                                                        ^
+/workspace/tools/omni/omni.cpp:10586:37: warning: 'llama_n_embd' is deprecated: use llama_model_n_embd instead [-Wdeprecated-declarations]
+ 10586 |             const int hidden_size = llama_n_embd(llama_get_model(ctx_omni->ctx_llama));
+       |                                     ^
+/workspace/src/../include/llama.h:584:5: note: 'llama_n_embd' has been explicitly marked deprecated here
+  584 |     DEPRECATED(LLAMA_API int32_t llama_n_embd     (const struct llama_model * model), "use llama_model_n_embd instead");
+      |     ^
+/workspace/src/../include/llama.h:30:56: note: expanded from macro 'DEPRECATED'
+   30 | #    define DEPRECATED(func, hint) func __attribute__((deprecated(hint)))
+      |                                                        ^
+/workspace/tools/omni/omni.cpp:10634:107: warning: comparison of integers of different signs: 'size_type' (aka 'unsigned long') and 'int' [-Wsign-compare]
+ 10634 |             ctx_omni->llm_thread_info->cv.wait(lock, [&] { return ctx_omni->llm_thread_info->queue.size() < ctx_omni->llm_thread_info->MAX_QUEUE_SIZE; });
+       |                                                                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ ^ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/tools/omni/omni.cpp:10910:26: warning: 'llama_n_embd' is deprecated: use llama_model_n_embd instead [-Wdeprecated-declarations]
+ 10910 |         int llm_n_embd = llama_n_embd(llama_get_model(ctx_omni->ctx_llama));
+       |                          ^
+/workspace/src/../include/llama.h:584:5: note: 'llama_n_embd' has been explicitly marked deprecated here
+  584 |     DEPRECATED(LLAMA_API int32_t llama_n_embd     (const struct llama_model * model), "use llama_model_n_embd instead");
+      |     ^
+/workspace/src/../include/llama.h:30:56: note: expanded from macro 'DEPRECATED'
+   30 | #    define DEPRECATED(func, hint) func __attribute__((deprecated(hint)))
+      |                                                        ^
+/workspace/tools/omni/omni.cpp:11208:111: warning: comparison of integers of different signs: 'size_type' (aka 'unsigned long') and 'const int' [-Wsign-compare]
+ 11208 |                 ctx_omni->tts_thread_info->cv.wait(lock, [&] { return ctx_omni->tts_thread_info->queue.size() < ctx_omni->tts_thread_info->MAX_QUEUE_SIZE; });
+       |                                                                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ ^ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/tools/omni/omni.cpp:11171:22: warning: unused variable 'llm_elapsed_ms' [-Wunused-variable]
+ 11171 |                 auto llm_elapsed_ms = std::chrono::duration_cast<std::chrono::milliseconds>(
+       |                      ^~~~~~~~~~~~~~
+/workspace/tools/omni/omni.cpp:10876:9: warning: unused variable 'chunk_idx' [-Wunused-variable]
+ 10876 |     int chunk_idx = 0;
+       |         ^~~~~~~~~
+88 warnings generated.
+[307/320] Building CXX object tools/server/CMakeFiles/server-context.dir/server-tools.cpp.o
+[308/320] Building CXX object tools/server/CMakeFiles/server-context.dir/server-task.cpp.o
+[309/320] Building CXX object tools/server/CMakeFiles/server-context.dir/server-context.cpp.o
+[310/320] Building CXX object tools/server/CMakeFiles/llama-server.dir/server-http.cpp.o
+[311/320] Linking CXX shared library bin/libllama.so
+[312/320] Linking CXX shared library bin/libmtmd.so
+[313/320] Linking CXX shared library bin/libllama-common.so
+[314/320] Linking CXX static library tools/omni/libvoxcpm2_fsq.a
+[315/320] Linking CXX static library tools/omni/libvoxcpm2_llm.a
+[316/320] Linking CXX static library tools/omni/libvoxcpm2_acoustic.a
+[317/320] Linking CXX static library tools/omni/libvoxcpm2_runtime.a
+[318/320] Linking CXX shared library bin/libomni.so
+[319/320] Linking CXX static library tools/server/libserver-context.a
+[320/320] Linking CXX executable bin/llama-server

@@ -1,0 +1,7 @@
+=== Hexagon HTP Safety & Compiler-Bug Audit ===
+  ELF: build/ggml/src/ggml-hexagon/libggml-htp-v73.so | functions=1192
+  ELF: build/ggml/src/ggml-hexagon/libggml-htp-v75.so | functions=1194
+  ELF: build/ggml/src/ggml-hexagon/libggml-htp-v79.so | functions=1194
+  ELF: build/ggml/src/ggml-hexagon/libggml-htp-v81.so | functions=1195
+  ELF: build/ggml/src/ggml-hexagon/libggml-htp-v85.so | functions=1195
+  Result: 0 ERROR(s), 0 WARN(s) in 9.61s

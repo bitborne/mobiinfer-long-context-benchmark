@@ -1,0 +1,62 @@
+=== Hexagon HTP Safety & Compiler-Bug Audit ===
+  SRC: ggml/src/ggml-hexagon | files=244 | vgather_calls=44 | fusion_overlap=68/74
+  Result: 0 ERROR(s), 29 WARN(s) in 0.80s
+
+  [WARN] [VGATHER_BOUNDS] htp/conv2d-ops.c:357 (conv2d_hmx_load_strided_f32): `Q6_vgather_ARMVw` with dynamic region `32 * s0 * sizeof(float) - 1` has no explicit 16-bit bounds guard (65535 / 32767 / UINT16_MAX / INT16_MAX / HTP_COPY_TRANSPOSE_BLK_BYTES) in enclosing function, file, or companion header.
+      > Q6_vgather_ARMVw(scratch, (size_t) src, 32 * s0 * sizeof(float) - 1, offsets);
+  [WARN] [VGATHER_BOUNDS] htp/gated-delta-net-ops.c:3618 (gdn_hvx_phase1a_head): `Q6_vgather_ARMVw` with dynamic region `mu` has no explicit 16-bit bounds guard (65535 / 32767 / UINT16_MAX / INT16_MAX / HTP_COPY_TRANSPOSE_BLK_BYTES) in enclosing function, file, or companion header.
+      > Q6_vgather_ARMVw((HVX_Vector *) (head->g_f32[buf_idx] + 0),  rt_g, mu, vv);
+  [WARN] [VGATHER_BOUNDS] htp/gated-delta-net-ops.c:3619 (gdn_hvx_phase1a_head): `Q6_vgather_ARMVw` with dynamic region `mu` has no explicit 16-bit bounds guard (65535 / 32767 / UINT16_MAX / INT16_MAX / HTP_COPY_TRANSPOSE_BLK_BYTES) in enclosing function, file, or companion header.
+      > Q6_vgather_ARMVw((HVX_Vector *) (head->g_f32[buf_idx] + 32), rt_g + 32 * vtcm_stride, mu, vv);
+  [WARN] [VGATHER_BOUNDS] htp/gated-delta-net-ops.c:3620 (gdn_hvx_phase1a_head): `Q6_vgather_ARMVw` with dynamic region `mu` has no explicit 16-bit bounds guard (65535 / 32767 / UINT16_MAX / INT16_MAX / HTP_COPY_TRANSPOSE_BLK_BYTES) in enclosing function, file, or companion header.
+      > Q6_vgather_ARMVw((HVX_Vector *) (head->b_f32[buf_idx] + 0),  rt_b, mu, vv);
+  [WARN] [VGATHER_BOUNDS] htp/gated-delta-net-ops.c:3621 (gdn_hvx_phase1a_head): `Q6_vgather_ARMVw` with dynamic region `mu` has no explicit 16-bit bounds guard (65535 / 32767 / UINT16_MAX / INT16_MAX / HTP_COPY_TRANSPOSE_BLK_BYTES) in enclosing function, file, or companion header.
+      > Q6_vgather_ARMVw((HVX_Vector *) (head->b_f32[buf_idx] + 32), rt_b + 32 * vtcm_stride, mu, vv);
+  [WARN] [VGATHER_BOUNDS] htp/hvx-base.h:435 (hvx_transpose_32x32_w_gather): `Q6_vgather_ARMVw` with dynamic region `mu` has no explicit 16-bit bounds guard (65535 / 32767 / UINT16_MAX / INT16_MAX / HTP_COPY_TRANSPOSE_BLK_BYTES) in enclosing function, file, or companion header.
+      > Q6_vgather_ARMVw((HVX_Vector *) (dst + r * dst_stride), (size_t) (src + r * sizeof(int32_t)), mu, offsets);
+  [WARN] [VGATHER_BOUNDS] htp/hvx-base.h:446 (hvx_transpose_64x64_h_gather): `Q6_vgather_ARMVh` with dynamic region `mu` has no explicit 16-bit bounds guard (65535 / 32767 / UINT16_MAX / INT16_MAX / HTP_COPY_TRANSPOSE_BLK_BYTES) in enclosing function, file, or companion header.
+      > Q6_vgather_ARMVh((HVX_Vector *) (dst + r * dst_stride), (size_t) (src + r * sizeof(int16_t)), mu, offsets);
+  [WARN] [VGATHER_BOUNDS] htp/im2col-ops.c:313 (FNAME): `Q6_vgather_ARMVw` with dynamic region `mu` has no explicit 16-bit bounds guard (65535 / 32767 / UINT16_MAX / INT16_MAX / HTP_COPY_TRANSPOSE_BLK_BYTES) in enclosing function, file, or companion header.
+      > Q6_vgather_ARMVw((HVX_Vector *) (row + g * 32), base, mu, table[g]);                 \
+  [WARN] [VGATHER_BOUNDS] htp/ssm-conv.c:834 (hvx_ssm_conv_transpose_block): `Q6_vgather_ARMVw` with dynamic region `mu` has no explicit 16-bit bounds guard (65535 / 32767 / UINT16_MAX / INT16_MAX / HTP_COPY_TRANSPOSE_BLK_BYTES) in enclosing function, file, or companion header.
+      > Q6_vgather_ARMVw((HVX_Vector *) (T + (size_t) t * VLEN_FP32), base + t * sizeof(float), mu, vv);
+  [WARN] [VGATHER_BOUNDS] htp/top-k-mask-ops.c:89 (top_k_mask_keep_gather): `Q6_vgather_AQRMWw` with dynamic region `mu` has no explicit 16-bit bounds guard (65535 / 32767 / UINT16_MAX / INT16_MAX / HTP_COPY_TRANSPOSE_BLK_BYTES) in enclosing function, file, or companion header.
+      > Q6_vgather_AQRMWw(tmp, q, (size_t) mrow, mu, Q6_W_vcombine_VV(off, off));
+  [WARN] [VGATHER_BOUNDS] htp/top-k-mask-ops.c:91 (top_k_mask_keep_gather): `Q6_vgather_AQRMVw` with dynamic region `mu` has no explicit 16-bit bounds guard (65535 / 32767 / UINT16_MAX / INT16_MAX / HTP_COPY_TRANSPOSE_BLK_BYTES) in enclosing function, file, or companion header.
+      > Q6_vgather_AQRMVw(tmp, q, (size_t) mrow, mu, off);
+  [WARN] [VGATHER_BOUNDS] htp/top-k-mask-ops.c:177 (top_k_mask_scatter_tile): `Q6_vgather_ARMVw` with dynamic region `sc_mu` has no explicit 16-bit bounds guard (65535 / 32767 / UINT16_MAX / INT16_MAX / HTP_COPY_TRANSPOSE_BLK_BYTES) in enclosing function, file, or companion header.
+      > Q6_vgather_ARMVw(tmp + 4, (size_t) sc, sc_mu, Q6_Vw_vasl_VwR(p, 2));
+  [WARN] [VGATHER_BOUNDS] htp/top-k-mask-ops.c:185 (top_k_mask_scatter_tile): `Q6_vgather_ARMVw` with dynamic region `blk_mu` has no explicit 16-bit bounds guard (65535 / 32767 / UINT16_MAX / INT16_MAX / HTP_COPY_TRANSPOSE_BLK_BYTES) in enclosing function, file, or companion header.
+      > Q6_vgather_ARMVw(tmp + i, (size_t) blk, blk_mu, Q6_Vw_vadd_VwVw(bo, Q6_V_vsplat_R(i * 4)));
+  [WARN] [VGATHER_BOUNDS] htp/top-k-mask-ops.c:208 (top_k_mask_scatter_tile): `Q6_vgather_ARMVw` with dynamic region `sc_mu` has no explicit 16-bit bounds guard (65535 / 32767 / UINT16_MAX / INT16_MAX / HTP_COPY_TRANSPOSE_BLK_BYTES) in enclosing function, file, or companion header.
+      > Q6_vgather_ARMVw(tmp + 0, (size_t) sc, sc_mu, Q6_Vw_vasl_VwR(Q6_Vw_vmin_VwVw(c0v, v_pmax), 2));
+  [WARN] [VGATHER_BOUNDS] htp/top-k-mask-ops.c:209 (top_k_mask_scatter_tile): `Q6_vgather_ARMVw` with dynamic region `sc_mu` has no explicit 16-bit bounds guard (65535 / 32767 / UINT16_MAX / INT16_MAX / HTP_COPY_TRANSPOSE_BLK_BYTES) in enclosing function, file, or companion header.
+      > Q6_vgather_ARMVw(tmp + 1, (size_t) sc, sc_mu, Q6_Vw_vasl_VwR(Q6_Vw_vmin_VwVw(c1v, v_pmax), 2));
+  [WARN] [VGATHER_BOUNDS] htp/top-k-mask-ops.c:210 (top_k_mask_scatter_tile): `Q6_vgather_ARMVw` with dynamic region `sc_mu` has no explicit 16-bit bounds guard (65535 / 32767 / UINT16_MAX / INT16_MAX / HTP_COPY_TRANSPOSE_BLK_BYTES) in enclosing function, file, or companion header.
+      > Q6_vgather_ARMVw(tmp + 2, (size_t) sc, sc_mu, Q6_Vw_vasl_VwR(Q6_Vw_vmin_VwVw(c2v, v_pmax), 2));
+  [WARN] [VGATHER_BOUNDS] htp/top-k-mask-ops.c:211 (top_k_mask_scatter_tile): `Q6_vgather_ARMVw` with dynamic region `sc_mu` has no explicit 16-bit bounds guard (65535 / 32767 / UINT16_MAX / INT16_MAX / HTP_COPY_TRANSPOSE_BLK_BYTES) in enclosing function, file, or companion header.
+      > Q6_vgather_ARMVw(tmp + 3, (size_t) sc, sc_mu, Q6_Vw_vasl_VwR(Q6_Vw_vmin_VwVw(c3v, v_pmax), 2));
+  [WARN] [VGATHER_BOUNDS] htp/top-k-mask-ops.c:341 (top_k_mask_resolve_block_pick): `Q6_vgather_ARMVw` with dynamic region `sc_mu` has no explicit 16-bit bounds guard (65535 / 32767 / UINT16_MAX / INT16_MAX / HTP_COPY_TRANSPOSE_BLK_BYTES) in enclosing function, file, or companion header.
+      > Q6_vgather_ARMVw(tmp, (size_t) sc, sc_mu, Q6_Vw_vasl_VwR(v_p, 2));
+  [WARN] [VGATHER_BOUNDS] htp/upscale-ops.c:448 (compute_nearest_chunk): `Q6_vgather_ARMVw` with dynamic region `region_size` has no explicit 16-bit bounds guard (65535 / 32767 / UINT16_MAX / INT16_MAX / HTP_COPY_TRANSPOSE_BLK_BYTES) in enclosing function, file, or companion header.
+      > Q6_vgather_ARMVw((HVX_Vector *) gather_tmp, (size_t) R_buf, region_size, voff);
+  [WARN] [VGATHER_BOUNDS] htp/upscale-ops.c:567 (compute_bilinear_chunk_32): `Q6_vgather_ARMVw` with dynamic region `region_size` has no explicit 16-bit bounds guard (65535 / 32767 / UINT16_MAX / INT16_MAX / HTP_COPY_TRANSPOSE_BLK_BYTES) in enclosing function, file, or companion header.
+      > Q6_vgather_ARMVw((HVX_Vector *) tmp_a, (size_t) R_buf, region_size, voff0);
+  [WARN] [VGATHER_BOUNDS] htp/upscale-ops.c:568 (compute_bilinear_chunk_32): `Q6_vgather_ARMVw` with dynamic region `region_size` has no explicit 16-bit bounds guard (65535 / 32767 / UINT16_MAX / INT16_MAX / HTP_COPY_TRANSPOSE_BLK_BYTES) in enclosing function, file, or companion header.
+      > Q6_vgather_ARMVw((HVX_Vector *) tmp_b, (size_t) R_buf, region_size, voff1);
+  [WARN] [VGATHER_BOUNDS] htp/upscale-ops.c:756 (compute_bilinear_antialias_chunk): `Q6_vgather_ARMVw` with dynamic region `region_size` has no explicit 16-bit bounds guard (65535 / 32767 / UINT16_MAX / INT16_MAX / HTP_COPY_TRANSPOSE_BLK_BYTES) in enclosing function, file, or companion header.
+      > Q6_vgather_ARMVw((HVX_Vector *) tmp_buf[0], (size_t) R_buf, region_size, x_off[0]);
+  [WARN] [VGATHER_BOUNDS] htp/upscale-ops.c:759 (compute_bilinear_antialias_chunk): `Q6_vgather_ARMVw` with dynamic region `region_size` has no explicit 16-bit bounds guard (65535 / 32767 / UINT16_MAX / INT16_MAX / HTP_COPY_TRANSPOSE_BLK_BYTES) in enclosing function, file, or companion header.
+      > Q6_vgather_ARMVw((HVX_Vector *) tmp_buf[(t + 1) & 1u], (size_t) R_buf, region_size, x_off[t + 1]);
+  [WARN] [FUSION_OVERLAP] htp-fusion.cpp:254 (fuse_mul_mat_add): Fusion pass `fuse_mul_mat_add` lacks explicit overlap/aliasing validation (`htp_tensors_overlap` / `htp_inplace_overlap_unsafe` / `htp_inputs_overlap_unsafe`).
+      > static bool fuse_mul_mat_add(const ggml_hexagon_session * sess, htp_opnode & prev, const htp_opnode & cur) {
+  [WARN] [FUSION_OVERLAP] htp-fusion.cpp:358 (fuse_mul_mat_nx): Fusion pass `fuse_mul_mat_nx` lacks explicit overlap/aliasing validation (`htp_tensors_overlap` / `htp_inplace_overlap_unsafe` / `htp_inputs_overlap_unsafe`).
+      > static bool fuse_mul_mat_nx(const ggml_hexagon_session * sess, htp_opnode & prev, const htp_opnode & cur) {
+  [WARN] [FUSION_OVERLAP] htp-fusion.cpp:461 (fuse_mul_mat_id_nx): Fusion pass `fuse_mul_mat_id_nx` lacks explicit overlap/aliasing validation (`htp_tensors_overlap` / `htp_inplace_overlap_unsafe` / `htp_inputs_overlap_unsafe`).
+      > static bool fuse_mul_mat_id_nx(const ggml_hexagon_session * sess, htp_opnode & prev, const htp_opnode & cur) {
+  [WARN] [FUSION_OVERLAP] htp-fusion.cpp:741 (fuse_gdn_cpy): Fusion pass `fuse_gdn_cpy` lacks explicit overlap/aliasing validation (`htp_tensors_overlap` / `htp_inplace_overlap_unsafe` / `htp_inputs_overlap_unsafe`).
+      > static bool fuse_gdn_cpy(const ggml_hexagon_session * sess, htp_opnode & prev, const htp_opnode & cur) {
+  [WARN] [FUSION_OVERLAP] htp-fusion.cpp:983 (fuse_repeat_get_rows): Fusion pass `fuse_repeat_get_rows` lacks explicit overlap/aliasing validation (`htp_tensors_overlap` / `htp_inplace_overlap_unsafe` / `htp_inputs_overlap_unsafe`).
+      > static bool fuse_repeat_get_rows(const ggml_hexagon_session * sess, htp_opnode & prev, const htp_opnode & cur) {
+  [WARN] [FUSION_OVERLAP] htp-fusion.cpp:1635 (fuse_sum_rows_clamp): Fusion pass `fuse_sum_rows_clamp` lacks explicit overlap/aliasing validation (`htp_tensors_overlap` / `htp_inplace_overlap_unsafe` / `htp_inputs_overlap_unsafe`).
+      > static bool fuse_sum_rows_clamp(const ggml_hexagon_session * sess, htp_opnode & prev, const htp_opnode & cur) {

@@ -1,0 +1,134 @@
+================ Testing Qwen4 Sparse FA DMA/Blk4 on v75 ================
+hexagon-sim INFO: The rev_id used in the simulation is 0x00008c75 (v75na_1)
+
+--- [3] Sparse vs Dense Numerical Parity (Hkv=2, G=8, Q8_0 & F16, Binary & Bias & Odd-nek1) ---
+  Q8_0-4K-M6-qsa  | Br/Bc= 8/1344 | KV-KiB: sp=  716 vs dn= 1112 | Bub= 2 | max|sp-dn|=3.66e-04 | nan=0
+  F16 -4K-M6-bias | Br/Bc= 8/1344 | KV-KiB: sp= 1328 vs dn= 2072 | Bub= 2 | max|sp-dn|=3.66e-04 | nan=0
+  Q8_0-4107-M6    | Br/Bc= 8/1344 | KV-KiB: sp=  717 vs dn= 1114 | Bub= 2 | max|sp-dn|=3.66e-04 | nan=0
+  Q8_0-4K-M6-dn   | Br/Bc= 8/1344 | KV-KiB: sp= 1112 vs dn= 1112 | Bub= 3 | max|sp-dn|=0.00e+00 | nan=0
+  Q8_0-8K-M1-qsa  | Br/Bc= 4/2048 | KV-KiB: sp=  639 vs dn= 2180 | Bub= 2 | max|sp-dn|=2.44e-04 | nan=0
+
+--- [4] 32K+ Multi-Stripe QSA Mask Retention (M=6, Qwen4 D=256 layout) ---
+  Qwen4 layout: Br/Bc=8/832, scratch=851968 B, max_stripe_cols=32448 (FA_SPARSE_MAX_STRIPE_COLS=32768)
+  single-stripe-edge | nek1=32448 union= 4396 | ch= 7 runs= 702 rows= 5248 | maskDMA= 389376 B | cyc=   149772 | mism=0 | retained=0 | dense=0
+  multi-stripe-edge  | nek1=32512 union= 4360 | ch= 7 runs= 710 rows= 5128 | maskDMA= 390144 B | cyc=   150948 | mism=0 | retained=1 | dense=0
+  32K-33792-retain   | nek1=33792 union= 4404 | ch= 7 runs= 719 rows= 5144 | maskDMA= 405504 B | cyc=   154437 | mism=0 | retained=1 | dense=0
+  32K-34048-retain   | nek1=34048 union= 4396 | ch= 7 runs= 731 rows= 5136 | maskDMA= 408576 B | cyc=   155745 | mism=0 | retained=1 | dense=0
+  32K-33793-odd      | nek1=33793 union= 4393 | ch= 7 runs= 691 rows= 5217 | maskDMA= 405516 B | cyc=   152439 | mism=0 | retained=1 | dense=0
+  32K-33792-dense    | nek1=33792 union=33792 | ch= 0 runs=   0 rows=    0 | maskDMA= 405504 B | cyc=    84801 | mism=0 | retained=1 | dense=1
+  32K-33792-legacy   | nek1=33792 union= 4404 | ch= 7 runs= 719 rows= 5144 | maskDMA= 811008 B | cyc=   711279 | mism=0 | retained=0 | dense=0
+
+test-fa-sparse-dma-sim (arch=v75, parity): PASS
+
+Done!
+	T0: Insns=260503471 Packets=118353260
+	T1: Insns=0 Packets=0
+	T2: Insns=0 Packets=0
+	T3: Insns=0 Packets=0
+	T4: Insns=0 Packets=0
+	T5: Insns=0 Packets=0
+	Total: Insns=260503471 Pcycles=355059810
+================ Testing Qwen4 Sparse FA DMA/Blk4 on v79 ================
+hexagon-sim INFO: The rev_id used in the simulation is 0x00008c79 (v79na_1)
+
+--- [3] Sparse vs Dense Numerical Parity (Hkv=2, G=8, Q8_0 & F16, Binary & Bias & Odd-nek1) ---
+  Q8_0-4K-M6-qsa  | Br/Bc= 8/1344 | KV-KiB: sp=  716 vs dn= 1112 | Bub= 2 | max|sp-dn|=3.66e-04 | nan=0
+  F16 -4K-M6-bias | Br/Bc= 8/1344 | KV-KiB: sp= 1328 vs dn= 2072 | Bub= 2 | max|sp-dn|=3.66e-04 | nan=0
+  Q8_0-4107-M6    | Br/Bc= 8/1344 | KV-KiB: sp=  717 vs dn= 1114 | Bub= 2 | max|sp-dn|=3.66e-04 | nan=0
+  Q8_0-4K-M6-dn   | Br/Bc= 8/1344 | KV-KiB: sp= 1112 vs dn= 1112 | Bub= 3 | max|sp-dn|=0.00e+00 | nan=0
+  Q8_0-8K-M1-qsa  | Br/Bc= 4/2048 | KV-KiB: sp=  639 vs dn= 2180 | Bub= 2 | max|sp-dn|=2.44e-04 | nan=0
+
+--- [4] 32K+ Multi-Stripe QSA Mask Retention (M=6, Qwen4 D=256 layout) ---
+  Qwen4 layout: Br/Bc=8/832, scratch=851968 B, max_stripe_cols=32448 (FA_SPARSE_MAX_STRIPE_COLS=32768)
+  single-stripe-edge | nek1=32448 union= 4396 | ch= 7 runs= 702 rows= 5248 | maskDMA= 389376 B | cyc=   199696 | mism=0 | retained=0 | dense=0
+  multi-stripe-edge  | nek1=32512 union= 4360 | ch= 7 runs= 710 rows= 5128 | maskDMA= 390144 B | cyc=   201264 | mism=0 | retained=1 | dense=0
+  32K-33792-retain   | nek1=33792 union= 4404 | ch= 7 runs= 719 rows= 5144 | maskDMA= 405504 B | cyc=   205916 | mism=0 | retained=1 | dense=0
+  32K-34048-retain   | nek1=34048 union= 4396 | ch= 7 runs= 731 rows= 5136 | maskDMA= 408576 B | cyc=   207660 | mism=0 | retained=1 | dense=0
+  32K-33793-odd      | nek1=33793 union= 4393 | ch= 7 runs= 691 rows= 5217 | maskDMA= 405516 B | cyc=   203252 | mism=0 | retained=1 | dense=0
+  32K-33792-dense    | nek1=33792 union=33792 | ch= 0 runs=   0 rows=    0 | maskDMA= 405504 B | cyc=   113068 | mism=0 | retained=1 | dense=1
+  32K-33792-legacy   | nek1=33792 union= 4404 | ch= 7 runs= 719 rows= 5144 | maskDMA= 811008 B | cyc=   948372 | mism=0 | retained=0 | dense=0
+
+test-fa-sparse-dma-sim (arch=v79, parity): PASS
+
+Done!
+	T0: Insns=260616556 Packets=118227456
+	T1: Insns=0 Packets=0
+	T2: Insns=0 Packets=0
+	T3: Insns=0 Packets=0
+	T4: Insns=0 Packets=0
+	T5: Insns=0 Packets=0
+	T6: Insns=0 Packets=0
+	T7: Insns=0 Packets=0
+	Total: Insns=260616556 Pcycles=472909864
+================ Testing Qwen4 Sparse FA DMA/Blk4 on v81 ================
+hexagon-sim INFO: The rev_id used in the simulation is 0x0000cc81 (v81dgb_1)
+
+--- [3] Sparse vs Dense Numerical Parity (Hkv=2, G=8, Q8_0 & F16, Binary & Bias & Odd-nek1) ---
+  Q8_0-4K-M6-qsa  | Br/Bc= 8/1344 | KV-KiB: sp=  716 vs dn= 1112 | Bub= 2 | max|sp-dn|=3.66e-04 | nan=0
+  F16 -4K-M6-bias | Br/Bc= 8/1344 | KV-KiB: sp= 1328 vs dn= 2072 | Bub= 2 | max|sp-dn|=3.66e-04 | nan=0
+  Q8_0-4107-M6    | Br/Bc= 8/1344 | KV-KiB: sp=  717 vs dn= 1114 | Bub= 2 | max|sp-dn|=3.66e-04 | nan=0
+  Q8_0-4K-M6-dn   | Br/Bc= 8/1344 | KV-KiB: sp= 1112 vs dn= 1112 | Bub= 3 | max|sp-dn|=0.00e+00 | nan=0
+  Q8_0-8K-M1-qsa  | Br/Bc= 4/2048 | KV-KiB: sp=  639 vs dn= 2180 | Bub= 2 | max|sp-dn|=2.44e-04 | nan=0
+
+--- [4] 32K+ Multi-Stripe QSA Mask Retention (M=6, Qwen4 D=256 layout) ---
+  Qwen4 layout: Br/Bc=8/1600, scratch=1638400 B, max_stripe_cols=32000 (FA_SPARSE_MAX_STRIPE_COLS=32768)
+  single-stripe-edge | nek1=32000 union= 4384 | ch= 4 runs= 707 rows= 5248 | maskDMA= 384000 B | cyc=   149229 | mism=0 | retained=0 | dense=0
+  multi-stripe-edge  | nek1=32064 union= 4372 | ch= 4 runs= 689 rows= 5224 | maskDMA= 384768 B | cyc=   148746 | mism=0 | retained=1 | dense=0
+  32K-33792-retain   | nek1=33792 union= 4404 | ch= 4 runs= 717 rows= 5144 | maskDMA= 405504 B | cyc=   154032 | mism=0 | retained=1 | dense=0
+  32K-34048-retain   | nek1=34048 union= 4396 | ch= 4 runs= 729 rows= 5136 | maskDMA= 408576 B | cyc=   155337 | mism=0 | retained=1 | dense=0
+  32K-33793-odd      | nek1=33793 union= 4393 | ch= 4 runs= 690 rows= 5217 | maskDMA= 405516 B | cyc=   152265 | mism=0 | retained=1 | dense=0
+  32K-33792-dense    | nek1=33792 union=33792 | ch= 0 runs=   0 rows=    0 | maskDMA= 405504 B | cyc=    80001 | mism=0 | retained=1 | dense=1
+  32K-33792-legacy   | nek1=33792 union= 4404 | ch= 4 runs= 718 rows= 5144 | maskDMA= 811008 B | cyc=   710517 | mism=0 | retained=0 | dense=0
+
+test-fa-sparse-dma-sim (arch=v81, parity): PASS
+
+Done!
+	T0: Insns=260471243 Packets=118134384
+	T1: Insns=0 Packets=0
+	T2: Insns=0 Packets=0
+	T3: Insns=0 Packets=0
+	T4: Insns=0 Packets=0
+	T5: Insns=0 Packets=0
+	T6: Insns=0 Packets=0
+	T7: Insns=0 Packets=0
+	T8: Insns=0 Packets=0
+	T9: Insns=0 Packets=0
+	T10: Insns=0 Packets=0
+	T11: Insns=0 Packets=0
+	Total: Insns=260471243 Pcycles=354403182
+================ Testing Qwen4 Sparse FA DMA/Blk4 on v85 ================
+hexagon-sim INFO: The rev_id used in the simulation is 0x00008085 (v85na_1)
+
+--- [3] Sparse vs Dense Numerical Parity (Hkv=2, G=8, Q8_0 & F16, Binary & Bias & Odd-nek1) ---
+  Q8_0-4K-M6-qsa  | Br/Bc= 8/1344 | KV-KiB: sp=  716 vs dn= 1112 | Bub= 2 | max|sp-dn|=3.66e-04 | nan=0
+  F16 -4K-M6-bias | Br/Bc= 8/1344 | KV-KiB: sp= 1328 vs dn= 2072 | Bub= 2 | max|sp-dn|=3.66e-04 | nan=0
+  Q8_0-4107-M6    | Br/Bc= 8/1344 | KV-KiB: sp=  717 vs dn= 1114 | Bub= 2 | max|sp-dn|=3.66e-04 | nan=0
+  Q8_0-4K-M6-dn   | Br/Bc= 8/1344 | KV-KiB: sp= 1112 vs dn= 1112 | Bub= 3 | max|sp-dn|=0.00e+00 | nan=0
+  Q8_0-8K-M1-qsa  | Br/Bc= 4/2048 | KV-KiB: sp=  639 vs dn= 2180 | Bub= 2 | max|sp-dn|=2.44e-04 | nan=0
+
+--- [4] 32K+ Multi-Stripe QSA Mask Retention (M=6, Qwen4 D=256 layout) ---
+  Qwen4 layout: Br/Bc=8/1600, scratch=1638400 B, max_stripe_cols=32000 (FA_SPARSE_MAX_STRIPE_COLS=32768)
+  single-stripe-edge | nek1=32000 union= 4384 | ch= 4 runs= 707 rows= 5248 | maskDMA= 384000 B | cyc=   149457 | mism=0 | retained=0 | dense=0
+  multi-stripe-edge  | nek1=32064 union= 4372 | ch= 4 runs= 689 rows= 5224 | maskDMA= 384768 B | cyc=   148980 | mism=0 | retained=1 | dense=0
+  32K-33792-retain   | nek1=33792 union= 4404 | ch= 4 runs= 717 rows= 5144 | maskDMA= 405504 B | cyc=   154272 | mism=0 | retained=1 | dense=0
+  32K-34048-retain   | nek1=34048 union= 4396 | ch= 4 runs= 729 rows= 5136 | maskDMA= 408576 B | cyc=   155580 | mism=0 | retained=1 | dense=0
+  32K-33793-odd      | nek1=33793 union= 4393 | ch= 4 runs= 690 rows= 5217 | maskDMA= 405516 B | cyc=   152526 | mism=0 | retained=1 | dense=0
+  32K-33792-dense    | nek1=33792 union=33792 | ch= 0 runs=   0 rows=    0 | maskDMA= 405504 B | cyc=    80226 | mism=0 | retained=1 | dense=1
+  32K-33792-legacy   | nek1=33792 union= 4404 | ch= 4 runs= 718 rows= 5144 | maskDMA= 811008 B | cyc=   725337 | mism=0 | retained=0 | dense=0
+
+test-fa-sparse-dma-sim (arch=v85, parity): PASS
+
+Done!
+	T0: Insns=260701524 Packets=118368656
+	T1: Insns=0 Packets=0
+	T2: Insns=0 Packets=0
+	T3: Insns=0 Packets=0
+	T4: Insns=0 Packets=0
+	T5: Insns=0 Packets=0
+	T6: Insns=0 Packets=0
+	T7: Insns=0 Packets=0
+	T8: Insns=0 Packets=0
+	T9: Insns=0 Packets=0
+	T10: Insns=0 Packets=0
+	T11: Insns=0 Packets=0
+	Total: Insns=260701524 Pcycles=355105998
