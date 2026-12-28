@@ -89,6 +89,7 @@ pcycles 覆盖整个 `fa_scan_compact_sparse_runs()`，含仿真 stub DMA copy �
 - 49K+ 多数只能拿单遍 DMA + L1 单段的 1.1–1.2×；64K+ 的 8× 预期被 2 MiB 边界否决。
 - 守卫本身是有价值的正确性兜底；可附带反馈上游“2 MiB 约束未文档化”与 DSP 32 位 `find_chunk_size` 溢出。
 - **未完成**：五架构 skel 构建 + `audit-htp-safety.py`（src/ELF）；SM8850/SM8975 真机 prefill 32K/64K op 级 A/B；提交上游前需按最新 `dev` rebase。
+- **后续（第 11 次，2026-12-28）**：已在 SM8850 真机完成验证（含 v2 数值修复、五架构构建/审计、四架构 sim 复跑与 profile）——真机 32K prefill 无实测收益，详见 [`../qsa64k_dev_2026-12-28/`](../qsa64k_dev_2026-12-28/)。
 
 ## 7. 文件
 

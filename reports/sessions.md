@@ -1,6 +1,6 @@
 # 实验记录（按次总结）
 
-本文件按 **10 次记录**（8 次 QDC 真机实验 + 1 次离线复盘 + 1 次仿真深化探索，2026-12-22 ~ 2026-12-27）逐次整理：每次做了什么、关键数据、结论，以及对应的数据与脚本链接。所有原始数据都在本仓库的 `results/` 下（相对路径以 `reports/` 为基准）。
+本文件按 **11 次记录**（9 次 QDC 真机实验 + 1 次离线复盘 + 1 次仿真深化探索，2026-12-22 ~ 2026-12-28）逐次整理：每次做了什么、关键数据、结论，以及对应的数据与脚本链接。所有原始数据都在本仓库的 `results/` 下（相对路径以 `reports/` 为基准）。
 
 | 会话 | 时间 | QDC 会话 | 主题 |
 |---|---|---|---|
@@ -14,6 +14,7 @@
 | [第 8 次](#s8) | 2026-12-24 16:27–17:50 | sa1148128（第 5 次会话，SM8850 / HTP v81） | SM8850 真机验证——FA 对半重试小幅有效，块级 top-k 否决 |
 | [第 9 次](#s9) | 2026-12-25 13:05–17:30 | sa1149708（第 6 次会话，SM8850 / HTP v81） | QSA 32K+ 整 mask 常驻（PR #567）——仿真 4.6×，真机目标 FA −7.1%，已合并 `dev` |
 | [第 10 次](#s10) | 2026-12-26 21:00 – 12-27 02:00 | 无（离线仿真） | QSA 64K+ prefill 深化——定位 vgather 2 MiB 限制，Group-B 原型 32K prefill 8.1× |
+| [第 11 次](#s11) | 2026-12-28 09:00–10:00 | sa1154857（第 7 次会话，SM8850 / HTP v81） | QSA Group-B retention 真机验证——v1→v2 修复数值顺序，32K md5 与 stock 一致；冷却对照 −0.3%（噪声），FA 时间持平 |
 
 <a id="s1"></a>
 
@@ -644,3 +645,33 @@
 
 ### 相关报告
 - [QSA 64K+ prefill 深化探索专页](qsa64k-followup-2026-12-27.html) · [第 9 次 PR #567 专页](qsa32k-pr-2026-12-25.html)
+
+---
+
+<a id="s11"></a>
+
+## 第 11 次：QSA Group-B retention 原型真机验证（2026-12-28，SM8850 / v81）
+
+- **时间**：2026-12-28 09:00–10:00
+- **会话**：QDC `sa1154857`（SM8850 / 16 GB / Hexagon v81）
+- **目标**：#567 合并后 Group-B 原型（[第 10 次](qsa64k-followup-2026-12-27.html)）的真机验证：数值一致性、端到端与 op 级收益。
+
+### 做了什么
+1. 在 `cd0cd3ca` 上编译 stock 与补丁库（v81），4K 冒烟一致；32K 首次对照发现 **v1 原型输出 md5 与 stock 不同**（SPEC_OFF `550551b0` vs `f6f72ba3`；开草稿 `c59a5a0c` vs `855ca236`）。
+2. 定位：v1 用扩大的 scratch（4.6 MB）推导 `max_stripe_cols`（28,672→32,256），改变 sparse 子块的 run/chunk 划分 → 浮点累加顺序变化；v2 拆出 `stripe_cols_cap_bytes` 参数，网格恢复与 stock 一致 → **32K/16K/4K 输出 md5 与 stock 完全相同**（SPEC_OFF 与开草稿两套）。
+3. 热保护干扰：连续 32K 触发 `[thermal-guard] status=3`，单个请求暂停 9–28 s；改为「每臂一次 + 臂间 150 s 冷却」，逐条日志确认无暂停后再测。
+4. 冷却对照（2 轮交替配对）：32K `prompt_ms` 66,622.7 vs 67,044.6（−0.63%）与 66,984.6 vs 66,961.4（−0.03%），平均 **−0.33%（噪声）**；16K −0.6%、4K +2%（同为噪声底）；md5 全一致。
+5. 32K prefill profile：`FLASH_ATTN` 总时长 stock 7.63 s vs ours 7.65 s；`kv ≥ 24576` 区间 2,837.9 vs 2,848.1 ms（+0.36%）；decode 持平 → **op 级也无收益**。
+6. 回归：四架构 sim PASS（33792 8.1–8.3×、`mism=0`）；五架构编译 + `audit-htp-safety.py`（src 0 ERROR / ELF 0 ERROR 0 WARN）。
+
+### 结论
+- 正确性闭环（bit-exact、回归全过），但**真机 32K prefill 无实测收益**：sim 的 8× 主要被 DMA copy stub 模型放大，mask 段在真机 FA（占 prefill 约 8%）中占比极小。
+- 不建议按性能优化提 PR；如需向上游反馈，可单独提 2 MiB `vgather` 守卫作为防御性修复。
+
+### 数据
+- [第 11 次全部数据](../results/qsa64k_dev_2026-12-28/)
+- [补丁 v2](../results/qsa64k_dev_2026-12-28/patch/qsa-groupb-retention-v2.patch) · [补丁 v1](../results/qsa64k_dev_2026-12-28/patch/qsa-groupb-retention-v1.patch)
+- [汇总 CSV](../results/qsa64k_dev_2026-12-28/device/ab_summary.csv) · [服务端日志](../results/qsa64k_dev_2026-12-28/device/logs/) · [profile 分析](../results/qsa64k_dev_2026-12-28/device/ana_prof2.py)
+
+### 相关报告
+- [第 11 次真机验证专页](qsa64k-device-2026-12-28.html) · [第 10 次深化探索](qsa64k-followup-2026-12-27.html) · [第 9 次 PR #567 专页](qsa32k-pr-2026-12-25.html)

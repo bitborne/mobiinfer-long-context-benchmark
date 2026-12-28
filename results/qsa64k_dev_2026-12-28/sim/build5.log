@@ -1,0 +1,45 @@
+[1/15] Performing build step for 'htp-v75'
+[1/2] Building C object CMakeFiles/ggml-htp-v75.dir/flash-attn-ops.c.obj
+[2/2] Linking C shared library libggml-htp-v75.so
+Adding SWIV section libggml-htp-v75.so
+[2/15] Performing install step for 'htp-v75'
+[0/1] Install the project...
+-- Install configuration: "Release"
+-- Installing: /workspace/build5/ggml/src/ggml-hexagon/libggml-htp-v75.so
+[3/15] Completed 'htp-v75'
+[4/15] Performing build step for 'htp-v73'
+[1/2] Building C object CMakeFiles/ggml-htp-v73.dir/flash-attn-ops.c.obj
+[2/2] Linking C shared library libggml-htp-v73.so
+Adding SWIV section libggml-htp-v73.so
+[5/15] Performing install step for 'htp-v73'
+[0/1] Install the project...
+-- Install configuration: "Release"
+-- Installing: /workspace/build5/ggml/src/ggml-hexagon/libggml-htp-v73.so
+[6/15] Completed 'htp-v73'
+[7/15] Performing build step for 'htp-v79'
+[1/2] Building C object CMakeFiles/ggml-htp-v79.dir/flash-attn-ops.c.obj
+[2/2] Linking C shared library libggml-htp-v79.so
+Adding SWIV section libggml-htp-v79.so
+[8/15] Performing install step for 'htp-v79'
+[0/1] Install the project...
+-- Install configuration: "Release"
+-- Installing: /workspace/build5/ggml/src/ggml-hexagon/libggml-htp-v79.so
+[9/15] Completed 'htp-v79'
+[10/15] Performing build step for 'htp-v81'
+[1/2] Building C object CMakeFiles/ggml-htp-v81.dir/flash-attn-ops.c.obj
+[2/2] Linking C shared library libggml-htp-v81.so
+Adding SWIV section libggml-htp-v81.so
+[11/15] Performing install step for 'htp-v81'
+[0/1] Install the project...
+-- Install configuration: "Release"
+-- Installing: /workspace/build5/ggml/src/ggml-hexagon/libggml-htp-v81.so
+[12/15] Completed 'htp-v81'
+[13/15] Performing build step for 'htp-v85'
+[1/2] Building C object CMakeFiles/ggml-htp-v85.dir/flash-attn-ops.c.obj
+[2/2] Linking C shared library libggml-htp-v85.so
+Adding SWIV section libggml-htp-v85.so
+[14/15] Performing install step for 'htp-v85'
+[0/1] Install the project...
+-- Install configuration: "Release"
+-- Installing: /workspace/build5/ggml/src/ggml-hexagon/libggml-htp-v85.so
+[15/15] Completed 'htp-v85'

@@ -1,6 +1,6 @@
 # 最终成果：DDTree 树状验证 + lookahead 预取判据修复
 
-本页汇总项目中**两个经过严格交错 A/B、可复现的正收益成果**：DDTree 树状验证与 lookahead 预取判据修复。另外两个稀疏化方向（FA 对半重试、QSA 块级 top-k）在第 8 次真机上的验证结果见 [FA 与块级 top-k 验证专页](fa-retry-2026-12-24.html) 与[实验记录第 8 次](sessions.html#s8)。 第 9 次转到上游 `dev` 后完成的 **QSA 32K+ 整 mask 常驻**（PR #567）已被维护者合并：四架构仿真 32K mask 压实约 4.6×（v81 710,517→154,032 pcycles），SM8850 真机目标 FA 4.06→3.77 ms/步（−7.1%）、输出 md5 18/18 一致，9 轮端到端点估计 −5.2% 但 CI 跨 0；维护者 v79 补测约 −12%。详见 [QSA 32K+ 验证专页](qsa32k-pr-2026-12-25.html)，其 64K+ prefill 仿真深化见 [第 10 次专页](qsa64k-followup-2026-12-27.html)。
+本页汇总项目中**两个经过严格交错 A/B、可复现的正收益成果**：DDTree 树状验证与 lookahead 预取判据修复。另外两个稀疏化方向（FA 对半重试、QSA 块级 top-k）在第 8 次真机上的验证结果见 [FA 与块级 top-k 验证专页](fa-retry-2026-12-24.html) 与[实验记录第 8 次](sessions.html#s8)。 第 9 次转到上游 `dev` 后完成的 **QSA 32K+ 整 mask 常驻**（PR #567）已被维护者合并：四架构仿真 32K mask 压实约 4.6×（v81 710,517→154,032 pcycles），SM8850 真机目标 FA 4.06→3.77 ms/步（−7.1%）、输出 md5 18/18 一致，9 轮端到端点估计 −5.2% 但 CI 跨 0；维护者 v79 补测约 −12%。详见 [QSA 32K+ 验证专页](qsa32k-pr-2026-12-25.html)，其 64K+ prefill 仿真深化见 [第 10 次专页](qsa64k-followup-2026-12-27.html)。该深化原型已在 SM8850 真机验证（[第 11 次专页](qsa64k-device-2026-12-28.html)）：v2 修正数值顺序后 32K/16K/4K md5 与 stock 全一致，但 32K prefill 端到端仅 −0.3%（噪声）、op 级 FA 时间持平，**未转化为真机收益**。
 
 | 成果 | 实现方式 / 是否改代码 | 32K Decode 变化 | 是否无损（输出是否完全一致） | 适用边界与代价 |
 |---|---|---:|---|---|
@@ -200,4 +200,4 @@ MoE 专家槽位有“预读池”（lookahead prefetch，基线深度 `K=4`）�
    - [`adaptive-lookahead-saved-share.patch`](../results/lookahead_pr_2026-12-23/adaptive-lookahead-saved-share.patch)（可直接 `git apply` 到 `9e44f47`）
    - [`PR_DESCRIPTION.md`](../results/lookahead_pr_2026-12-23/PR_DESCRIPTION.md)
    - 原始 A/B 数据：[`ab_final_32k.jsonl`](../results/lookahead_pr_2026-12-23/ab_final_32k.jsonl)、[`ab_final_4k.jsonl`](../results/lookahead_pr_2026-12-23/ab_final_4k.jsonl)、[`ab_final_16k.jsonl`](../results/lookahead_pr_2026-12-23/ab_final_16k.jsonl)
-5. 每次实验的详细背景、开关与踩坑记录见[实验记录（第 1–10 次）](sessions.html)。
+5. 每次实验的详细背景、开关与踩坑记录见[实验记录（第 1–11 次）](sessions.html)。

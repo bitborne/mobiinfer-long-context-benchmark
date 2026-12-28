@@ -20,8 +20,8 @@ ul,ol{margin:8px 0 12px}li{margin:4px 0}
 @media(max-width:700px){body{padding:0 16px}h1{font-size:23px}}
 </style></head><body>
 <h1>实验记录（按次总结）</h1>
-<div class="sub">Qwen4-35B-A3B Q2_K · Qualcomm SM8975（v85）与 SM8850（v81）· MobiInfer Android v0.5.7 / 上游 dev · 2026-12-22 ~ 2026-12-27</div>
-<p>按 10 次记录（8 次 QDC 真机实验 + 1 次离线复盘 + 1 次仿真深化探索）逐次整理做了什么、关键数据与结论；每节末尾附原始数据与脚本链接（全部在本仓库 <code>results/</code>、<code>experiments/</code> 下）。</p>
+<div class="sub">Qwen4-35B-A3B Q2_K · Qualcomm SM8975（v85）与 SM8850（v81）· MobiInfer Android v0.5.7 / 上游 dev · 2026-12-22 ~ 2026-12-28</div>
+<p>按 11 次记录（9 次 QDC 真机实验 + 1 次离线复盘 + 1 次仿真深化探索）逐次整理做了什么、关键数据与结论；每节末尾附原始数据与脚本链接（全部在本仓库 <code>results/</code>、<code>experiments/</code> 下）。</p>
 <div class="toc">
 <a href="#s1">第 1 次</a>
 <a href="#s2">第 2 次</a>
@@ -33,6 +33,7 @@ ul,ol{margin:8px 0 12px}li{margin:4px 0}
 <a href="#s8">第 8 次</a>
 <a href="#s9">第 9 次</a>
 <a href="#s10">第 10 次</a>
+<a href="#s11">第 11 次</a>
 </div>
 <a id="s1"></a>
 <h2>第 1 次：基线、首字延迟、逐算子拆解与改进方向评估</h2>
@@ -706,5 +707,36 @@ ul,ol{margin:8px 0 12px}li{margin:4px 0}
 <ul>
 <li><a href="qsa64k-followup-2026-12-27.html">QSA 64K+ prefill 深化探索专页</a> · <a href="qsa32k-pr-2026-12-25.html">第 9 次 PR #567 专页</a></li>
 </ul>
-<div class="foot">返回：<a href="index.html">首页</a> · <a href="outcomes.html">最终成果</a> · <a href="qsa32k-pr-2026-12-25.html">QSA 32K（#567）</a> · <a href="qsa64k-followup-2026-12-27.html">QSA 64K+ 探索</a> · <a href="directions-2026-12-24.html">改进方向</a></div>
+<a id="s11"></a>
+<h2>第 11 次：QSA Group-B retention 原型真机验证（2026-12-28，SM8850 / v81）</h2>
+<ul>
+<li><strong>时间</strong>：2026-12-28 09:00–10:00</li>
+<li><strong>会话</strong>：QDC <code>sa1154857</code>（SM8850 / 16 GB / Hexagon v81）</li>
+<li><strong>目标</strong>：#567 合并后 Group-B 原型（<a href="qsa64k-followup-2026-12-27.html">第 10 次</a>）的真机验证：数值一致性、端到端与 op 级收益。</li>
+</ul>
+<h3>做了什么</h3>
+<ol>
+<li>在 <code>cd0cd3ca</code> 上编译 stock 与补丁库（v81），4K 冒烟一致；32K 首次对照发现 <strong>v1 原型输出 md5 与 stock 不同</strong>（SPEC_OFF <code>550551b0</code> vs <code>f6f72ba3</code>；开草稿 <code>c59a5a0c</code> vs <code>855ca236</code>）。</li>
+<li>定位：v1 用扩大的 scratch（4.6 MB）推导 <code>max_stripe_cols</code>（28,672→32,256），改变 sparse 子块的 run/chunk 划分 → 浮点累加顺序变化；v2 拆出 <code>stripe_cols_cap_bytes</code> 参数，网格恢复与 stock 一致 → <strong>32K/16K/4K 输出 md5 与 stock 完全相同</strong>（SPEC_OFF 与开草稿两套）。</li>
+<li>热保护干扰：连续 32K 触发 <code>[thermal-guard] status=3</code>，单个请求暂停 9–28 s；改为「每臂一次 + 臂间 150 s 冷却」，逐条日志确认无暂停后再测。</li>
+<li>冷却对照（2 轮交替配对）：32K <code>prompt_ms</code> 66,622.7 vs 67,044.6（−0.63%）与 66,984.6 vs 66,961.4（−0.03%），平均 <strong>−0.33%（噪声）</strong>；16K −0.6%、4K +2%（同为噪声底）；md5 全一致。</li>
+<li>32K prefill profile：<code>FLASH_ATTN</code> 总时长 stock 7.63 s vs ours 7.65 s；<code>kv ≥ 24576</code> 区间 2,837.9 vs 2,848.1 ms（+0.36%）；decode 持平 → <strong>op 级也无收益</strong>。</li>
+<li>回归：四架构 sim PASS（33792 8.1–8.3×、<code>mism=0</code>）；五架构编译 + <code>audit-htp-safety.py</code>（src 0 ERROR / ELF 0 ERROR 0 WARN）。</li>
+</ol>
+<h3>结论</h3>
+<ul>
+<li>正确性闭环（bit-exact、回归全过），但<strong>真机 32K prefill 无实测收益</strong>：sim 的 8× 主要被 DMA copy stub 模型放大，mask 段在真机 FA（占 prefill 约 8%）中占比极小。</li>
+<li>不建议按性能优化提 PR；如需向上游反馈，可单独提 2 MiB <code>vgather</code> 守卫作为防御性修复。</li>
+</ul>
+<h3>数据</h3>
+<ul>
+<li><a href="../results/qsa64k_dev_2026-12-28/">第 11 次全部数据</a></li>
+<li><a href="../results/qsa64k_dev_2026-12-28/patch/qsa-groupb-retention-v2.patch">补丁 v2</a> · <a href="../results/qsa64k_dev_2026-12-28/patch/qsa-groupb-retention-v1.patch">补丁 v1</a></li>
+<li><a href="../results/qsa64k_dev_2026-12-28/device/ab_summary.csv">汇总 CSV</a> · <a href="../results/qsa64k_dev_2026-12-28/device/logs/">服务端日志</a> · <a href="../results/qsa64k_dev_2026-12-28/device/ana_prof2.py">profile 分析</a></li>
+</ul>
+<h3>相关报告</h3>
+<ul>
+<li><a href="qsa64k-device-2026-12-28.html">第 11 次真机验证专页</a> · <a href="qsa64k-followup-2026-12-27.html">第 10 次深化探索</a> · <a href="qsa32k-pr-2026-12-25.html">第 9 次 PR #567 专页</a></li>
+</ul>
+<div class="foot">返回：<a href="index.html">首页</a> · <a href="outcomes.html">最终成果</a> · <a href="qsa32k-pr-2026-12-25.html">QSA 32K（#567）</a> · <a href="qsa64k-followup-2026-12-27.html">QSA 64K+ 探索</a> · <a href="qsa64k-device-2026-12-28.html">QSA 64K+ 真机</a> · <a href="directions-2026-12-24.html">改进方向</a></div>
 </body></html>

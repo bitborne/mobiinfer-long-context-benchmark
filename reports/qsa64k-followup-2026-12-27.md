@@ -96,3 +96,5 @@ pcycles 覆盖整个 `fa_scan_compact_sparse_runs()` 调用，含仿真 stub 的
 - [2 MiB 定位实验原始输出摘录](../results/qsa64k_2026-12-27/sim/vgather_2mib_probe_excerpts.txt) · [证据整理](../results/qsa64k_2026-12-27/vgather_2mib_evidence.md)
 - [四架构五长度仿真日志](../results/qsa64k_2026-12-27/sim/sim_parity_v75_v79_v81_v85.log) · [仿真结果 CSV](../results/qsa64k_2026-12-27/sim/sim_results.csv)
 - [第 9 次 PR #567 专页](qsa32k-pr-2026-12-25.html)
+
+> **后续（第 11 次真机验证，2026-12-28）**：原型在 SM8850/v81 真机上验证——v1 因 `max_stripe_cols` 被连带放大导致 32K 输出 md5 与 stock 不同，v2 拆出 `stripe_cols_cap_bytes` 后 md5 全一致；但冷却对照 32K prefill 仅 −0.3%（噪声）、op 级 FA 时间持平，sim 的 8× 未转化为真机收益。详见 [第 11 次真机验证专页](qsa64k-device-2026-12-28.html)。

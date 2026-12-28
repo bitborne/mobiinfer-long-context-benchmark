@@ -1,0 +1,253 @@
+diff --git a/ggml/src/ggml-hexagon/htp/flash-attn-ops.c b/ggml/src/ggml-hexagon/htp/flash-attn-ops.c
+index 6136ddb6..c216e987 100644
+--- a/ggml/src/ggml-hexagon/htp/flash-attn-ops.c
++++ b/ggml/src/ggml-hexagon/htp/flash-attn-ops.c
+@@ -1107,6 +1107,7 @@ static __attribute__((noinline)) uint32_t fa_scan_compact_sparse_runs(
+         uint32_t                  gap_bridge_blk4,
+         void *                    vtcm_stripe_scratch,
+         size_t                    stripe_scratch_bytes,
++        size_t                    stripe_cols_cap_bytes,
+         __fp16 *                  vtcm_mask_dst,
+         size_t                    mask_dst_total_bytes,
+         __fp16 *                  ddr_mask_dst,
+@@ -1146,7 +1147,10 @@ static __attribute__((noinline)) uint32_t fa_scan_compact_sparse_runs(
+         return 0u;
+     }
+ 
+-    const size_t max_row_stride_cap = MIN((stripe_scratch_bytes / n_rows_q) & ~(size_t) 127u,
++    // The pass-1 stripe grid keeps the historical staging cap so run/chunk emission stays
++    // identical to the non-retained path; stripe_scratch_bytes only widens where a retained
++    // full mask can be staged and compacted.
++    const size_t max_row_stride_cap = MIN((stripe_cols_cap_bytes / n_rows_q) & ~(size_t) 127u,
+                                           (size_t) DMA_MAX_2D_ROW_SIZE & ~(size_t) 127u);
+     uint32_t     max_stripe_cols    = MIN((uint32_t) FA_SPARSE_MAX_STRIPE_COLS,
+                                           (uint32_t) ((max_row_stride_cap / sizeof(__fp16)) & ~(size_t) 63u));
+@@ -1514,10 +1518,19 @@ static __attribute__((noinline)) uint32_t fa_scan_compact_sparse_runs(
+         : 1u;
+     const size_t stripe_used_bytes    = (size_t) n_rows_q * last_stripe_stride;
+     const size_t gather_scratch_bytes = (size_t) n_vg_threads * n_rows_q * 128u;
++    // Q6_vgather_ARMVw only addresses the 2 MiB VTCM block that holds the staging buffer
++    // (measured on v81: offsets >= 2 MiB from the VTCM base read zeros and eventually fault
++    // with a VMEM address error). Keep the whole vgather window (stripe source rows up to
++    // stripe_used_bytes + gather slots) inside that block, otherwise silently compacted
++    // masks would be wrong; larger retained masks fall back to the single-stripe L1 path.
++    const uintptr_t vg_block_lo = (uintptr_t) vtcm_stripe_scratch & ~(uintptr_t) 0x1FFFFFu;
++    const size_t    vg_window   = (size_t) ((vg_block_lo + (uintptr_t) 0x200000u) - (uintptr_t) vtcm_stripe_scratch);
++    const bool      vg_in_window = (stripe_used_bytes + gather_scratch_bytes) <= vg_window;
+     const bool   use_vgather          = (n_stripes == 1u) &&
+         (last_stripe_stride >= 128u) &&
+         ((Bc & 1u) == 0u) &&
+         ((mask_row_stride & 63u) == 0u) &&
++        vg_in_window &&
+         (stripe_used_bytes + gather_scratch_bytes <= stripe_scratch_bytes);
+ 
+     if (use_vgather) {
+@@ -6790,7 +6803,16 @@ int hmx_flash_attn_ext(struct htp_ops_context * octx) {
+     const size_t   ddr_mask_buf_bytes      = (ctx->ddr_spad_size > ddr_used_bytes)
+         ? ((ctx->ddr_spad_size - ddr_used_bytes) & ~(size_t) 127u)
+         : 0u;
+-    const size_t   scan_scratch_bytes      = factx.k_tile_bytes * (factx.pipeline ? 2 : 1);
++    // Full-mask retention stages the mask in vtcm_k_tiles[0..], which is only 2 * k_tile
++    // by default. During the mask scan/compaction passes the rest of Group B (v/s/p tiles
++    // and row buffers) is idle, so allow the staging window to extend to the end of Group B.
++    // (Masks beyond the vgather address window still retain with a single DMA and compact
++    // through the L1 path; see the vgather guard in fa_scan_compact_sparse_runs.)
++    const size_t   scan_scratch_default    = factx.k_tile_bytes * (factx.pipeline ? 2 : 1);
++    const size_t   scan_scratch_groupb     = (L.off_k_fp16[0] > L.off_k_tiles[0])
++        ? (L.off_k_fp16[0] - L.off_k_tiles[0])
++        : 0u;
++    const size_t   scan_scratch_bytes      = hex_smax(scan_scratch_default, scan_scratch_groupb);
+     const size_t   mask_buf_total_bytes    = L.m_buf_slot_bytes * HMX_FA_DMA_CACHE_SIZE;
+     const uint32_t dma_cap                 = dma_queue_capacity(dma_q);
+     const uint32_t sparse_max_runs_per_chk = (dma_cap > 16u)
+@@ -6843,7 +6865,7 @@ int hmx_flash_attn_ext(struct htp_ops_context * octx) {
+                     const uint32_t n_chunks         = fa_scan_compact_sparse_runs(
+                         ctx->hvx_queue, n_hvx, dma_q, mask, q_start, sub_rows_q, im3, nek1, Bc,
+                         sparse_max_runs_per_chk, max_active_budget, gap_bridge_blk4,
+-                        factx.vtcm_k_tiles[0], scan_scratch_bytes,
++                        factx.vtcm_k_tiles[0], scan_scratch_bytes, scan_scratch_default,
+                         factx.vtcm_mask_buf, mask_buf_total_bytes,
+                         ddr_mask_buf, ddr_mask_buf_bytes,
+                         factx.mask_buf_row_stride,
+diff --git a/ggml/src/ggml-hexagon/tests/test-fa-sparse-dma-sim.c b/ggml/src/ggml-hexagon/tests/test-fa-sparse-dma-sim.c
+index 46c7020e..3433a269 100644
+--- a/ggml/src/ggml-hexagon/tests/test-fa-sparse-dma-sim.c
++++ b/ggml/src/ggml-hexagon/tests/test-fa-sparse-dma-sim.c
+@@ -469,7 +469,7 @@ static uint32_t fill_realistic_qwen4_qsa_mask(uint32_t M, uint32_t nek1, bool in
+ //   - the legacy multi-stripe fallback still works and produces the same mask.
+ // ============================================================================
+ #define MS_MAX_ROWS 6u
+-#define MS_MAX_NEK1 34048u
++#define MS_MAX_NEK1 131072u
+ #define MS_MAX_BLK4 (MS_MAX_NEK1 >> 2)
+ 
+ // Position-dependent finite non-zero fp16 bias in [0.5, 1.0): catches vgather lane
+@@ -504,9 +504,12 @@ static uint32_t fill_multistripe_qsa_mask(__fp16 * dst, uint32_t M, uint32_t nek
+ 
+     for (uint32_t r = 0; r < M; ++r) {
+         memcpy(row_blk, shared_blk, n_blk4);
++        // 514 blocks/row for decode/verify (M<=8, 75% budget); prefill sub-blocks (M=16)
++        // use 460 so the 16-row union + gap bridging stays inside the 28% prefill budget at 32K.
++        const uint32_t row_target = (M > 8u) ? 460u : 514u;
+         uint32_t cnt  = n_shared;
+         uint32_t rrng = 0x2468ace1u + r * 0x9e3779b1u + nek1;
+-        while (cnt < 514u && cnt < n_blk4) {
++        while (cnt < row_target && cnt < n_blk4) {
+             rrng ^= rrng << 13; rrng ^= rrng >> 17; rrng ^= rrng << 5;
+             const uint32_t b = 8u + (rrng % (win_lo > 8u ? (win_lo - 8u) : 1u));
+             if (!row_blk[b]) { row_blk[b] = 1; cnt++; }
+@@ -560,7 +563,8 @@ typedef struct {
+ static void ms_scan_once(
+         uint8_t * vtcm_base, uint32_t n_hvx,
+         const __fp16 * mask, uint32_t M, uint32_t nek1, uint32_t Bc,
+-        size_t scratch_bytes, uint32_t max_active_budget, uint32_t gap_bridge,
++        size_t scratch_bytes, size_t stripe_cap_bytes,
++        uint32_t max_active_budget, uint32_t gap_bridge,
+         __fp16 * dst, size_t dst_bytes, ms_scan_result_t * res) {
+     struct hmx_fa_ddr_spad * const ddr = (struct hmx_fa_ddr_spad *) g_ddr_spad;
+     const size_t mask_row_stride  = hex_align_up((size_t) Bc * sizeof(__fp16), 128u) / sizeof(__fp16);
+@@ -593,7 +597,7 @@ static void ms_scan_once(
+         (work_queue_t) (uintptr_t) 1, n_hvx, &dq, &tm,
+         0u, M, 0u, nek1, Bc,
+         FA_SPARSE_MAX_RUNS_PER_CHK, max_active_budget, gap_bridge,
+-        vtcm_base, scratch_bytes,
++        vtcm_base, scratch_bytes, stripe_cap_bytes,
+         dst, dst_bytes,
+         NULL, 0u,
+         mask_row_stride,
+@@ -730,7 +734,7 @@ static void multistripe_mask_retention(uint8_t * vtcm_base, size_t vtcm_budget,
+         ms_scan_result_t r;
+         memset(&r, 0, sizeof(r));
+         ms_scan_once(vtcm_base, n_hvx, mask, MS_MAX_ROWS, nek1, Bc,
+-                     scratch_case, budget, gap, dst_a, dst_bytes, &r);
++                     scratch_case, scratch_case, budget, gap, dst_a, dst_bytes, &r);
+ 
+         const uint64_t one_pass_bytes = (uint64_t) MS_MAX_ROWS * (uint64_t) nek1 * sizeof(__fp16);
+         const bool expect_retained = (nek1 > max_stripe_cols) && padded_row <= DMA_MAX_2D_ROW_SIZE &&
+@@ -783,6 +787,91 @@ static void multistripe_mask_retention(uint8_t * vtcm_base, size_t vtcm_budget,
+     free(mask);
+ }
+ 
++// ============================================================================
++// Prefill (M=16) QSA mask retention: Group-B staging window + vgather 2 MiB guard
++//
++// hmx_flash_attn_ext() now hands fa_scan_compact_sparse_runs() the whole idle
++// Group-B region (k/v/s/p tiles, row buffers) as the mask staging window, so a
++// Qwen4 prefill sub-block (M=16) retains masks far beyond 2 x k_tile.  The
++// vgather fast path, however, only reaches the 2 MiB VTCM block that holds the
++// staging buffer, so masks whose staging window crosses that block must keep
++// the retained single-DMA mask but fall back to the single-stripe L1 compactor
++// (guarded inside fa_scan_compact_sparse_runs).  These cases pin down:
++//   - retained single-pass mask DMA on the enlarged Group-B window,
++//   - bit-exact compacted masks for retained + vgather (<= 2 MiB) cases,
++//   - bit-exact compacted masks for retained + L1 fallback (> 2 MiB) cases
++//     (this would corrupt the mask if the vgather guard were missing).
++// ============================================================================
++static void prefill_mask_retention(uint8_t * vtcm_base, size_t vtcm_budget, uint32_t n_hvx) {
++    const uint32_t M = 16u;   // Qwen4 prefill sub-block: max(4, 128/G) rows for G=8
++    printf("\n--- [5] Prefill (M=%u) Mask Retention: Group-B staging + vgather 2 MiB guard ---\n",
++           (unsigned) M);
++    __fp16 * const mask = (__fp16 *) memalign(
++        128u, hex_round_up((size_t) M * MS_MAX_NEK1 * sizeof(__fp16), 128u));
++    CHECK(mask != NULL, "prefill mask alloc failed");
++    if (mask == NULL) return;
++
++    __fp16 * const dst = (__fp16 *) (vtcm_base + ((vtcm_budget > (5u << 20)) ? (6u << 20) : (3u << 20)));
++    const size_t dst_bytes = 1u << 20;
++
++    // Production picks Br/Bc on the host (htp-kparams.cpp, 64-bit size_t); calling
++    // hmx_fa_find_chunk_size() here on the 32-bit DSP overflows its cost model for large
++    // prompts, so mirror the host-chosen Qwen4 prefill values (G=8, D=256) instead.
++    const size_t   Br = (vtcm_budget > (5u << 20)) ? ((n_hvx >= 8u) ? 64u : 48u) : 32u;
++    const uint32_t Bc = (vtcm_budget > (5u << 20)) ? ((n_hvx >= 8u) ? 768u : 896u) : 576u;
++
++    const uint32_t neks[] = { 33792u, 49152u, 57344u, 65536u, 98304u };
++    for (size_t i = 0; i < sizeof(neks) / sizeof(neks[0]); ++i) {
++        const uint32_t nek1 = neks[i];
++
++        struct hmx_fa_vtcm_layout L;
++        hmx_fa_vtcm_layout_build(&L, MAX_G, MAX_D, MAX_D, Br, Bc, n_hvx, true, false, true, false, 16u);
++        CHECK(L.total_bytes <= vtcm_budget, "prefill layout %zu > vtcm %zu",
++              L.total_bytes, vtcm_budget);
++        const size_t sbase        = L.off_k_tiles[0];
++        const size_t groupb_bytes = L.off_k_fp16[0] - L.off_k_tiles[0];
++        const size_t scratch_old  = 2u * L.k_tile_bytes;
++        const size_t vg_window    = (size_t) (0x200000u - (sbase & 0x1FFFFFu));
++
++        const uint32_t union_toks = fill_multistripe_qsa_mask(mask, M, nek1);
++        const uint32_t gap    = FA_SPARSE_GAP_BRIDGE_BLK4;
++        const uint32_t budget = (uint32_t) (((uint64_t) nek1 * 28u) / 100u);
++        const uint64_t one_pass_bytes = (uint64_t) M * (uint64_t) nek1 * sizeof(__fp16);
++        const size_t   padded_row     = hex_round_up((size_t) nek1 * sizeof(__fp16), 128u);
++        const bool     expect_retain  = padded_row <= groupb_bytes / M;
++        const bool     expect_vg      = expect_retain && ((size_t) M * padded_row <= vg_window);
++
++        ms_scan_result_t ro, rn;
++        memset(&ro, 0, sizeof(ro));
++        ms_scan_once(vtcm_base + sbase, n_hvx, mask, M, nek1, Bc,
++                     scratch_old, scratch_old, budget, gap, dst, dst_bytes, &ro);
++        memset(&rn, 0, sizeof(rn));
++        ms_scan_once(vtcm_base + sbase, n_hvx, mask, M, nek1, Bc,
++                     groupb_bytes, scratch_old, budget, gap, dst, dst_bytes, &rn);
++
++        printf("  prefill-%5u (Br=%2zu Bc=%3u) | union=%5u | old: cyc=%9llu d=%u | new: cyc=%9llu ch=%2u d=%u mism=%u | retain=%d vg=%d\n",
++               (unsigned) nek1, Br, (unsigned) Bc, (unsigned) union_toks,
++               (unsigned long long) ro.pcycles, (unsigned) ro.mask_dma_descs,
++               (unsigned long long) rn.pcycles, (unsigned) rn.n_chunks,
++               (unsigned) rn.mask_dma_descs, (unsigned) rn.ref_mismatches,
++               expect_retain ? 1 : 0, expect_vg ? 1 : 0);
++
++        CHECK(ro.ref_mismatches == 0u, "prefill-%u old: %u compacted mask mismatches",
++              (unsigned) nek1, (unsigned) ro.ref_mismatches);
++        CHECK(rn.n_chunks > 0u, "prefill-%u: sparse scan unexpectedly bailed out", (unsigned) nek1);
++        CHECK(rn.ref_mismatches == 0u, "prefill-%u new: %u compacted mask mismatches",
++              (unsigned) nek1, (unsigned) rn.ref_mismatches);
++        CHECK(rn.mask_base_is_dst, "prefill-%u: compacted mask not written to vtcm_mask_dst", (unsigned) nek1);
++        if (expect_retain) {
++            CHECK(rn.mask_dma_descs == 1u && rn.mask_dma_bytes == one_pass_bytes,
++                  "prefill-%u: expected single-pass retained mask DMA, got %u descs / %llu B (1 pass %llu B)",
++                  (unsigned) nek1, (unsigned) rn.mask_dma_descs,
++                  (unsigned long long) rn.mask_dma_bytes, (unsigned long long) one_pass_bytes);
++        }
++    }
++    free(mask);
++}
++
+ typedef struct {
+     uint64_t hvx_ctrl_pcycles;   // pure HVX + control (excludes sim_dma_copy & HMX emu)
+     uint64_t hvx_dma_pcycles;    // HVX + sim_dma_copy (excludes HMX emu)
+@@ -984,7 +1073,7 @@ static void sweep_gap_bridge_analysis(uint8_t * vtcm_base, size_t vtcm_budget, u
+             const uint32_t n_chk = fa_scan_compact_sparse_runs(
+                 NULL, n_hvx, &dq, &tm, 0, M, 0, nek1, (uint32_t) Bc,
+                 FA_SPARSE_MAX_RUNS_PER_CHK, budget, gap,
+-                vtcm_base, 1u << 20,
++                vtcm_base, 1u << 20, 1u << 20,
+                 vtcm_mask_buf, m_vtcm_bytes,
+                 ddr_mask, ddr_mb,
+                 m_line_bytes / sizeof(__fp16),
+@@ -1274,7 +1363,7 @@ int main(int argc, char ** argv) {
+                 const uint32_t n_chk   = fa_scan_compact_sparse_runs(
+                     (work_queue_t) (uintptr_t) 1, 4u, &dq32, &tm32, 0u, m_32k, 0u,
+                     nek1_32k, bc_32k, 512u, 24576u, 1u,
+-                    vtcm_base, scratch_b,
++                    vtcm_base, scratch_b, scratch_b,
+                     (__fp16 *) (vtcm_base + scratch_b), mbuf_b,
+                     NULL, 0u, bc_32k,
+                     ddr32->sparse_runs, ddr32->sparse_chunk_run_begin, ddr32->sparse_chunk_kv_rows,
+@@ -1310,7 +1399,7 @@ int main(int argc, char ** argv) {
+                 const uint32_t n_chk_bo = fa_scan_compact_sparse_runs(
+                     (work_queue_t) (uintptr_t) 1, 4u, &dq32, &tm32, 0u, m_32k, 0u,
+                     nek1_32k, bc_32k, 512u, 16u, 1u,
+-                    vtcm_base, scratch_b,
++                    vtcm_base, scratch_b, scratch_b,
+                     (__fp16 *) (vtcm_base + scratch_b), mbuf_b,
+                     NULL, 0u, bc_32k,
+                     ddr32->sparse_runs, ddr32->sparse_chunk_run_begin, ddr32->sparse_chunk_kv_rows,
+@@ -1327,6 +1416,7 @@ int main(int argc, char ** argv) {
+     }
+ 
+     multistripe_mask_retention(vtcm_base, vtcm_budget, n_hvx);
++    prefill_mask_retention(vtcm_base, vtcm_budget, n_hvx);
+ 
+     if (g_failures == 0) {
+         printf("\ntest-fa-sparse-dma-sim (arch=v%d, %s): PASS\n",
