@@ -1,0 +1,30 @@
+ok    negative case falls back cleanly to plain 2-input TOP_K_MASK
+ok    bp_neg_topk_multi_use
+ok    block_pick flag matches expectation
+ok    emit_topk flag matches expectation
+ok    negative case falls back cleanly to plain 2-input TOP_K_MASK
+ok    bp_neg_unnamed_pick_idx
+ok    block_pick flag matches expectation
+ok    emit_topk flag matches expectation
+ok    negative case falls back cleanly to plain 2-input TOP_K_MASK
+ok    bp_neg_asc_argsort
+ok    block_pick flag matches expectation
+ok    emit_topk flag matches expectation
+ok    negative case falls back cleanly to plain 2-input TOP_K_MASK
+ok    bp_neg_tiny_vtcm_fallback
+ok    block_pick flag matches expectation
+ok    emit_topk flag matches expectation
+ok    negative case falls back cleanly to plain 2-input TOP_K_MASK
+ok    ddr_src1_pos_qsa_block_pick_idx
+ok    ddr_src1 kparams uses SAMETYPE with vtcm_size=0 and n_hvx>0
+ok    ddr_src1_pos_flag_bitmask
+ok    ddr_src1 kparams uses SAMETYPE with vtcm_size=0 and n_hvx>0
+ok    ddr_src1_neg_unnamed_tensor
+ok    ddr_src1_neg_fusion_off
+ok    ddr_src1_neg_top_k_mask_bit_off
+ok    ddr_src1_neg_noncontig_src1
+ok    ddr_src1_neg_f32_src0
+ok    ddr_src1_neg_ne00_4
+ok    ddr_src1_neg_i64_src1
+
+test-top-k-mask-fusion: PASS (0 failure(s))

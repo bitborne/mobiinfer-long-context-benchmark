@@ -1,0 +1,686 @@
+================ Testing GET_ROWS & Transpose suite on Hexagon v73 ================
+  AUDIT [v73] get_rows_read_index_vtcm                : pkts= 12 frame=0x0    sp= 0 cur_qf32=0 xqf=0
+  AUDIT [v73] hvx_dequantize_q4_0_4blk_f32_loop       : pkts= 56 frame=0x0    sp= 0 cur_qf32=0 xqf=0
+  AUDIT [v73] hvx_dequantize_q8_0_4blk_f32_loop       : pkts= 28 frame=0x0    sp= 0 cur_qf32=0 xqf=0
+  AUDIT [v73] hvx_dequantize_row_flat_f16_f32_aligned : pkts= 34 frame=0x0    sp= 0 cur_qf32=0 xqf=0
+  AUDIT [v73] hvx_dequantize_row_flat_f16_f32_unaligned: pkts= 49 frame=0x0    sp= 0 cur_qf32=0 xqf=0
+  AUDIT [v73] hvx_dequantize_row_tiled_q4_0_f32_4k    : pkts= 81 frame=0x0    sp= 0 cur_qf32=0 xqf=0
+  AUDIT [v73] hvx_transpose_32x32_f32_aa              : pkts= 47 frame=0x0    sp= 0 cur_qf32=0 xqf=0
+  AUDIT [v73] get_rows_thread_tiled_grouped           : pkts=246 frame=0x1c8  sp= 0 cur_qf32=0 xqf=0
+  AUDIT [v73] get_rows_thread_transpose               : pkts=343 frame=0x608  sp= 0 cur_qf32=0 xqf=0
+  AUDIT [v73] get_rows_head_split_f16_chunk           : pkts= 47 frame=0x48   sp= 0 cur_qf32=0 xqf=0
+  AUDIT [v73] get_rows_head_split_f32_to_f16_row      : pkts= 54 frame=0x0    sp= 0 cur_qf32=0 xqf=0
+  AUDIT [v73] get_rows_head_split_f32_chunk           : pkts= 25 frame=0x48   sp= 0 cur_qf32=0 xqf=0
+  AUDIT [v73] get_rows_head_split_q8_0_chunk          : pkts= 25 frame=0x50   sp= 0 cur_qf32=0 xqf=0
+  AUDIT [v73] get_rows_thread_head_split_f16          : pkts=208 frame=0x150  sp= 0 cur_qf32=0 xqf=0
+  AUDIT [v73] cpy_thread_transpose                    : pkts=316 frame=0x200  sp= 4 cur_qf32=0 xqf=0
+hexagon-sim INFO: The rev_id used in the simulation is 0x00008c73 (v73na_1)
+  [v73] flat_q4_0_D32                          n=    32 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v73] flat_q8_0_D32                          n=    32 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v73] flat_f16_D32                           n=    32 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v73] flat_q4_0_D64                          n=    64 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v73] flat_q8_0_D64                          n=    64 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v73] flat_f16_D64                           n=    64 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v73] flat_q4_0_D96                          n=    96 max_err=5.82e-11 max_rel=1.22e-04 PASS
+  [v73] flat_q8_0_D96                          n=    96 max_err=9.09e-10 max_rel=1.22e-04 PASS
+  [v73] flat_f16_D96                           n=    96 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v73] flat_q4_0_D128                         n=   128 max_err=5.82e-11 max_rel=1.22e-04 PASS
+  [v73] flat_q8_0_D128                         n=   128 max_err=9.24e-10 max_rel=1.22e-04 PASS
+  [v73] flat_f16_D128                          n=   128 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v73] flat_q4_0_D160                         n=   160 max_err=4.77e-07 max_rel=1.22e-04 PASS
+  [v73] flat_q8_0_D160                         n=   160 max_err=7.63e-06 max_rel=1.22e-04 PASS
+  [v73] flat_f16_D160                          n=   160 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v73] flat_q4_0_D192                         n=   192 max_err=4.77e-07 max_rel=1.22e-04 PASS
+  [v73] flat_q8_0_D192                         n=   192 max_err=7.63e-06 max_rel=1.22e-04 PASS
+  [v73] flat_f16_D192                          n=   192 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v73] flat_q4_0_D224                         n=   224 max_err=4.77e-07 max_rel=1.22e-04 PASS
+  [v73] flat_q8_0_D224                         n=   224 max_err=7.63e-06 max_rel=1.22e-04 PASS
+  [v73] flat_f16_D224                          n=   224 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v73] flat_q4_0_D256                         n=   256 max_err=4.77e-07 max_rel=1.22e-04 PASS
+  [v73] flat_q8_0_D256                         n=   256 max_err=7.63e-06 max_rel=1.22e-04 PASS
+  [v73] flat_f16_D256                          n=   256 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v73] flat_q4_0_D320                         n=   320 max_err=4.77e-07 max_rel=1.22e-04 PASS
+  [v73] flat_q8_0_D320                         n=   320 max_err=7.63e-06 max_rel=1.22e-04 PASS
+  [v73] flat_f16_D320                          n=   320 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v73] flat_q4_0_D384                         n=   384 max_err=4.77e-07 max_rel=1.22e-04 PASS
+  [v73] flat_q8_0_D384                         n=   384 max_err=7.63e-06 max_rel=1.22e-04 PASS
+  [v73] flat_f16_D384                          n=   384 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v73] flat_q4_0_D448                         n=   448 max_err=4.77e-07 max_rel=1.22e-04 PASS
+  [v73] flat_q8_0_D448                         n=   448 max_err=7.63e-06 max_rel=1.22e-04 PASS
+  [v73] flat_f16_D448                          n=   448 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v73] flat_q4_0_D512                         n=   512 max_err=4.77e-07 max_rel=1.22e-04 PASS
+  [v73] flat_q8_0_D512                         n=   512 max_err=7.63e-06 max_rel=1.22e-04 PASS
+  [v73] flat_f16_D512                          n=   512 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v73] flat_q4_0_D2048                        n=  2048 max_err=4.77e-07 max_rel=1.22e-04 PASS
+  [v73] flat_q8_0_D2048                        n=  2048 max_err=7.63e-06 max_rel=1.22e-04 PASS
+  [v73] flat_f16_D2048                         n=  2048 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v73] tiled_q4_0_D32   (all 32 rows)       n=  1024 PASS
+  [v73] tiled_q4_0_D96   (all 32 rows)       n=  3072 PASS
+  [v73] tiled_q4_0_D128  (all 32 rows)       n=  4096 PASS
+  [v73] tiled_q4_0_D160  (all 32 rows)       n=  5120 PASS
+  [v73] tiled_q4_0_D256  (all 32 rows)       n=  8192 PASS
+  [v73] tiled_q4_0_D2048 (all 32 rows)       n= 65536 PASS
+  [v73] hvx_transpose_32x32_f32_aa             bit-exact PASS
+  [v73] hvx_transpose_32x32_f32_ua             bit-exact PASS
+  [v73] op_cpy_transpose_128x128x1             n= 16384 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v73] op_cpy_transpose_128x128x2             n= 32768 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v73] op_cpy_transpose_100x70x1              n=  7000 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v73] op_cpy_transpose_140x70x2              n= 19600 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v73] get_rows_tiled_grouped_p0 (57.6x rd)   n= 32768 max_err=4.77e-07 max_rel=6.79e-08 PASS
+  [v73] get_rows_tiled_grouped_p1 (52.4x rd)   n= 32768 max_err=4.77e-07 max_rel=6.79e-08 PASS
+  [v73] get_rows_tiled_grouped_p2 (57.6x rd)   n= 32768 max_err=4.77e-07 max_rel=6.79e-08 PASS
+  [v73] get_rows_tiled_grouped_oob             INVAL_PARAMS PASS
+  [v73] b2b_ddr_spad_l1d_coherency             n= 16384 max_err=4.77e-07 max_rel=6.80e-08 PASS
+  [v73] flat_f16_128x8192_t4096                n=524288 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v73] sametype_vtcm_i32_t512                 n=  8192 bit-exact PASS
+  [v73] sametype_vtcm_i64_t512                 n=  8192 bit-exact PASS
+  [v73] sametype_vtcm_i64_oob_hi               INVAL_PARAMS PASS
+  [v73] sametype_vtcm_i64_oob_hi_lane120       INVAL_PARAMS PASS
+  [v73] flat_f16_vtcm_idx_fallback             n= 32768 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v73] sametype_ddr_src1_i32_d1_t512          n=   512 bit-exact PASS
+  [v73] sametype_ddr_src1_i32_d4_t512          n=  2048 bit-exact PASS
+  [v73] sametype_ddr_src1_i32_d16_t512         n=  8192 bit-exact PASS
+  [v73] sametype_ddr_src1_i64_d16_t512         n=  8192 bit-exact PASS
+  [v73] sametype_ddr_src1_i32_oob              INVAL_PARAMS PASS
+  [v73] sametype_ddr_src1_i64_oob_hi           INVAL_PARAMS PASS
+  [v73] sametype_ddr_src1_noncontig            NO_SUPPORT PASS
+  [v73] sametype_ddr_src1_extended             NO_SUPPORT PASS
+  [v73] fused_flat_q4_0_2D_mt64                n= 16384 max_err=4.77e-07 max_rel=6.80e-08 PASS
+  [v73] fused_get_rows_transpose_oob           INVAL_PARAMS PASS
+  [v73] fused_flat_q4_0_3D_mt64                n= 49152 max_err=4.77e-07 max_rel=6.80e-08 PASS
+  [v73] fused_flat_q8_0_3D_mt32                n= 24576 max_err=7.63e-06 max_rel=7.83e-08 PASS
+  [v73] fused_flat_f16_2D_mt64                 n= 16384 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v73] fused_flat_f32_3D_mt64                 n= 16384 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v73] fused_tiled_q4_0_2D_mt128              n= 32768 max_err=4.77e-07 max_rel=6.80e-08 PASS
+  [v73] fused_tiled_q4_0_3D_mt64               n= 49152 max_err=4.77e-07 max_rel=6.81e-08 PASS
+  [v73] hs_f16_D256_H2_N137_B7_qsa           max_ulp=0 PASS
+  [v73] head_split_f16_oob                   INVAL_PARAMS PASS
+  [v73] hs_f16_D256_H2_N193_B0_scat          max_ulp=0 PASS
+  [v73] hs_f16_D256_H2_N137_B65_cont         max_ulp=0 PASS
+  [v73] hs_f16_D32_H4_N67_B7_i64_dup         max_ulp=0 PASS
+  [v73] hs_f16_D64_H1_N1_B3_vtcm_idx         max_ulp=0 PASS
+  [v73] hs_f32_D256_H2_N95_B7_qsa            max_ulp=0 PASS
+  [v73] hs_f32_D32_H2_N41_B5_scat            max_ulp=0 PASS
+  [v73] hs_q8_0_D256_H2_N97_B7_qsa           max_ulp=0 PASS
+  [v73] hs_q8_0_D32_H2_N35_B0_scat           max_ulp=0 PASS
+  [v73] hs_f16_D32_H4_N72_B7_cdup            max_ulp=0 PASS
+  [v73] hs_f32_D96_H2_N64_B7_cdup            max_ulp=0 PASS
+  [v73] hs_q8_0_D256_H2_N96_B7_cdup          max_ulp=0 PASS
+  [v73] hs_q8_0_D32_H2_N48_B0_cdup           max_ulp=0 PASS
+  [v73] head_split_q8_0_d256_h2_cat          0-byte exact PASS
+  [v73] head_split_q8_0_d256_h2_nocat        0-byte exact PASS
+  [v73] head_split_q8_0_d96_h4_i64_cat       0-byte exact PASS
+PASS: all get-rows/transpose sim tests passed on v73
+
+Done!
+	T0: Insns=150201027 Packets=73543739
+	T1: Insns=0 Packets=0
+	T2: Insns=0 Packets=0
+	T3: Insns=0 Packets=0
+	T4: Insns=0 Packets=0
+	T5: Insns=0 Packets=0
+	Total: Insns=150201027 Pcycles=220631241
+================ Testing GET_ROWS & Transpose suite on Hexagon v75 ================
+  AUDIT [v75] get_rows_read_index_vtcm                : pkts= 12 frame=0x0    sp= 0 cur_qf32=0 xqf=0
+  AUDIT [v75] hvx_dequantize_q4_0_4blk_f32_loop       : pkts= 56 frame=0x0    sp= 0 cur_qf32=0 xqf=0
+  AUDIT [v75] hvx_dequantize_q8_0_4blk_f32_loop       : pkts= 28 frame=0x0    sp= 0 cur_qf32=0 xqf=0
+  AUDIT [v75] hvx_dequantize_row_flat_f16_f32_aligned : pkts= 34 frame=0x0    sp= 0 cur_qf32=0 xqf=0
+  AUDIT [v75] hvx_dequantize_row_flat_f16_f32_unaligned: pkts= 49 frame=0x0    sp= 0 cur_qf32=0 xqf=0
+  AUDIT [v75] hvx_dequantize_row_tiled_q4_0_f32_4k    : pkts= 81 frame=0x0    sp= 0 cur_qf32=0 xqf=0
+  AUDIT [v75] hvx_transpose_32x32_f32_aa              : pkts= 47 frame=0x0    sp= 0 cur_qf32=0 xqf=0
+  AUDIT [v75] get_rows_thread_tiled_grouped           : pkts=246 frame=0x1c8  sp= 0 cur_qf32=0 xqf=0
+  AUDIT [v75] get_rows_thread_transpose               : pkts=343 frame=0x608  sp= 0 cur_qf32=0 xqf=0
+  AUDIT [v75] get_rows_head_split_f16_chunk           : pkts= 47 frame=0x48   sp= 0 cur_qf32=0 xqf=0
+  AUDIT [v75] get_rows_head_split_f32_to_f16_row      : pkts= 54 frame=0x0    sp= 0 cur_qf32=0 xqf=0
+  AUDIT [v75] get_rows_head_split_f32_chunk           : pkts= 25 frame=0x48   sp= 0 cur_qf32=0 xqf=0
+  AUDIT [v75] get_rows_head_split_q8_0_chunk          : pkts= 25 frame=0x50   sp= 0 cur_qf32=0 xqf=0
+  AUDIT [v75] get_rows_thread_head_split_f16          : pkts=208 frame=0x150  sp= 0 cur_qf32=0 xqf=0
+  AUDIT [v75] cpy_thread_transpose                    : pkts=316 frame=0x200  sp= 4 cur_qf32=0 xqf=0
+hexagon-sim INFO: The rev_id used in the simulation is 0x00008c75 (v75na_1)
+  [v75] flat_q4_0_D32                          n=    32 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v75] flat_q8_0_D32                          n=    32 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v75] flat_f16_D32                           n=    32 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v75] flat_q4_0_D64                          n=    64 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v75] flat_q8_0_D64                          n=    64 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v75] flat_f16_D64                           n=    64 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v75] flat_q4_0_D96                          n=    96 max_err=5.82e-11 max_rel=1.22e-04 PASS
+  [v75] flat_q8_0_D96                          n=    96 max_err=9.09e-10 max_rel=1.22e-04 PASS
+  [v75] flat_f16_D96                           n=    96 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v75] flat_q4_0_D128                         n=   128 max_err=5.82e-11 max_rel=1.22e-04 PASS
+  [v75] flat_q8_0_D128                         n=   128 max_err=9.24e-10 max_rel=1.22e-04 PASS
+  [v75] flat_f16_D128                          n=   128 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v75] flat_q4_0_D160                         n=   160 max_err=4.77e-07 max_rel=1.22e-04 PASS
+  [v75] flat_q8_0_D160                         n=   160 max_err=7.63e-06 max_rel=1.22e-04 PASS
+  [v75] flat_f16_D160                          n=   160 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v75] flat_q4_0_D192                         n=   192 max_err=4.77e-07 max_rel=1.22e-04 PASS
+  [v75] flat_q8_0_D192                         n=   192 max_err=7.63e-06 max_rel=1.22e-04 PASS
+  [v75] flat_f16_D192                          n=   192 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v75] flat_q4_0_D224                         n=   224 max_err=4.77e-07 max_rel=1.22e-04 PASS
+  [v75] flat_q8_0_D224                         n=   224 max_err=7.63e-06 max_rel=1.22e-04 PASS
+  [v75] flat_f16_D224                          n=   224 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v75] flat_q4_0_D256                         n=   256 max_err=4.77e-07 max_rel=1.22e-04 PASS
+  [v75] flat_q8_0_D256                         n=   256 max_err=7.63e-06 max_rel=1.22e-04 PASS
+  [v75] flat_f16_D256                          n=   256 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v75] flat_q4_0_D320                         n=   320 max_err=4.77e-07 max_rel=1.22e-04 PASS
+  [v75] flat_q8_0_D320                         n=   320 max_err=7.63e-06 max_rel=1.22e-04 PASS
+  [v75] flat_f16_D320                          n=   320 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v75] flat_q4_0_D384                         n=   384 max_err=4.77e-07 max_rel=1.22e-04 PASS
+  [v75] flat_q8_0_D384                         n=   384 max_err=7.63e-06 max_rel=1.22e-04 PASS
+  [v75] flat_f16_D384                          n=   384 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v75] flat_q4_0_D448                         n=   448 max_err=4.77e-07 max_rel=1.22e-04 PASS
+  [v75] flat_q8_0_D448                         n=   448 max_err=7.63e-06 max_rel=1.22e-04 PASS
+  [v75] flat_f16_D448                          n=   448 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v75] flat_q4_0_D512                         n=   512 max_err=4.77e-07 max_rel=1.22e-04 PASS
+  [v75] flat_q8_0_D512                         n=   512 max_err=7.63e-06 max_rel=1.22e-04 PASS
+  [v75] flat_f16_D512                          n=   512 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v75] flat_q4_0_D2048                        n=  2048 max_err=4.77e-07 max_rel=1.22e-04 PASS
+  [v75] flat_q8_0_D2048                        n=  2048 max_err=7.63e-06 max_rel=1.22e-04 PASS
+  [v75] flat_f16_D2048                         n=  2048 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v75] tiled_q4_0_D32   (all 32 rows)       n=  1024 PASS
+  [v75] tiled_q4_0_D96   (all 32 rows)       n=  3072 PASS
+  [v75] tiled_q4_0_D128  (all 32 rows)       n=  4096 PASS
+  [v75] tiled_q4_0_D160  (all 32 rows)       n=  5120 PASS
+  [v75] tiled_q4_0_D256  (all 32 rows)       n=  8192 PASS
+  [v75] tiled_q4_0_D2048 (all 32 rows)       n= 65536 PASS
+  [v75] hvx_transpose_32x32_f32_aa             bit-exact PASS
+  [v75] hvx_transpose_32x32_f32_ua             bit-exact PASS
+  [v75] op_cpy_transpose_128x128x1             n= 16384 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v75] op_cpy_transpose_128x128x2             n= 32768 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v75] op_cpy_transpose_100x70x1              n=  7000 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v75] op_cpy_transpose_140x70x2              n= 19600 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v75] get_rows_tiled_grouped_p0 (57.6x rd)   n= 32768 max_err=4.77e-07 max_rel=6.79e-08 PASS
+  [v75] get_rows_tiled_grouped_p1 (52.4x rd)   n= 32768 max_err=4.77e-07 max_rel=6.79e-08 PASS
+  [v75] get_rows_tiled_grouped_p2 (57.6x rd)   n= 32768 max_err=4.77e-07 max_rel=6.79e-08 PASS
+  [v75] get_rows_tiled_grouped_oob             INVAL_PARAMS PASS
+  [v75] b2b_ddr_spad_l1d_coherency             n= 16384 max_err=4.77e-07 max_rel=6.80e-08 PASS
+  [v75] flat_f16_128x8192_t4096                n=524288 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v75] sametype_vtcm_i32_t512                 n=  8192 bit-exact PASS
+  [v75] sametype_vtcm_i64_t512                 n=  8192 bit-exact PASS
+  [v75] sametype_vtcm_i64_oob_hi               INVAL_PARAMS PASS
+  [v75] sametype_vtcm_i64_oob_hi_lane120       INVAL_PARAMS PASS
+  [v75] flat_f16_vtcm_idx_fallback             n= 32768 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v75] sametype_ddr_src1_i32_d1_t512          n=   512 bit-exact PASS
+  [v75] sametype_ddr_src1_i32_d4_t512          n=  2048 bit-exact PASS
+  [v75] sametype_ddr_src1_i32_d16_t512         n=  8192 bit-exact PASS
+  [v75] sametype_ddr_src1_i64_d16_t512         n=  8192 bit-exact PASS
+  [v75] sametype_ddr_src1_i32_oob              INVAL_PARAMS PASS
+  [v75] sametype_ddr_src1_i64_oob_hi           INVAL_PARAMS PASS
+  [v75] sametype_ddr_src1_noncontig            NO_SUPPORT PASS
+  [v75] sametype_ddr_src1_extended             NO_SUPPORT PASS
+  [v75] fused_flat_q4_0_2D_mt64                n= 16384 max_err=4.77e-07 max_rel=6.80e-08 PASS
+  [v75] fused_get_rows_transpose_oob           INVAL_PARAMS PASS
+  [v75] fused_flat_q4_0_3D_mt64                n= 49152 max_err=4.77e-07 max_rel=6.80e-08 PASS
+  [v75] fused_flat_q8_0_3D_mt32                n= 24576 max_err=7.63e-06 max_rel=7.83e-08 PASS
+  [v75] fused_flat_f16_2D_mt64                 n= 16384 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v75] fused_flat_f32_3D_mt64                 n= 16384 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v75] fused_tiled_q4_0_2D_mt128              n= 32768 max_err=4.77e-07 max_rel=6.80e-08 PASS
+  [v75] fused_tiled_q4_0_3D_mt64               n= 49152 max_err=4.77e-07 max_rel=6.81e-08 PASS
+  [v75] hs_f16_D256_H2_N137_B7_qsa           max_ulp=0 PASS
+  [v75] head_split_f16_oob                   INVAL_PARAMS PASS
+  [v75] hs_f16_D256_H2_N193_B0_scat          max_ulp=0 PASS
+  [v75] hs_f16_D256_H2_N137_B65_cont         max_ulp=0 PASS
+  [v75] hs_f16_D32_H4_N67_B7_i64_dup         max_ulp=0 PASS
+  [v75] hs_f16_D64_H1_N1_B3_vtcm_idx         max_ulp=0 PASS
+  [v75] hs_f32_D256_H2_N95_B7_qsa            max_ulp=0 PASS
+  [v75] hs_f32_D32_H2_N41_B5_scat            max_ulp=0 PASS
+  [v75] hs_q8_0_D256_H2_N97_B7_qsa           max_ulp=0 PASS
+  [v75] hs_q8_0_D32_H2_N35_B0_scat           max_ulp=0 PASS
+  [v75] hs_f16_D32_H4_N72_B7_cdup            max_ulp=0 PASS
+  [v75] hs_f32_D96_H2_N64_B7_cdup            max_ulp=0 PASS
+  [v75] hs_q8_0_D256_H2_N96_B7_cdup          max_ulp=0 PASS
+  [v75] hs_q8_0_D32_H2_N48_B0_cdup           max_ulp=0 PASS
+  [v75] head_split_q8_0_d256_h2_cat          0-byte exact PASS
+  [v75] head_split_q8_0_d256_h2_nocat        0-byte exact PASS
+  [v75] head_split_q8_0_d96_h4_i64_cat       0-byte exact PASS
+PASS: all get-rows/transpose sim tests passed on v75
+
+Done!
+	T0: Insns=150200889 Packets=73543760
+	T1: Insns=0 Packets=0
+	T2: Insns=0 Packets=0
+	T3: Insns=0 Packets=0
+	T4: Insns=0 Packets=0
+	T5: Insns=0 Packets=0
+	Total: Insns=150200889 Pcycles=220631304
+================ Testing GET_ROWS & Transpose suite on Hexagon v79 ================
+  AUDIT [v79] get_rows_read_index_vtcm                : pkts= 12 frame=0x0    sp= 0 cur_qf32=0 xqf=0
+  AUDIT [v79] hvx_dequantize_q4_0_4blk_f32_loop       : pkts= 50 frame=0x0    sp= 0 cur_qf32=0 xqf=0
+  AUDIT [v79] hvx_dequantize_q8_0_4blk_f32_loop       : pkts= 24 frame=0x0    sp= 0 cur_qf32=0 xqf=0
+  AUDIT [v79] hvx_dequantize_row_flat_f16_f32_aligned : pkts= 33 frame=0x0    sp= 0 cur_qf32=0 xqf=0
+  AUDIT [v79] hvx_dequantize_row_flat_f16_f32_unaligned: pkts= 49 frame=0x0    sp= 0 cur_qf32=0 xqf=0
+  AUDIT [v79] hvx_dequantize_row_tiled_q4_0_f32_4k    : pkts= 76 frame=0x0    sp= 0 cur_qf32=0 xqf=0
+  AUDIT [v79] hvx_transpose_32x32_f32_aa              : pkts= 47 frame=0x0    sp= 0 cur_qf32=0 xqf=0
+  AUDIT [v79] get_rows_thread_tiled_grouped           : pkts=246 frame=0x1c8  sp= 0 cur_qf32=0 xqf=0
+  AUDIT [v79] get_rows_thread_transpose               : pkts=343 frame=0x608  sp= 0 cur_qf32=0 xqf=0
+  AUDIT [v79] get_rows_head_split_f16_chunk           : pkts= 47 frame=0x48   sp= 0 cur_qf32=0 xqf=0
+  AUDIT [v79] get_rows_head_split_f32_to_f16_row      : pkts= 47 frame=0x0    sp= 0 cur_qf32=0 xqf=0
+  AUDIT [v79] get_rows_head_split_f32_chunk           : pkts= 25 frame=0x48   sp= 0 cur_qf32=0 xqf=0
+  AUDIT [v79] get_rows_head_split_q8_0_chunk          : pkts= 25 frame=0x50   sp= 0 cur_qf32=0 xqf=0
+  AUDIT [v79] get_rows_thread_head_split_f16          : pkts=208 frame=0x150  sp= 0 cur_qf32=0 xqf=0
+  AUDIT [v79] cpy_thread_transpose                    : pkts=316 frame=0x200  sp= 4 cur_qf32=0 xqf=0
+hexagon-sim INFO: The rev_id used in the simulation is 0x00008c79 (v79na_1)
+  [v79] flat_q4_0_D32                          n=    32 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v79] flat_q8_0_D32                          n=    32 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v79] flat_f16_D32                           n=    32 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v79] flat_q4_0_D64                          n=    64 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v79] flat_q8_0_D64                          n=    64 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v79] flat_f16_D64                           n=    64 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v79] flat_q4_0_D96                          n=    96 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v79] flat_q8_0_D96                          n=    96 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v79] flat_f16_D96                           n=    96 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v79] flat_q4_0_D128                         n=   128 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v79] flat_q8_0_D128                         n=   128 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v79] flat_f16_D128                          n=   128 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v79] flat_q4_0_D160                         n=   160 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v79] flat_q8_0_D160                         n=   160 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v79] flat_f16_D160                          n=   160 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v79] flat_q4_0_D192                         n=   192 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v79] flat_q8_0_D192                         n=   192 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v79] flat_f16_D192                          n=   192 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v79] flat_q4_0_D224                         n=   224 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v79] flat_q8_0_D224                         n=   224 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v79] flat_f16_D224                          n=   224 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v79] flat_q4_0_D256                         n=   256 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v79] flat_q8_0_D256                         n=   256 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v79] flat_f16_D256                          n=   256 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v79] flat_q4_0_D320                         n=   320 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v79] flat_q8_0_D320                         n=   320 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v79] flat_f16_D320                          n=   320 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v79] flat_q4_0_D384                         n=   384 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v79] flat_q8_0_D384                         n=   384 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v79] flat_f16_D384                          n=   384 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v79] flat_q4_0_D448                         n=   448 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v79] flat_q8_0_D448                         n=   448 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v79] flat_f16_D448                          n=   448 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v79] flat_q4_0_D512                         n=   512 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v79] flat_q8_0_D512                         n=   512 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v79] flat_f16_D512                          n=   512 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v79] flat_q4_0_D2048                        n=  2048 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v79] flat_q8_0_D2048                        n=  2048 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v79] flat_f16_D2048                         n=  2048 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v79] tiled_q4_0_D32   (all 32 rows)       n=  1024 PASS
+  [v79] tiled_q4_0_D96   (all 32 rows)       n=  3072 PASS
+  [v79] tiled_q4_0_D128  (all 32 rows)       n=  4096 PASS
+  [v79] tiled_q4_0_D160  (all 32 rows)       n=  5120 PASS
+  [v79] tiled_q4_0_D256  (all 32 rows)       n=  8192 PASS
+  [v79] tiled_q4_0_D2048 (all 32 rows)       n= 65536 PASS
+  [v79] hvx_transpose_32x32_f32_aa             bit-exact PASS
+  [v79] hvx_transpose_32x32_f32_ua             bit-exact PASS
+  [v79] op_cpy_transpose_128x128x1             n= 16384 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v79] op_cpy_transpose_128x128x2             n= 32768 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v79] op_cpy_transpose_100x70x1              n=  7000 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v79] op_cpy_transpose_140x70x2              n= 19600 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v79] get_rows_tiled_grouped_p0 (57.6x rd)   n= 32768 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v79] get_rows_tiled_grouped_p1 (52.4x rd)   n= 32768 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v79] get_rows_tiled_grouped_p2 (57.6x rd)   n= 32768 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v79] get_rows_tiled_grouped_oob             INVAL_PARAMS PASS
+  [v79] b2b_ddr_spad_l1d_coherency             n= 16384 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v79] flat_f16_128x8192_t4096                n=524288 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v79] sametype_vtcm_i32_t512                 n=  8192 bit-exact PASS
+  [v79] sametype_vtcm_i64_t512                 n=  8192 bit-exact PASS
+  [v79] sametype_vtcm_i64_oob_hi               INVAL_PARAMS PASS
+  [v79] sametype_vtcm_i64_oob_hi_lane120       INVAL_PARAMS PASS
+  [v79] flat_f16_vtcm_idx_fallback             n= 32768 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v79] sametype_ddr_src1_i32_d1_t512          n=   512 bit-exact PASS
+  [v79] sametype_ddr_src1_i32_d4_t512          n=  2048 bit-exact PASS
+  [v79] sametype_ddr_src1_i32_d16_t512         n=  8192 bit-exact PASS
+  [v79] sametype_ddr_src1_i64_d16_t512         n=  8192 bit-exact PASS
+  [v79] sametype_ddr_src1_i32_oob              INVAL_PARAMS PASS
+  [v79] sametype_ddr_src1_i64_oob_hi           INVAL_PARAMS PASS
+  [v79] sametype_ddr_src1_noncontig            NO_SUPPORT PASS
+  [v79] sametype_ddr_src1_extended             NO_SUPPORT PASS
+  [v79] fused_flat_q4_0_2D_mt64                n= 16384 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v79] fused_get_rows_transpose_oob           INVAL_PARAMS PASS
+  [v79] fused_flat_q4_0_3D_mt64                n= 49152 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v79] fused_flat_q8_0_3D_mt32                n= 24576 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v79] fused_flat_f16_2D_mt64                 n= 16384 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v79] fused_flat_f32_3D_mt64                 n= 16384 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v79] fused_tiled_q4_0_2D_mt128              n= 32768 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v79] fused_tiled_q4_0_3D_mt64               n= 49152 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v79] hs_f16_D256_H2_N137_B7_qsa           max_ulp=0 PASS
+  [v79] head_split_f16_oob                   INVAL_PARAMS PASS
+  [v79] hs_f16_D256_H2_N193_B0_scat          max_ulp=0 PASS
+  [v79] hs_f16_D256_H2_N137_B65_cont         max_ulp=0 PASS
+  [v79] hs_f16_D32_H4_N67_B7_i64_dup         max_ulp=0 PASS
+  [v79] hs_f16_D64_H1_N1_B3_vtcm_idx         max_ulp=0 PASS
+  [v79] hs_f32_D256_H2_N95_B7_qsa            max_ulp=0 PASS
+  [v79] hs_f32_D32_H2_N41_B5_scat            max_ulp=0 PASS
+  [v79] hs_q8_0_D256_H2_N97_B7_qsa           max_ulp=0 PASS
+  [v79] hs_q8_0_D32_H2_N35_B0_scat           max_ulp=0 PASS
+  [v79] hs_f16_D32_H4_N72_B7_cdup            max_ulp=0 PASS
+  [v79] hs_f32_D96_H2_N64_B7_cdup            max_ulp=0 PASS
+  [v79] hs_q8_0_D256_H2_N96_B7_cdup          max_ulp=0 PASS
+  [v79] hs_q8_0_D32_H2_N48_B0_cdup           max_ulp=0 PASS
+  [v79] head_split_q8_0_d256_h2_cat          0-byte exact PASS
+  [v79] head_split_q8_0_d256_h2_nocat        0-byte exact PASS
+  [v79] head_split_q8_0_d96_h4_i64_cat       0-byte exact PASS
+PASS: all get-rows/transpose sim tests passed on v79
+
+Done!
+	T0: Insns=149792390 Packets=73384377
+	T1: Insns=0 Packets=0
+	T2: Insns=0 Packets=0
+	T3: Insns=0 Packets=0
+	T4: Insns=0 Packets=0
+	T5: Insns=0 Packets=0
+	T6: Insns=0 Packets=0
+	T7: Insns=0 Packets=0
+	Total: Insns=149792390 Pcycles=293537540
+hexagon-sim INFO: The rev_id used in the simulation is 0x00008c79 (v79na_1)
+[BENCH v79] flat_q4_0_D2048   old=  2338 new=   745 speedup=3.14x
+[BENCH v79] flat_q8_0_D2048   old=  1705 new=   590 speedup=2.89x
+[BENCH v79] flat_f16_D2048    old=   399 new=   205 speedup=1.94x
+[BENCH v79] tiled_q4_0_D2048  old=  6538 new=  2289 speedup=2.86x
+[BENCH v79] tr32x32 vgather(1024B)= 1327 vgather(1028B)=  383 vshuff(1024B)=  344 vshuff(8192B)=  335
+PASS: bench complete on v79
+
+Done!
+	T0: Insns=293935 Packets=140017
+	T1: Insns=0 Packets=0
+	T2: Insns=0 Packets=0
+	T3: Insns=0 Packets=0
+	T4: Insns=0 Packets=0
+	T5: Insns=0 Packets=0
+	T6: Insns=0 Packets=0
+	T7: Insns=0 Packets=0
+	Total: Insns=293935 Pcycles=385633
+================ Testing GET_ROWS & Transpose suite on Hexagon v81 ================
+  AUDIT [v81] get_rows_read_index_vtcm                : pkts= 12 frame=0x0    sp= 0 cur_qf32=0 xqf=0
+  AUDIT [v81] hvx_dequantize_q4_0_4blk_f32_loop       : pkts= 50 frame=0x0    sp= 0 cur_qf32=0 xqf=0
+  AUDIT [v81] hvx_dequantize_q8_0_4blk_f32_loop       : pkts= 24 frame=0x0    sp= 0 cur_qf32=0 xqf=0
+  AUDIT [v81] hvx_dequantize_row_flat_f16_f32_aligned : pkts= 34 frame=0x0    sp= 0 cur_qf32=0 xqf=0
+  AUDIT [v81] hvx_dequantize_row_flat_f16_f32_unaligned: pkts= 49 frame=0x0    sp= 0 cur_qf32=0 xqf=0
+  AUDIT [v81] hvx_dequantize_row_tiled_q4_0_f32_4k    : pkts= 76 frame=0x0    sp= 0 cur_qf32=0 xqf=0
+  AUDIT [v81] hvx_transpose_32x32_f32_aa              : pkts= 47 frame=0x0    sp= 0 cur_qf32=0 xqf=0
+  AUDIT [v81] get_rows_thread_tiled_grouped           : pkts=246 frame=0x1c8  sp= 0 cur_qf32=0 xqf=0
+  AUDIT [v81] get_rows_thread_transpose               : pkts=343 frame=0x608  sp= 0 cur_qf32=0 xqf=0
+  AUDIT [v81] get_rows_head_split_f16_chunk           : pkts= 47 frame=0x48   sp= 0 cur_qf32=0 xqf=0
+  AUDIT [v81] get_rows_head_split_f32_to_f16_row      : pkts= 48 frame=0x0    sp= 0 cur_qf32=0 xqf=0
+  AUDIT [v81] get_rows_head_split_f32_chunk           : pkts= 25 frame=0x48   sp= 0 cur_qf32=0 xqf=0
+  AUDIT [v81] get_rows_head_split_q8_0_chunk          : pkts= 25 frame=0x50   sp= 0 cur_qf32=0 xqf=0
+  AUDIT [v81] get_rows_thread_head_split_f16          : pkts=208 frame=0x150  sp= 0 cur_qf32=0 xqf=0
+  AUDIT [v81] cpy_thread_transpose                    : pkts=316 frame=0x200  sp= 4 cur_qf32=0 xqf=0
+hexagon-sim INFO: The rev_id used in the simulation is 0x0000cc81 (v81dgb_1)
+  [v81] flat_q4_0_D32                          n=    32 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v81] flat_q8_0_D32                          n=    32 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v81] flat_f16_D32                           n=    32 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v81] flat_q4_0_D64                          n=    64 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v81] flat_q8_0_D64                          n=    64 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v81] flat_f16_D64                           n=    64 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v81] flat_q4_0_D96                          n=    96 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v81] flat_q8_0_D96                          n=    96 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v81] flat_f16_D96                           n=    96 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v81] flat_q4_0_D128                         n=   128 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v81] flat_q8_0_D128                         n=   128 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v81] flat_f16_D128                          n=   128 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v81] flat_q4_0_D160                         n=   160 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v81] flat_q8_0_D160                         n=   160 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v81] flat_f16_D160                          n=   160 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v81] flat_q4_0_D192                         n=   192 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v81] flat_q8_0_D192                         n=   192 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v81] flat_f16_D192                          n=   192 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v81] flat_q4_0_D224                         n=   224 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v81] flat_q8_0_D224                         n=   224 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v81] flat_f16_D224                          n=   224 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v81] flat_q4_0_D256                         n=   256 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v81] flat_q8_0_D256                         n=   256 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v81] flat_f16_D256                          n=   256 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v81] flat_q4_0_D320                         n=   320 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v81] flat_q8_0_D320                         n=   320 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v81] flat_f16_D320                          n=   320 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v81] flat_q4_0_D384                         n=   384 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v81] flat_q8_0_D384                         n=   384 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v81] flat_f16_D384                          n=   384 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v81] flat_q4_0_D448                         n=   448 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v81] flat_q8_0_D448                         n=   448 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v81] flat_f16_D448                          n=   448 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v81] flat_q4_0_D512                         n=   512 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v81] flat_q8_0_D512                         n=   512 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v81] flat_f16_D512                          n=   512 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v81] flat_q4_0_D2048                        n=  2048 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v81] flat_q8_0_D2048                        n=  2048 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v81] flat_f16_D2048                         n=  2048 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v81] tiled_q4_0_D32   (all 32 rows)       n=  1024 PASS
+  [v81] tiled_q4_0_D96   (all 32 rows)       n=  3072 PASS
+  [v81] tiled_q4_0_D128  (all 32 rows)       n=  4096 PASS
+  [v81] tiled_q4_0_D160  (all 32 rows)       n=  5120 PASS
+  [v81] tiled_q4_0_D256  (all 32 rows)       n=  8192 PASS
+  [v81] tiled_q4_0_D2048 (all 32 rows)       n= 65536 PASS
+  [v81] hvx_transpose_32x32_f32_aa             bit-exact PASS
+  [v81] hvx_transpose_32x32_f32_ua             bit-exact PASS
+  [v81] op_cpy_transpose_128x128x1             n= 16384 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v81] op_cpy_transpose_128x128x2             n= 32768 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v81] op_cpy_transpose_100x70x1              n=  7000 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v81] op_cpy_transpose_140x70x2              n= 19600 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v81] get_rows_tiled_grouped_p0 (57.6x rd)   n= 32768 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v81] get_rows_tiled_grouped_p1 (52.4x rd)   n= 32768 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v81] get_rows_tiled_grouped_p2 (57.6x rd)   n= 32768 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v81] get_rows_tiled_grouped_oob             INVAL_PARAMS PASS
+  [v81] b2b_ddr_spad_l1d_coherency             n= 16384 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v81] flat_f16_128x8192_t4096                n=524288 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v81] sametype_vtcm_i32_t512                 n=  8192 bit-exact PASS
+  [v81] sametype_vtcm_i64_t512                 n=  8192 bit-exact PASS
+  [v81] sametype_vtcm_i64_oob_hi               INVAL_PARAMS PASS
+  [v81] sametype_vtcm_i64_oob_hi_lane120       INVAL_PARAMS PASS
+  [v81] flat_f16_vtcm_idx_fallback             n= 32768 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v81] sametype_ddr_src1_i32_d1_t512          n=   512 bit-exact PASS
+  [v81] sametype_ddr_src1_i32_d4_t512          n=  2048 bit-exact PASS
+  [v81] sametype_ddr_src1_i32_d16_t512         n=  8192 bit-exact PASS
+  [v81] sametype_ddr_src1_i64_d16_t512         n=  8192 bit-exact PASS
+  [v81] sametype_ddr_src1_i32_oob              INVAL_PARAMS PASS
+  [v81] sametype_ddr_src1_i64_oob_hi           INVAL_PARAMS PASS
+  [v81] sametype_ddr_src1_noncontig            NO_SUPPORT PASS
+  [v81] sametype_ddr_src1_extended             NO_SUPPORT PASS
+  [v81] fused_flat_q4_0_2D_mt64                n= 16384 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v81] fused_get_rows_transpose_oob           INVAL_PARAMS PASS
+  [v81] fused_flat_q4_0_3D_mt64                n= 49152 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v81] fused_flat_q8_0_3D_mt32                n= 24576 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v81] fused_flat_f16_2D_mt64                 n= 16384 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v81] fused_flat_f32_3D_mt64                 n= 16384 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v81] fused_tiled_q4_0_2D_mt128              n= 32768 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v81] fused_tiled_q4_0_3D_mt64               n= 49152 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v81] hs_f16_D256_H2_N137_B7_qsa           max_ulp=0 PASS
+  [v81] head_split_f16_oob                   INVAL_PARAMS PASS
+  [v81] hs_f16_D256_H2_N193_B0_scat          max_ulp=0 PASS
+  [v81] hs_f16_D256_H2_N137_B65_cont         max_ulp=0 PASS
+  [v81] hs_f16_D32_H4_N67_B7_i64_dup         max_ulp=0 PASS
+  [v81] hs_f16_D64_H1_N1_B3_vtcm_idx         max_ulp=0 PASS
+  [v81] hs_f32_D256_H2_N95_B7_qsa            max_ulp=0 PASS
+  [v81] hs_f32_D32_H2_N41_B5_scat            max_ulp=0 PASS
+  [v81] hs_q8_0_D256_H2_N97_B7_qsa           max_ulp=0 PASS
+  [v81] hs_q8_0_D32_H2_N35_B0_scat           max_ulp=0 PASS
+  [v81] hs_f16_D32_H4_N72_B7_cdup            max_ulp=0 PASS
+  [v81] hs_f32_D96_H2_N64_B7_cdup            max_ulp=0 PASS
+  [v81] hs_q8_0_D256_H2_N96_B7_cdup          max_ulp=0 PASS
+  [v81] hs_q8_0_D32_H2_N48_B0_cdup           max_ulp=0 PASS
+  [v81] head_split_q8_0_d256_h2_cat          0-byte exact PASS
+  [v81] head_split_q8_0_d256_h2_nocat        0-byte exact PASS
+  [v81] head_split_q8_0_d96_h4_i64_cat       0-byte exact PASS
+PASS: all get-rows/transpose sim tests passed on v81
+
+Done!
+	T0: Insns=149788600 Packets=73385961
+	T1: Insns=0 Packets=0
+	T2: Insns=0 Packets=0
+	T3: Insns=0 Packets=0
+	T4: Insns=0 Packets=0
+	T5: Insns=0 Packets=0
+	T6: Insns=0 Packets=0
+	T7: Insns=0 Packets=0
+	T8: Insns=0 Packets=0
+	T9: Insns=0 Packets=0
+	T10: Insns=0 Packets=0
+	T11: Insns=0 Packets=0
+	Total: Insns=149788600 Pcycles=220157907
+hexagon-sim INFO: The rev_id used in the simulation is 0x0000cc81 (v81dgb_1)
+[BENCH v81] flat_q4_0_D2048   old=  2335 new=   743 speedup=3.14x
+[BENCH v81] flat_q8_0_D2048   old=  1720 new=   589 speedup=2.92x
+[BENCH v81] flat_f16_D2048    old=   397 new=   207 speedup=1.92x
+[BENCH v81] tiled_q4_0_D2048  old=  6537 new=  2445 speedup=2.67x
+[BENCH v81] tr32x32 vgather(1024B)= 1336 vgather(1028B)=  371 vshuff(1024B)=  337 vshuff(8192B)=  330
+PASS: bench complete on v81
+
+Done!
+	T0: Insns=291397 Packets=139108
+	T1: Insns=0 Packets=0
+	T2: Insns=0 Packets=0
+	T3: Insns=0 Packets=0
+	T4: Insns=0 Packets=0
+	T5: Insns=0 Packets=0
+	T6: Insns=0 Packets=0
+	T7: Insns=0 Packets=0
+	T8: Insns=0 Packets=0
+	T9: Insns=0 Packets=0
+	T10: Insns=0 Packets=0
+	T11: Insns=0 Packets=0
+	Total: Insns=291397 Pcycles=393871
+================ Testing GET_ROWS & Transpose suite on Hexagon v85 ================
+  AUDIT [v85] get_rows_read_index_vtcm                : pkts= 12 frame=0x0    sp= 0 cur_qf32=0 xqf=0
+  AUDIT [v85] hvx_dequantize_q4_0_4blk_f32_loop       : pkts= 50 frame=0x0    sp= 0 cur_qf32=0 xqf=0
+  AUDIT [v85] hvx_dequantize_q8_0_4blk_f32_loop       : pkts= 24 frame=0x0    sp= 0 cur_qf32=0 xqf=0
+  AUDIT [v85] hvx_dequantize_row_flat_f16_f32_aligned : pkts= 34 frame=0x0    sp= 0 cur_qf32=0 xqf=0
+  AUDIT [v85] hvx_dequantize_row_flat_f16_f32_unaligned: pkts= 49 frame=0x0    sp= 0 cur_qf32=0 xqf=0
+  AUDIT [v85] hvx_dequantize_row_tiled_q4_0_f32_4k    : pkts= 76 frame=0x0    sp= 0 cur_qf32=0 xqf=0
+  AUDIT [v85] hvx_transpose_32x32_f32_aa              : pkts= 47 frame=0x0    sp= 0 cur_qf32=0 xqf=0
+  AUDIT [v85] get_rows_thread_tiled_grouped           : pkts=246 frame=0x1c8  sp= 0 cur_qf32=0 xqf=0
+  AUDIT [v85] get_rows_thread_transpose               : pkts=343 frame=0x608  sp= 0 cur_qf32=0 xqf=0
+  AUDIT [v85] get_rows_head_split_f16_chunk           : pkts= 47 frame=0x48   sp= 0 cur_qf32=0 xqf=0
+  AUDIT [v85] get_rows_head_split_f32_to_f16_row      : pkts= 48 frame=0x0    sp= 0 cur_qf32=0 xqf=0
+  AUDIT [v85] get_rows_head_split_f32_chunk           : pkts= 25 frame=0x48   sp= 0 cur_qf32=0 xqf=0
+  AUDIT [v85] get_rows_head_split_q8_0_chunk          : pkts= 25 frame=0x50   sp= 0 cur_qf32=0 xqf=0
+  AUDIT [v85] get_rows_thread_head_split_f16          : pkts=208 frame=0x150  sp= 0 cur_qf32=0 xqf=0
+  AUDIT [v85] cpy_thread_transpose                    : pkts=316 frame=0x200  sp= 4 cur_qf32=0 xqf=0
+hexagon-sim INFO: The rev_id used in the simulation is 0x00008085 (v85na_1)
+  [v85] flat_q4_0_D32                          n=    32 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v85] flat_q8_0_D32                          n=    32 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v85] flat_f16_D32                           n=    32 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v85] flat_q4_0_D64                          n=    64 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v85] flat_q8_0_D64                          n=    64 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v85] flat_f16_D64                           n=    64 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v85] flat_q4_0_D96                          n=    96 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v85] flat_q8_0_D96                          n=    96 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v85] flat_f16_D96                           n=    96 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v85] flat_q4_0_D128                         n=   128 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v85] flat_q8_0_D128                         n=   128 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v85] flat_f16_D128                          n=   128 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v85] flat_q4_0_D160                         n=   160 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v85] flat_q8_0_D160                         n=   160 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v85] flat_f16_D160                          n=   160 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v85] flat_q4_0_D192                         n=   192 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v85] flat_q8_0_D192                         n=   192 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v85] flat_f16_D192                          n=   192 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v85] flat_q4_0_D224                         n=   224 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v85] flat_q8_0_D224                         n=   224 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v85] flat_f16_D224                          n=   224 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v85] flat_q4_0_D256                         n=   256 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v85] flat_q8_0_D256                         n=   256 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v85] flat_f16_D256                          n=   256 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v85] flat_q4_0_D320                         n=   320 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v85] flat_q8_0_D320                         n=   320 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v85] flat_f16_D320                          n=   320 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v85] flat_q4_0_D384                         n=   384 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v85] flat_q8_0_D384                         n=   384 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v85] flat_f16_D384                          n=   384 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v85] flat_q4_0_D448                         n=   448 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v85] flat_q8_0_D448                         n=   448 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v85] flat_f16_D448                          n=   448 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v85] flat_q4_0_D512                         n=   512 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v85] flat_q8_0_D512                         n=   512 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v85] flat_f16_D512                          n=   512 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v85] flat_q4_0_D2048                        n=  2048 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v85] flat_q8_0_D2048                        n=  2048 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v85] flat_f16_D2048                         n=  2048 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v85] tiled_q4_0_D32   (all 32 rows)       n=  1024 PASS
+  [v85] tiled_q4_0_D96   (all 32 rows)       n=  3072 PASS
+  [v85] tiled_q4_0_D128  (all 32 rows)       n=  4096 PASS
+  [v85] tiled_q4_0_D160  (all 32 rows)       n=  5120 PASS
+  [v85] tiled_q4_0_D256  (all 32 rows)       n=  8192 PASS
+  [v85] tiled_q4_0_D2048 (all 32 rows)       n= 65536 PASS
+  [v85] hvx_transpose_32x32_f32_aa             bit-exact PASS
+  [v85] hvx_transpose_32x32_f32_ua             bit-exact PASS
+  [v85] op_cpy_transpose_128x128x1             n= 16384 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v85] op_cpy_transpose_128x128x2             n= 32768 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v85] op_cpy_transpose_100x70x1              n=  7000 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v85] op_cpy_transpose_140x70x2              n= 19600 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v85] get_rows_tiled_grouped_p0 (57.6x rd)   n= 32768 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v85] get_rows_tiled_grouped_p1 (52.4x rd)   n= 32768 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v85] get_rows_tiled_grouped_p2 (57.6x rd)   n= 32768 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v85] get_rows_tiled_grouped_oob             INVAL_PARAMS PASS
+  [v85] b2b_ddr_spad_l1d_coherency             n= 16384 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v85] flat_f16_128x8192_t4096                n=524288 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v85] sametype_vtcm_i32_t512                 n=  8192 bit-exact PASS
+  [v85] sametype_vtcm_i64_t512                 n=  8192 bit-exact PASS
+  [v85] sametype_vtcm_i64_oob_hi               INVAL_PARAMS PASS
+  [v85] sametype_vtcm_i64_oob_hi_lane120       INVAL_PARAMS PASS
+  [v85] flat_f16_vtcm_idx_fallback             n= 32768 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v85] sametype_ddr_src1_i32_d1_t512          n=   512 bit-exact PASS
+  [v85] sametype_ddr_src1_i32_d4_t512          n=  2048 bit-exact PASS
+  [v85] sametype_ddr_src1_i32_d16_t512         n=  8192 bit-exact PASS
+  [v85] sametype_ddr_src1_i64_d16_t512         n=  8192 bit-exact PASS
+  [v85] sametype_ddr_src1_i32_oob              INVAL_PARAMS PASS
+  [v85] sametype_ddr_src1_i64_oob_hi           INVAL_PARAMS PASS
+  [v85] sametype_ddr_src1_noncontig            NO_SUPPORT PASS
+  [v85] sametype_ddr_src1_extended             NO_SUPPORT PASS
+  [v85] fused_flat_q4_0_2D_mt64                n= 16384 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v85] fused_get_rows_transpose_oob           INVAL_PARAMS PASS
+  [v85] fused_flat_q4_0_3D_mt64                n= 49152 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v85] fused_flat_q8_0_3D_mt32                n= 24576 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v85] fused_flat_f16_2D_mt64                 n= 16384 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v85] fused_flat_f32_3D_mt64                 n= 16384 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v85] fused_tiled_q4_0_2D_mt128              n= 32768 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v85] fused_tiled_q4_0_3D_mt64               n= 49152 max_err=0.00e+00 max_rel=0.00e+00 PASS
+  [v85] hs_f16_D256_H2_N137_B7_qsa           max_ulp=0 PASS
+  [v85] head_split_f16_oob                   INVAL_PARAMS PASS
+  [v85] hs_f16_D256_H2_N193_B0_scat          max_ulp=0 PASS
+  [v85] hs_f16_D256_H2_N137_B65_cont         max_ulp=0 PASS
+  [v85] hs_f16_D32_H4_N67_B7_i64_dup         max_ulp=0 PASS
+  [v85] hs_f16_D64_H1_N1_B3_vtcm_idx         max_ulp=0 PASS
+  [v85] hs_f32_D256_H2_N95_B7_qsa            max_ulp=0 PASS
+  [v85] hs_f32_D32_H2_N41_B5_scat            max_ulp=0 PASS
+  [v85] hs_q8_0_D256_H2_N97_B7_qsa           max_ulp=0 PASS
+  [v85] hs_q8_0_D32_H2_N35_B0_scat           max_ulp=0 PASS
+  [v85] hs_f16_D32_H4_N72_B7_cdup            max_ulp=0 PASS
+  [v85] hs_f32_D96_H2_N64_B7_cdup            max_ulp=0 PASS
+  [v85] hs_q8_0_D256_H2_N96_B7_cdup          max_ulp=0 PASS
+  [v85] hs_q8_0_D32_H2_N48_B0_cdup           max_ulp=0 PASS
+  [v85] head_split_q8_0_d256_h2_cat          0-byte exact PASS
+  [v85] head_split_q8_0_d256_h2_nocat        0-byte exact PASS
+  [v85] head_split_q8_0_d96_h4_i64_cat       0-byte exact PASS
+PASS: all get-rows/transpose sim tests passed on v85
+
+Done!
+	T0: Insns=149825177 Packets=73422854
+	T1: Insns=0 Packets=0
+	T2: Insns=0 Packets=0
+	T3: Insns=0 Packets=0
+	T4: Insns=0 Packets=0
+	T5: Insns=0 Packets=0
+	T6: Insns=0 Packets=0
+	T7: Insns=0 Packets=0
+	T8: Insns=0 Packets=0
+	T9: Insns=0 Packets=0
+	T10: Insns=0 Packets=0
+	T11: Insns=0 Packets=0
+	Total: Insns=149825177 Pcycles=220268586
+hexagon-sim INFO: The rev_id used in the simulation is 0x00008085 (v85na_1)
+[BENCH v85] flat_q4_0_D2048   old=   929 new=   561 speedup=1.65x
+[BENCH v85] flat_q8_0_D2048   old=   783 new=   489 speedup=1.60x
+[BENCH v85] flat_f16_D2048    old=   210 new=   201 speedup=1.05x
+[BENCH v85] tiled_q4_0_D2048  old=  3153 new=  1322 speedup=2.38x
+[BENCH v85] tr32x32 vgather(1024B)=   85 vgather(1028B)=   86 vshuff(1024B)=  181 vshuff(8192B)=  182
+PASS: bench complete on v85
+
+Done!
+	T0: Insns=294326 Packets=141007
+	T1: Insns=0 Packets=0
+	T2: Insns=0 Packets=0
+	T3: Insns=0 Packets=0
+	T4: Insns=0 Packets=0
+	T5: Insns=0 Packets=0
+	T6: Insns=0 Packets=0
+	T7: Insns=0 Packets=0
+	T8: Insns=0 Packets=0
+	T9: Insns=0 Packets=0
+	T10: Insns=0 Packets=0
+	T11: Insns=0 Packets=0
+	Total: Insns=294326 Pcycles=304203

@@ -2,7 +2,7 @@
 
 > **在线成果网站（GitHub Pages）**：<https://bitborne.github.io/mobiinfer-long-context-benchmark/>（自动跳转到 `reports/index.html`）。网站页面仅展示实验数据、场景、开关与代码改动说明。
 
-在 QDC 真机（第 1–7 次为 Qualcomm **SM8975**，16 GB RAM，Hexagon v85；第 8–9、11 次为 **SM8850**，16 GB RAM，Hexagon **v81**）上，以 **MobiInfer Android v0.5.7**（versionCode 25，commit `9e44f47`）为基线（第 9 次起转到上游 `dev`，提交并合并了 PR #567），固定模型量化、推理后端和运行配置，测量 Qwen4-35B-A3B Q2_K 在约 1K–32K 输入长度下的首字延迟、Prefill 与 Decode 性能，定位长上下文 Decode 掉速原因，并评估改进方向。共完成 **11 次记录**（9 次 QDC 真机记录，跨 7 个 QDC 会话与 2 种 SoC；1 次离线复盘；1 次基于上游 `dev` 的仿真深化探索）。
+在 QDC 真机（第 1–7 次为 Qualcomm **SM8975**，16 GB RAM，Hexagon v85；第 8–9、11–12 次为 **SM8850**，16 GB RAM，Hexagon **v81**）上，以 **MobiInfer Android v0.5.7**（versionCode 25，commit `9e44f47`）为基线（第 9 次起转到上游 `dev`，先后提交 PR #567（已合并）与 [PR #736](https://github.com/IPADS-SAI/Mobiinfer-Android/pull/736)），固定模型量化、推理后端和运行配置，测量 Qwen4-35B-A3B Q2_K 在约 1K–32K 输入长度下的首字延迟、Prefill 与 Decode 性能，定位长上下文 Decode 掉速原因，并评估改进方向。共完成 **12 次记录**（10 次 QDC 真机记录，跨 8 个 QDC 会话与 2 种 SoC；1 次离线复盘；1 次基于上游 `dev` 的仿真深化探索）。
 
 > **一句话结论**：输入变长后，Decode 每步的新增开销几乎全部来自**全注意力扫描历史 KV** 和 **QSA 稀疏注意力挑选位置**；MoE 专家计算、线性注意力和常规投影几乎不随上下文变化。根因是 QSA 虽然每步只选 2048 个位置，但注意力内核仍扫描全部 33792 个 KV（32K 时约 350.6 MiB/步），撞上带宽上限。
 
@@ -161,7 +161,7 @@ python3 experiments/project_qsa.py
 
 ## 说明与局限
 
-- 第 1–7 次数据来自 SM8975 QDC 设备的多个会话，第 8–9、11 次来自 SM8850（HTP v81）会话；第 10 次为离线仿真（未连真机）。绝对速度受 SoC 型号、温度与系统负载影响明显，**优化结论均以同会话、同配置交错 A/B 为准，不跨会话直接比绝对值**；仿真 pcycles 含 stub DMA copy 模型，只用于比较同用例相对开销。
+- 第 1–7 次数据来自 SM8975 QDC 设备的多个会话，第 8–9、11–12 次来自 SM8850（HTP v81）会话；第 10 次为离线仿真（未连真机）。绝对速度受 SoC 型号、温度与系统负载影响明显，**优化结论均以同会话、同配置交错 A/B 为准，不跨会话直接比绝对值**；仿真 pcycles 含 stub DMA copy 模型，只用于比较同用例相对开销。
 - Profiling 会拖慢整体墙钟（如 1K Decode 约 14 tok/s vs 基线 30 tok/s），因此绝对速度使用未 profile 的基线，拆解只使用 DSP 微秒值。
 - 1K–8K 使用 F16 KV，16K/32K 按 App 默认策略使用 Q8_0 KV；跨长度比较已计入该差异。
 - 1K–16K 的 profile 请求使用 v1 提示长度（976/2024/4124/15834 tokens），32K 使用 v2（33727）；逐算子耗时主要由 KV 长度和 verify 行数决定，verify 行数变化给 MoE/Dense 带来约 ±10–15% 波动。

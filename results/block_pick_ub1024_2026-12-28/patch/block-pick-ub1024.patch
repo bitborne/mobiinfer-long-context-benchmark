@@ -1,0 +1,49 @@
+diff --git a/ggml/src/ggml-hexagon/htp/top-k-mask-ops.h b/ggml/src/ggml-hexagon/htp/top-k-mask-ops.h
+index 2ed5938a..70636632 100644
+--- a/ggml/src/ggml-hexagon/htp/top-k-mask-ops.h
++++ b/ggml/src/ggml-hexagon/htp/top-k-mask-ops.h
+@@ -76,12 +76,14 @@ static inline void htp_top_k_mask_vtcm_layout_build(struct htp_top_k_mask_vtcm_l
+     const uint64_t scratch      = (uint64_t) n_hvx * HTP_TOP_K_MASK_SCRATCH_BYTES;
+ 
+     size_t off = 0;
++    // Place HVX vgather scratch at VTCM offset 0 so gather destinations stay inside the low 2 MiB
++    // window required by hexagon-sim v81 (and avoid high-VTCM dst aliasing).
++    VTCM_LAYOUT_ALLOC(off, off_scratch, (size_t) scratch);
+     VTCM_LAYOUT_ALLOC_OPTIONAL(off, off_blocks, (size_t) blocks_bytes, blocks_bytes > 0);
+     VTCM_LAYOUT_ALLOC_OPTIONAL(off, off_mask,   (size_t) mask_bytes,   mask_bytes > 0);
+     VTCM_LAYOUT_ALLOC(off, off_rowin, (size_t) rowin_total);
+     VTCM_LAYOUT_ALLOC(off, off_tiles, (size_t) tiles_total);
+     VTCM_LAYOUT_ALLOC_OPTIONAL(off, off_mtiles, (size_t) mtiles_total, !S->mask_resident);
+-    VTCM_LAYOUT_ALLOC(off, off_scratch, (size_t) scratch);
+ 
+     L->rowin_bytes  = (size_t) rowin_bytes;
+     L->tile_bytes   = (size_t) tile_bytes;
+diff --git a/ggml/src/ggml-hexagon/tests/test-top-k-mask-fusion.cpp b/ggml/src/ggml-hexagon/tests/test-top-k-mask-fusion.cpp
+index c7af1fb1..97df7bd3 100644
+--- a/ggml/src/ggml-hexagon/tests/test-top-k-mask-fusion.cpp
++++ b/ggml/src/ggml-hexagon/tests/test-top-k-mask-fusion.cpp
+@@ -407,6 +407,7 @@ int main() {
+             { "bp_spec_m6_4k_f16_rows",        GGML_TYPE_F16, 4096,  4, 2051, 6,   4u << 20, true,  GGML_SORT_ORDER_DESC, false, false, 1, true,  false, HTP_TOP_K_MASK_KERNEL_ROWS  },
+             { "bp_spec_m6_16k_f16_rows",       GGML_TYPE_F16, 16384, 4, 2051, 6,   4u << 20, true,  GGML_SORT_ORDER_DESC, false, false, 1, true,  false, HTP_TOP_K_MASK_KERNEL_ROWS  },
+             { "bp_prefill_m64_4k_f16_rows",    GGML_TYPE_F16, 4096,  4, 2051, 64,  8u << 20, true,  GGML_SORT_ORDER_DESC, false, false, 1, true,  false, HTP_TOP_K_MASK_KERNEL_ROWS  },
++            { "bp_prefill_m1024_32k_f16_rows", GGML_TYPE_F16, 32768, 4, 2051, 1024, 8u << 20, true, GGML_SORT_ORDER_DESC, false, false, 1, true,  false, HTP_TOP_K_MASK_KERNEL_ROWS  },
+             { "bp_emit_topk_m1_4k_picks",      GGML_TYPE_F16, 4096,  4, 2051, 1,   8u << 20, true,  GGML_SORT_ORDER_DESC, true,  false, 1, true,  true,  HTP_TOP_K_MASK_KERNEL_PICKS },
+             { "bp_emit_topk_m6_16k_rows",      GGML_TYPE_F16, 16384, 4, 2051, 6,   4u << 20, true,  GGML_SORT_ORDER_DESC, true,  false, 1, true,  true,  HTP_TOP_K_MASK_KERNEL_ROWS  },
+             { "bp_neg_emit_topk_mdev2",        GGML_TYPE_F16, 4096,  4, 2051, 6,   8u << 20, true,  GGML_SORT_ORDER_DESC, true,  false, 2, false, false, HTP_TOP_K_MASK_KERNEL_ROWS  },
+diff --git a/src/models/qwen4exp-qsa.cpp b/src/models/qwen4exp-qsa.cpp
+index 3f35abb2..8ba9efbe 100644
+--- a/src/models/qwen4exp-qsa.cpp
++++ b/src/models/qwen4exp-qsa.cpp
+@@ -1382,8 +1382,10 @@ ggml_tensor * llama_model_qwen4exp::graph::build_qsa_top_k(
+ 
+     ggml_tensor * top_k = nullptr;
+     if (block_topk) {
+-        // Slice at <= 512 queries so pick_idx [width, s_len] I32 stays <= 4.0 MiB (fits 8 MiB VTCM).
+-        constexpr int64_t k_blk_topk_max_rows = 512;
++        // Keep ubatch <= 1024 unsliced so the 5-op block_topk chain stays strictly adjacent to
++        // TOP_K_MASK for HTP_TOP_K_MASK_BLOCK_PICK fusion (which streams only r ints/row instead
++        // of staging full pick_idx [width, s_len] in VTCM). Slicing at 512 breaks fusion via CONCAT.
++        constexpr int64_t k_blk_topk_max_rows = 1024;
+         if (n_tps <= k_blk_topk_max_rows) {
+             top_k = run_block_topk(score, 0, n_tps);
+         } else {

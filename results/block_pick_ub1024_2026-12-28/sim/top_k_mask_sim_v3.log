@@ -1,0 +1,51 @@
+ ggml/src/ggml-hexagon/htp-kparams-attn.cpp         | 17 +++++++++++++---
+ ggml/src/ggml-hexagon/htp/get-rows-ops.c           | 23 +++++++++++++++-------
+ .../ggml-hexagon/tests/test-top-k-mask-fusion.cpp  |  3 ++-
+ src/models/qwen4exp-qsa.cpp                        |  6 ++++--
+ 4 files changed, 36 insertions(+), 13 deletions(-)
+ok    bp_neg_asc_argsort
+ok    block_pick flag matches expectation
+ok    emit_topk flag matches expectation
+ok    negative case falls back cleanly to plain 2-input TOP_K_MASK
+ok    bp_neg_tiny_vtcm_fallback
+ok    block_pick flag matches expectation
+ok    emit_topk flag matches expectation
+ok    negative case falls back cleanly to plain 2-input TOP_K_MASK
+
+test-top-k-mask-fusion: PASS (0 failure(s))
+hexagon-sim INFO: The rev_id used in the simulation is 0x0000cc81 (v81dgb_1)
+PASS  qwen4_3k_f16_rows                  (F16, ROWS , n_kv=3072, n_top=2051, rows=8, tile=3072)
+PASS  qwen4_3k_f32_rows                  (F32, ROWS , n_kv=3072, n_top=2051, rows=8, tile=3072)
+PASS  qwen4_3k_f16_rows_tiled            (F16, ROWS , n_kv=3072, n_top=2051, rows=6, tile=1024)
+PASS  qwen4_3k_f32_rows_tiled            (F32, ROWS , n_kv=3072, n_top=2051, rows=6, tile=1024)
+PASS  qwen4_3k_f16_multistream           (F16, ROWS , n_kv=3072, n_top=2051, rows=8, tile=3072)
+PASS  qwen4_4k_f16_picks                 (F16, PICKS, n_kv=4096, n_top=2051, rows=1, tile=4096)
+PASS  qwen4_4k_f32_picks                 (F32, PICKS, n_kv=4096, n_top=2051, rows=1, tile=4096)
+PASS  qwen4_tail_f16_rows                (F16, ROWS , n_kv=2300, n_top=2051, rows=5, tile=1024)
+PASS  qwen4_tail_f16_picks               (F16, PICKS, n_kv=2300, n_top=2051, rows=1, tile=2304)
+PASS  bp_emit_rows_trem0_3d              (BLOCK_PICK+EMIT_TOPK, ROWS , n_kv=4096, w=2051, rows=7, trem=0)
+PASS  bp_emit_rows_trem2_3d              (BLOCK_PICK+EMIT_TOPK, ROWS , n_kv=4096, w=2051, rows=7, trem=2)
+PASS  bp_emit_picks_trem3_3d             (BLOCK_PICK+EMIT_TOPK, PICKS, n_kv=4096, w=2051, rows=1, trem=3)
+PASS  bp_emit_rows_trem1_2d              (BLOCK_PICK+EMIT_TOPK, ROWS , n_kv=3072, w=2048, rows=6, trem=1)
+PASS  bp_emit_16k_rows_trem3             (BLOCK_PICK+EMIT_TOPK, ROWS , n_kv=16384, w=2051, rows=7, trem=3)
+PASS  bp_emit_32k_rows_trem1             (BLOCK_PICK+EMIT_TOPK, ROWS , n_kv=32768, w=2051, rows=7, trem=1)
+PASS  bp_emit_32k_picks_tr2              (BLOCK_PICK+EMIT_TOPK, PICKS, n_kv=32768, w=2051, rows=1, trem=2)
+PASS  bp_emit_rows_tiled_ct              (BLOCK_PICK+EMIT_TOPK, ROWS , n_kv=4096, w=2051, rows=6, trem=2)
+PASS  bp_emit_r2_fallback                (BLOCK_PICK+EMIT_TOPK, ROWS , n_kv=2048, w=1025, rows=5, trem=1)
+
+test-top-k-mask-sim: PASS (0 failure(s))
+
+Done!
+	T0: Insns=296906537 Packets=120029582
+	T1: Insns=0 Packets=0
+	T2: Insns=0 Packets=0
+	T3: Insns=0 Packets=0
+	T4: Insns=0 Packets=0
+	T5: Insns=0 Packets=0
+	T6: Insns=0 Packets=0
+	T7: Insns=0 Packets=0
+	T8: Insns=0 Packets=0
+	T9: Insns=0 Packets=0
+	T10: Insns=0 Packets=0
+	T11: Insns=0 Packets=0
+	Total: Insns=296906537 Pcycles=360088752

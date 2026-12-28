@@ -1,0 +1,370 @@
+diff --git a/ggml/src/ggml-hexagon/htp-kparams-attn.cpp b/ggml/src/ggml-hexagon/htp-kparams-attn.cpp
+index c022db2..b7c2dff 100644
+--- a/ggml/src/ggml-hexagon/htp-kparams-attn.cpp
++++ b/ggml/src/ggml-hexagon/htp-kparams-attn.cpp
+@@ -1,6 +1,7 @@
+ #define _USE_MATH_DEFINES
+ 
+ #include "htp-kparams-internal.h"
++#include "htp-fusion.h"
+ #include "ggml-impl.h"
+ 
+ #include <algorithm>
+@@ -568,10 +569,32 @@ bool htp_kparams_solve_repeat_get_rows(
+     }
+ 
+     if (kparams->n_hvx == 0 && total_tasks > 0) {
+-        htp_get_rows_vtcm_layout_build(&vtcm_layout, kparams->kernel_type, wtype, ne00, total_tasks, src1->type, 1);
++        const ggml_tensor * pick_root = (src1 && src1->view_src) ? src1->view_src : src1;
++        const bool is_qsa_block_pick_ddr =
++            htp_fusion_enabled(HTP_FUSE_TOP_K_MASK) &&
++            kparams->kernel_type == HTP_GET_ROWS_KERNEL_SAMETYPE &&
++            src0->type == GGML_TYPE_I32 &&
++            src1->type == GGML_TYPE_I32 &&
++            ne00 == 1u &&
++            (uint64_t) total_tasks * sizeof(int32_t) <= UINT32_MAX &&
++            pick_root != nullptr &&
++            std::strcmp(pick_root->name, "qsa_block_pick_idx") == 0 &&
++            !htp_session_tensor_is_extended(sess, src1) &&
++            ggml_is_contiguous(src1);
++        if (is_qsa_block_pick_ddr) {
++            // Keep oversized qsa_block_pick_idx (e.g. ub=1024 [2051, 1024] I32 = 8.01 MiB > 7.5 MiB VTCM)
++            // on HTP by reading src1 directly from DDR so HTP_TOP_K_MASK_BLOCK_PICK fusion can fire.
++            // Scoped to qsa_block_pick_idx while TOP_K_MASK fusion is enabled so generic oversized
++            // SAMETYPE GET_ROWS ops do not fall back to per-row 4-byte DDR DMAs.
++            kparams->n_hvx     = (std::min)(htp_session_n_hvx(sess), max_hvx);
++            kparams->vtcm_size = 0;
++        } else {
++            htp_get_rows_vtcm_layout_build(&vtcm_layout, kparams->kernel_type, wtype, ne00, total_tasks, src1->type, 1);
++            kparams->vtcm_size = vtcm_layout.total_bytes;
++        }
++    } else {
++        kparams->vtcm_size = (total_tasks == 0) ? 0 : vtcm_layout.total_bytes;
+     }
+-
+-    kparams->vtcm_size   = (total_tasks == 0) ? 0 : vtcm_layout.total_bytes;
+     kparams->total_tasks = total_tasks;
+ 
+     kparams->div_ne10      = ne10 > 0 ? init_fastdiv_values(ne10) : fastdiv_values{0, 0};
+diff --git a/ggml/src/ggml-hexagon/htp/get-rows-ops.c b/ggml/src/ggml-hexagon/htp/get-rows-ops.c
+index c9c0f39..3719815 100644
+--- a/ggml/src/ggml-hexagon/htp/get-rows-ops.c
++++ b/ggml/src/ggml-hexagon/htp/get-rows-ops.c
+@@ -2715,12 +2715,20 @@ int op_get_rows(struct htp_ops_context * octx) {
+     atomic_init(&grctx.grp_next_tile, 0u);
+     atomic_init(&grctx.oob_flag, 0u);
+ 
+-    htp_get_rows_vtcm_layout_build(&grctx.vtcm_layout, kparams->kernel_type, octx->src[0]->type, ne00, total_tasks, grctx.idx_type, n_hvx);
++    const uint32_t elem_size = (grctx.idx_type == HTP_TYPE_I64) ? sizeof(int64_t) : sizeof(int32_t);
++    const bool sametype_ddr_src1 = (kparams->kernel_type == HTP_GET_ROWS_KERNEL_SAMETYPE && kparams->vtcm_size == 0);
++    if (sametype_ddr_src1) {
++        if (htp_tensor_is_extended(octx->src[1]) || !htp_tensor_is_contiguous(octx->src[1], elem_size)) {
++            return HTP_STATUS_NO_SUPPORT;
++        }
++    } else {
++        htp_get_rows_vtcm_layout_build(&grctx.vtcm_layout, kparams->kernel_type, octx->src[0]->type, ne00, total_tasks, grctx.idx_type, n_hvx);
+ 
+-    if (grctx.vtcm_layout.total_bytes > octx->ctx->vtcm_size) {
+-        FARF(ERROR, "get-rows: VTCM reservation %zu is too small, needed %zu\n",
+-             octx->ctx->vtcm_size, grctx.vtcm_layout.total_bytes);
+-        return HTP_STATUS_INVAL_PARAMS;
++        if (grctx.vtcm_layout.total_bytes > octx->ctx->vtcm_size) {
++            FARF(ERROR, "get-rows: VTCM reservation %zu is too small, needed %zu\n",
++                 octx->ctx->vtcm_size, grctx.vtcm_layout.total_bytes);
++            return HTP_STATUS_INVAL_PARAMS;
++        }
+     }
+ 
+     work_queue_func_t q_func = NULL;
+@@ -2779,7 +2787,6 @@ int op_get_rows(struct htp_ops_context * octx) {
+             return HTP_STATUS_NO_SUPPORT;
+     }
+ 
+-    const uint32_t elem_size = (grctx.idx_type == HTP_TYPE_I64) ? sizeof(int64_t) : sizeof(int32_t);
+     const size_t src1_bytes  = (size_t) total_tasks * elem_size;
+ 
+     // Single-thread flat-DMA VTCM gather fast path for small contiguous 1-element F32 SAMETYPE GET_ROWS
+@@ -2794,6 +2801,7 @@ int op_get_rows(struct htp_ops_context * octx) {
+         const uint32_t ne12 = octx->src[1]->ne[2];
+         const uint32_t ne13 = octx->src[1]->ne[3];
+         if (kparams->kernel_type == HTP_GET_ROWS_KERNEL_SAMETYPE &&
++            !sametype_ddr_src1 &&
+             octx->ctx->mdev.count <= 1 &&
+             !htp_tensor_is_extended(octx->src[0]) &&
+             !htp_tensor_is_extended(octx->src[1]) &&
+@@ -2864,6 +2872,7 @@ int op_get_rows(struct htp_ops_context * octx) {
+         // ne02 == ne11 per-row table). Replaces up to millions of 4B/16B per-element DMA descriptors
+         // with bulk 1D VTCM DMAs (DMA64-safe, 0-ULP bit-exact).
+         if (kparams->kernel_type == HTP_GET_ROWS_KERNEL_SAMETYPE &&
++            !sametype_ddr_src1 &&
+             octx->ctx->mdev.count <= 1 &&
+             (octx->src[0]->type == HTP_TYPE_I32 || octx->src[0]->type == HTP_TYPE_F32) &&
+             octx->dst->type == octx->src[0]->type &&
+@@ -2936,7 +2945,7 @@ int op_get_rows(struct htp_ops_context * octx) {
+         }
+     }
+ 
+-    if (!htp_tensor_is_extended(octx->src[1]) && src1_bytes <= 128 &&
++    if (!htp_tensor_is_extended(octx->src[1]) && (src1_bytes <= 128 || sametype_ddr_src1) &&
+         htp_tensor_is_contiguous(octx->src[1], elem_size)) {
+         grctx.src1_data  = (const void *) (uintptr_t) octx->src[1]->data;
+         grctx.read_index = get_rows_read_index_ddr;
+diff --git a/ggml/src/ggml-hexagon/tests/test-get-rows-transpose-sim.c b/ggml/src/ggml-hexagon/tests/test-get-rows-transpose-sim.c
+index 16aa558..cbcd09c 100644
+--- a/ggml/src/ggml-hexagon/tests/test-get-rows-transpose-sim.c
++++ b/ggml/src/ggml-hexagon/tests/test-get-rows-transpose-sim.c
+@@ -958,8 +958,10 @@ static int test_get_rows_tiled_grouped_and_fused_transpose(void) {
+         st_idx64[67] = saved_idx64_67;
+ 
+         // Also verify last 64-bit lane of a 128B vector: idx=31 -> off=248, lane=120, hi at byte 124
++        const int64_t saved_idx64_31 = st_idx64[31];
+         st_idx64[31] = ((int64_t) 1 << 32) | 5;
+         st_rc = op_get_rows(&octx_st);
++        st_idx64[31] = saved_idx64_31;
+         if (st_rc != HTP_STATUS_INVAL_PARAMS) {
+             fprintf(stderr, "FAIL [sametype_vtcm_i64_oob_hi_lane120]: expected INVAL_PARAMS got %d\n", st_rc);
+             errs++;
+@@ -1008,6 +1010,139 @@ static int test_get_rows_tiled_grouped_and_fused_transpose(void) {
+         }
+         ctx.ddr_spad_base = saved_ddr_spad;
+ 
++        // A4d: SAMETYPE direct-DDR src1 path (kparams->vtcm_size == 0) used when oversized
++        //      contiguous non-extended index tensors (e.g. ub=1024 qsa_block_pick_idx > VTCM)
++        //      bypass VTCM staging. Cover ne00=1, ne00=4 (must bypass bulk4), ne00=16, I64,
++        //      OOB rejection (INVAL_PARAMS), non-contiguous rejection, and extended rejection.
++        {
++            struct {
++                const char * name;
++                uint32_t     d;
++                uint32_t     idx_type;
++            } ddr_cases[] = {
++                { "sametype_ddr_src1_i32_d1_t512",  1u,  HTP_TYPE_I32 },
++                { "sametype_ddr_src1_i32_d4_t512",  4u,  HTP_TYPE_I32 },
++                { "sametype_ddr_src1_i32_d16_t512", 16u, HTP_TYPE_I32 },
++                { "sametype_ddr_src1_i64_d16_t512", 16u, HTP_TYPE_I64 },
++            };
++            for (int dc = 0; dc < (int) (sizeof(ddr_cases) / sizeof(ddr_cases[0])); ++dc) {
++                const uint32_t d_w = ddr_cases[dc].d;
++                const bool is_i64  = (ddr_cases[dc].idx_type == HTP_TYPE_I64);
++                struct htp_tensor ds0, ds1, dd;
++                init_tensor_2d(&ds0, st_src0, HTP_TYPE_I32, d_w, st_V, 4u, d_w * 4u);
++                init_tensor_2d(&ds1, is_i64 ? (void *) st_idx64 : (void *) st_idx32,
++                               ddr_cases[dc].idx_type, st_tasks, 1u, is_i64 ? 8u : 4u, st_tasks * (is_i64 ? 8u : 4u));
++                init_tensor_2d(&dd,  st_dst,  HTP_TYPE_I32, d_w, st_tasks, 4u, d_w * 4u);
++
++                struct htp_ops_context octx_d;
++                memset(&octx_d, 0, sizeof(octx_d));
++                octx_d.ctx = &ctx; octx_d.op = HTP_OP_GET_ROWS;
++                octx_d.src[0] = &ds0; octx_d.src[1] = &ds1; octx_d.dst = &dd;
++                struct htp_get_rows_kernel_params * kpd = (struct htp_get_rows_kernel_params *) octx_d.kernel_params;
++                kpd->kernel_type   = HTP_GET_ROWS_KERNEL_SAMETYPE;
++                kpd->n_hvx         = 4;
++                kpd->vtcm_size     = 0; // direct-DDR src1 signal
++                kpd->total_tasks   = st_tasks;
++                kpd->div_ne10      = init_fastdiv_values(st_tasks);
++                kpd->div_ne10_ne11 = init_fastdiv_values(st_tasks);
++                kpd->div_ne02      = init_fastdiv_values(1);
++                kpd->div_ne03      = init_fastdiv_values(1);
++
++                memset(st_dst, 0xA5, (size_t) st_tasks * d_w * sizeof(int32_t));
++                const int d_rc = op_get_rows(&octx_d);
++                if (d_rc != HTP_STATUS_OK) {
++                    fprintf(stderr, "FAIL [%s]: st=%d\n", ddr_cases[dc].name, d_rc);
++                    errs++;
++                } else {
++                    int bad = 0;
++                    for (uint32_t i = 0; i < st_tasks && bad < 4; ++i) {
++                        const uint32_t row = is_i64 ? (uint32_t) st_idx64[i] : (uint32_t) st_idx32[i];
++                        for (uint32_t c = 0; c < d_w; ++c) {
++                            const int32_t got = st_dst[(size_t) i * d_w + c];
++                            const int32_t exp = st_src0[(size_t) row * d_w + c];
++                            if (got != exp) {
++                                fprintf(stderr, "FAIL [%s] i=%u c=%u got=%d exp=%d\n",
++                                        ddr_cases[dc].name, (unsigned) i, (unsigned) c, (int) got, (int) exp);
++                                bad++;
++                                break;
++                            }
++                        }
++                    }
++                    if (bad > 0) {
++                        errs++;
++                    } else {
++                        printf("  [v%d] %-36s   n=%6u bit-exact PASS\n",
++                               __HVX_ARCH__, ddr_cases[dc].name, (unsigned) (st_tasks * d_w));
++                    }
++                }
++            }
++
++            // OOB checks under direct-DDR src1 (I32 row>=ne01, I64 hi!=0)
++            {
++                struct htp_tensor ds0, ds1, dd;
++                struct htp_ops_context octx_d;
++                struct htp_get_rows_kernel_params * kpd = (struct htp_get_rows_kernel_params *) octx_d.kernel_params;
++
++                init_tensor_2d(&ds0, st_src0, HTP_TYPE_I32, st_D, st_V, 4u, st_D * 4u);
++                init_tensor_2d(&dd,  st_dst,  HTP_TYPE_I32, st_D, st_tasks, 4u, st_D * 4u);
++
++                // I32 OOB
++                const int32_t saved_i32 = st_idx32[73];
++                st_idx32[73] = (int32_t) st_V;
++                init_tensor_2d(&ds1, st_idx32, HTP_TYPE_I32, st_tasks, 1u, 4u, st_tasks * 4u);
++                memset(&octx_d, 0, sizeof(octx_d));
++                octx_d.ctx = &ctx; octx_d.op = HTP_OP_GET_ROWS;
++                octx_d.src[0] = &ds0; octx_d.src[1] = &ds1; octx_d.dst = &dd;
++                kpd->kernel_type = HTP_GET_ROWS_KERNEL_SAMETYPE;
++                kpd->n_hvx = 4; kpd->vtcm_size = 0; kpd->total_tasks = st_tasks;
++                kpd->div_ne10 = init_fastdiv_values(st_tasks);
++                kpd->div_ne10_ne11 = init_fastdiv_values(st_tasks);
++                kpd->div_ne02 = init_fastdiv_values(1); kpd->div_ne03 = init_fastdiv_values(1);
++                int r_rc = op_get_rows(&octx_d);
++                st_idx32[73] = saved_i32;
++                if (r_rc != HTP_STATUS_INVAL_PARAMS) {
++                    fprintf(stderr, "FAIL [sametype_ddr_src1_i32_oob]: expected INVAL_PARAMS got %d\n", r_rc);
++                    errs++;
++                } else {
++                    printf("  [v%d] %-36s   INVAL_PARAMS PASS\n", __HVX_ARCH__, "sametype_ddr_src1_i32_oob");
++                }
++
++                // I64 high-word OOB
++                const int64_t saved_i64 = st_idx64[67];
++                st_idx64[67] = ((int64_t) 1 << 32) | 3;
++                init_tensor_2d(&ds1, st_idx64, HTP_TYPE_I64, st_tasks, 1u, 8u, st_tasks * 8u);
++                r_rc = op_get_rows(&octx_d);
++                st_idx64[67] = saved_i64;
++                if (r_rc != HTP_STATUS_INVAL_PARAMS) {
++                    fprintf(stderr, "FAIL [sametype_ddr_src1_i64_oob_hi]: expected INVAL_PARAMS got %d\n", r_rc);
++                    errs++;
++                } else {
++                    printf("  [v%d] %-36s   INVAL_PARAMS PASS\n", __HVX_ARCH__, "sametype_ddr_src1_i64_oob_hi");
++                }
++
++                // Non-contiguous src1 must return NO_SUPPORT
++                init_tensor_2d(&ds1, st_idx32, HTP_TYPE_I32, st_tasks, 1u, 8u, st_tasks * 8u);
++                r_rc = op_get_rows(&octx_d);
++                if (r_rc != HTP_STATUS_NO_SUPPORT) {
++                    fprintf(stderr, "FAIL [sametype_ddr_src1_noncontig]: expected NO_SUPPORT got %d\n", r_rc);
++                    errs++;
++                } else {
++                    printf("  [v%d] %-36s   NO_SUPPORT PASS\n", __HVX_ARCH__, "sametype_ddr_src1_noncontig");
++                }
++
++                // Extended (>4 GiB) src1 must return NO_SUPPORT without dereferencing
++                init_tensor_2d(&ds1, st_idx32, HTP_TYPE_I32, st_tasks, 1u, 4u, st_tasks * 4u);
++                ds1.data = (1ULL << 32) | (uint64_t) (uintptr_t) st_idx32;
++                r_rc = op_get_rows(&octx_d);
++                if (r_rc != HTP_STATUS_NO_SUPPORT) {
++                    fprintf(stderr, "FAIL [sametype_ddr_src1_extended]: expected NO_SUPPORT got %d\n", r_rc);
++                    errs++;
++                } else {
++                    printf("  [v%d] %-36s   NO_SUPPORT PASS\n", __HVX_ARCH__, "sametype_ddr_src1_extended");
++                }
++            }
++        }
++
+         free(st_src0); free(st_idx32); free(st_idx64); free(st_dst);
+     }
+ 
+diff --git a/ggml/src/ggml-hexagon/tests/test-top-k-mask-fusion.cpp b/ggml/src/ggml-hexagon/tests/test-top-k-mask-fusion.cpp
+index c7af1fb..f43bed1 100644
+--- a/ggml/src/ggml-hexagon/tests/test-top-k-mask-fusion.cpp
++++ b/ggml/src/ggml-hexagon/tests/test-top-k-mask-fusion.cpp
+@@ -407,6 +407,7 @@ int main() {
+             { "bp_spec_m6_4k_f16_rows",        GGML_TYPE_F16, 4096,  4, 2051, 6,   4u << 20, true,  GGML_SORT_ORDER_DESC, false, false, 1, true,  false, HTP_TOP_K_MASK_KERNEL_ROWS  },
+             { "bp_spec_m6_16k_f16_rows",       GGML_TYPE_F16, 16384, 4, 2051, 6,   4u << 20, true,  GGML_SORT_ORDER_DESC, false, false, 1, true,  false, HTP_TOP_K_MASK_KERNEL_ROWS  },
+             { "bp_prefill_m64_4k_f16_rows",    GGML_TYPE_F16, 4096,  4, 2051, 64,  8u << 20, true,  GGML_SORT_ORDER_DESC, false, false, 1, true,  false, HTP_TOP_K_MASK_KERNEL_ROWS  },
++            { "bp_prefill_m1024_32k_f16_rows", GGML_TYPE_F16, 32768, 4, 2051, 1024, 8u << 20, true, GGML_SORT_ORDER_DESC, false, false, 1, true,  false, HTP_TOP_K_MASK_KERNEL_ROWS  },
+             { "bp_emit_topk_m1_4k_picks",      GGML_TYPE_F16, 4096,  4, 2051, 1,   8u << 20, true,  GGML_SORT_ORDER_DESC, true,  false, 1, true,  true,  HTP_TOP_K_MASK_KERNEL_PICKS },
+             { "bp_emit_topk_m6_16k_rows",      GGML_TYPE_F16, 16384, 4, 2051, 6,   4u << 20, true,  GGML_SORT_ORDER_DESC, true,  false, 1, true,  true,  HTP_TOP_K_MASK_KERNEL_ROWS  },
+             { "bp_neg_emit_topk_mdev2",        GGML_TYPE_F16, 4096,  4, 2051, 6,   8u << 20, true,  GGML_SORT_ORDER_DESC, true,  false, 2, false, false, HTP_TOP_K_MASK_KERNEL_ROWS  },
+@@ -423,7 +424,7 @@ int main() {
+             sess.mdev_count = bc.mdev_count;
+             opt_opfusion    = 1;
+ 
+-            const size_t ctx_mem = 64u * 1024u * 1024u;
++            const size_t ctx_mem = (bc.n_batch >= 1024) ? (320u * 1024u * 1024u) : (64u * 1024u * 1024u);
+             std::vector<uint8_t> ctx_buf(ctx_mem);
+             ggml_init_params gp = { ctx_mem, ctx_buf.data(), false };
+             ggml_context * ctx = ggml_init(gp);
+@@ -547,6 +548,65 @@ int main() {
+             }
+             ggml_free(ctx);
+         }
++
++        // Direct kparams contract tests for the oversized qsa_block_pick_idx DDR-src1 exemption:
++        // verify it enables HTP_GET_ROWS_KERNEL_SAMETYPE (vtcm_size=0) ONLY for contiguous,
++        // non-extended I32 qsa_block_pick_idx when HTP_FUSE_TOP_K_MASK is enabled, and rejects
++        // generic oversized tensors so they never fall back to per-row 4-byte DDR DMAs.
++        {
++            struct ddr_kp_case {
++                const char * name;
++                bool         name_pick_idx;
++                ggml_type    src0_type;
++                ggml_type    src1_type;
++                int64_t      ne00;
++                bool         noncontig_src1;
++                uint64_t     opfusion;
++                bool         expect_ok;
++                uint32_t     expect_vtcm;
++            };
++            const ddr_kp_case ddr_cases[] = {
++                { "ddr_src1_pos_qsa_block_pick_idx",  true,  GGML_TYPE_I32, GGML_TYPE_I32, 1, false, 1,                    true,  0u },
++                { "ddr_src1_pos_flag_bitmask",        true,  GGML_TYPE_I32, GGML_TYPE_I32, 1, false, HTP_FUSE_TOP_K_MASK,  true,  0u },
++                { "ddr_src1_neg_unnamed_tensor",      false, GGML_TYPE_I32, GGML_TYPE_I32, 1, false, 1,                    false, 0u },
++                { "ddr_src1_neg_fusion_off",          true,  GGML_TYPE_I32, GGML_TYPE_I32, 1, false, 0,                    false, 0u },
++                { "ddr_src1_neg_top_k_mask_bit_off",  true,  GGML_TYPE_I32, GGML_TYPE_I32, 1, false, ~HTP_FUSE_TOP_K_MASK, false, 0u },
++                { "ddr_src1_neg_noncontig_src1",      true,  GGML_TYPE_I32, GGML_TYPE_I32, 1, true,  1,                    false, 0u },
++                { "ddr_src1_neg_f32_src0",            true,  GGML_TYPE_F32, GGML_TYPE_I32, 1, false, 1,                    false, 0u },
++                { "ddr_src1_neg_ne00_4",              true,  GGML_TYPE_I32, GGML_TYPE_I32, 4, false, 1,                    false, 0u },
++                { "ddr_src1_neg_i64_src1",            true,  GGML_TYPE_I32, GGML_TYPE_I64, 1, false, 1,                    false, 0u },
++            };
++            for (const auto & dc : ddr_cases) {
++                ggml_hexagon_session sess;
++                sess.vtcm_size  = 8u << 20; // 8 MiB < 2051 * 1024 * 4 = 8,400,896 B
++                sess.n_hvx      = 8;
++                sess.mdev_count = 1;
++                opt_opfusion    = dc.opfusion;
++
++                ggml_init_params gp = { 4u * 1024u * 1024u, nullptr, true };
++                ggml_context * ctx = ggml_init(gp);
++                ggml_tensor * cand_cells = ggml_new_tensor_3d(ctx, dc.src0_type, dc.ne00, 514 * 4, 1024);
++                ggml_tensor * pick_base  = ggml_new_tensor_2d(ctx, dc.src1_type, 2051, 1024);
++                if (dc.name_pick_idx) {
++                    ggml_set_name(pick_base, "qsa_block_pick_idx");
++                }
++                ggml_tensor * pick_s = pick_base;
++                if (dc.noncontig_src1) {
++                    pick_s = ggml_view_2d(ctx, pick_base, 2051, 1024, pick_base->nb[1] + 64, 0);
++                }
++                ggml_tensor * gr = ggml_new_tensor_3d(ctx, dc.src0_type, dc.ne00, 2051, 1024);
++                htp_get_rows_kernel_params kp = {};
++                const bool ok = htp_kparams_solve_repeat_get_rows(&sess, cand_cells, pick_s, gr, &kp);
++                check(ok == dc.expect_ok, dc.name);
++                if (dc.expect_ok && ok) {
++                    check(kp.n_hvx > 0 && kp.vtcm_size == dc.expect_vtcm &&
++                          kp.kernel_type == HTP_GET_ROWS_KERNEL_SAMETYPE,
++                          "ddr_src1 kparams uses SAMETYPE with vtcm_size=0 and n_hvx>0");
++                }
++                ggml_free(ctx);
++            }
++            opt_opfusion = 1;
++        }
+     }
+ 
+     std::printf("\ntest-top-k-mask-fusion: %s (%d failure(s))\n", g_failures ? "FAIL" : "PASS", g_failures);
+diff --git a/src/models/qwen4exp-qsa.cpp b/src/models/qwen4exp-qsa.cpp
+index 3f35abb..8ba9efb 100644
+--- a/src/models/qwen4exp-qsa.cpp
++++ b/src/models/qwen4exp-qsa.cpp
+@@ -1382,8 +1382,10 @@ ggml_tensor * llama_model_qwen4exp::graph::build_qsa_top_k(
+ 
+     ggml_tensor * top_k = nullptr;
+     if (block_topk) {
+-        // Slice at <= 512 queries so pick_idx [width, s_len] I32 stays <= 4.0 MiB (fits 8 MiB VTCM).
+-        constexpr int64_t k_blk_topk_max_rows = 512;
++        // Keep ubatch <= 1024 unsliced so the 5-op block_topk chain stays strictly adjacent to
++        // TOP_K_MASK for HTP_TOP_K_MASK_BLOCK_PICK fusion (which streams only r ints/row instead
++        // of staging full pick_idx [width, s_len] in VTCM). Slicing at 512 breaks fusion via CONCAT.
++        constexpr int64_t k_blk_topk_max_rows = 1024;
+         if (n_tps <= k_blk_topk_max_rows) {
+             top_k = run_block_topk(score, 0, n_tps);
+         } else {

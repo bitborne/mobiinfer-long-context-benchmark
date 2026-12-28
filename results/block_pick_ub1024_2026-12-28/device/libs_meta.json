@@ -1,0 +1,15 @@
+{
+  "baseline_commit": "e2557ef1",
+  "baseline_tag": "v0.5.13",
+  "device": "SM8850 (64cbf771, HTP v81, 7.5 MiB VTCM)",
+  "build_flags": "-DGGML_OPENCL=OFF -DLLAMA_BUILD_ANDROID_SERVER=ON",
+  "md5": {
+    "llama-server": "67e34acda8edd4e2a56025412cfe03b9",
+    "libggml-htp-v81.so.stock": "606fddda365d1e4750e00ce9dfde3d5a",
+    "libggml-htp-v81.so.ours_v2": "45bcef049bf4efabc262168bd8f07951",
+    "libggml-hexagon.so.stock": "4f1f73623dd7d973bc825b65bee8580a",
+    "libggml-hexagon.so.ours_v2": "b59121830548e5af661d19b6deb6596b",
+    "libllama.so.stock": "33a00d3a2d0b25f05d7578cf8a05a36d",
+    "libllama.so.ours": "beff9c3d8cdd9b871a07ee05ef0ea6a3"
+  }
+}
